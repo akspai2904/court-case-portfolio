@@ -625,6 +625,8 @@ knitr::kable(
 
 **Problem:** `r format(missing_decisions, big.mark = ",")` original records had no recorded decision date.
 
+Disposition consistency: Of the 21,312,738 cases without decision dates, 99.91% (21,293,877) also had missing disposition information. Disposition codes varied across filing years, so descriptions were validated using both year and code. No additional exclusions were required.
+
 **Decision:** Exclude these records from the resolved-case analytical population because their resolution duration cannot be calculated.
 
 **Before:** `r format(total_records, big.mark = ",")` original records.
