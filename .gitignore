@@ -11,3 +11,7 @@ data/
 .Rproj.user/
 .Rhistory
 .RData
+
+**/*.quarto_ipynb
+#Quarto execution cache
+/_freeze/

@@ -1,0 +1,924 @@
+/* =========================================================
+   COURT RESOLUTION ANALYTICS
+   Custom Portfolio Styling
+   ========================================================= */
+/* Hide Quarto's standard title block on homepage */
+#title-block-header {
+  display: none;
+}
+
+/* Wider homepage content */
+.quarto-container.page-columns {
+  max-width: 1500px;
+}
+
+#quarto-content {
+  width: 100%;
+}
+
+main.content {
+  max-width: 1350px;
+}
+
+/* ---------- GLOBAL ---------- */
+
+body {
+  background-color: #ffffff;
+  color: #263238;
+}
+
+p {
+  line-height: 1.7;
+}
+
+
+/* ---------- NAVBAR ---------- */
+
+.navbar {
+  background-color: #172f46 !important;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.navbar-nav .nav-link {
+  font-weight: 500;
+}
+
+
+/* ---------- HERO ---------- */
+
+.hero-section {
+  background:
+    linear-gradient(
+      135deg,
+      #102a43 0%,
+      #183b56 55%,
+      #243b53 100%
+    );
+
+  color: white;
+
+  padding: 6rem 7%;
+
+  min-height: 520px;
+
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Small label above title */
+
+.hero-eyebrow {
+  color: #d6ad60;
+
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  letter-spacing: 2.2px;
+
+  margin-bottom: 1.2rem;
+}
+
+
+/* Main hero title */
+
+.hero-section h1 {
+  color: white;
+
+  font-size: clamp(2.5rem, 5vw, 4.6rem);
+
+  font-weight: 750;
+
+  line-height: 1.08;
+
+  max-width: 1000px;
+
+  margin-bottom: 1.5rem;
+}
+
+
+/* Main question */
+
+.hero-subtitle {
+  font-size: 1.35rem;
+
+  line-height: 1.55;
+
+  max-width: 850px;
+
+  color: #e5edf5;
+
+  margin-bottom: 1.2rem;
+}
+
+
+/* Project description */
+
+.hero-description {
+  font-size: 1rem;
+  
+  font-style: italic;
+
+  color: #cbd5e1;
+
+  margin-bottom: 1.8rem;
+}
+
+
+/* Technology tags */
+
+.hero-tags {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 0.65rem;
+}
+
+
+.hero-tags span {
+  border: 1px solid rgba(255,255,255,0.28);
+
+  background-color: rgba(255,255,255,0.08);
+
+  color: #f8fafc;
+
+  padding: 0.4rem 0.85rem;
+
+  border-radius: 20px;
+
+  font-size: 0.82rem;
+
+  font-weight: 500;
+}
+
+
+/* ---------- HOME CONTENT ---------- */
+
+.home-intro {
+  max-width: 1050px;
+
+  margin: 0 auto;
+
+  padding: 4.5rem 2rem;
+}
+
+
+.home-intro h2 {
+  color: #17365d;
+
+  font-size: 2rem;
+
+  font-weight: 700;
+
+  margin-bottom: 1.4rem;
+}
+
+
+/* ---------- GENERAL HEADINGS ---------- */
+
+h2 {
+  color: #17365d;
+  font-weight: 700;
+}
+
+
+h3 {
+  color: #334e68;
+  font-weight: 650;
+}
+
+
+/* ---------- FOOTER ---------- */
+
+.nav-footer {
+  border-top: 1px solid #e2e8f0;
+
+  background-color: #f8fafc;
+
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* =========================================================
+   CASE JOURNEY
+   ========================================================= */
+
+.case-journey-section {
+  background-color: #f7f9fc;
+  padding: 4.5rem 7%;
+}
+
+.case-journey-section > h2 {
+  text-align: center;
+  margin-bottom: 0.8rem;
+}
+
+.case-journey-section > p {
+  text-align: center;
+  font-style: italic;
+  max-width: 760px;
+  margin: 0 auto 3rem auto;
+  color: #52606d;
+}
+
+
+/* Journey layout */
+
+.journey-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(150px, 1fr) 24px
+    minmax(150px, 1fr) 24px
+    minmax(150px, 1fr) 24px
+    minmax(150px, 1fr);
+
+  align-items: stretch;
+  column-gap: 0.6rem;
+  width: 100%;
+  margin-top: 2.5rem;
+}
+
+.journey-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 370px;
+  padding: 2rem 1.2rem;
+  box-sizing: border-box;
+}
+
+.journey-arrow {
+  align-self: center;
+  justify-self: center;
+  margin: 0;
+}
+
+.journey-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 370px;
+
+  padding-left: 1rem;
+  padding-right: 1rem;
+
+  box-sizing: border-box;
+}
+
+
+/* Individual stages */
+
+/* Individual journey stages */
+
+.journey-card {
+  background-color: white;
+
+  padding: 2rem 1.6rem;
+
+  border-radius: 12px;
+
+  min-height: 215px;
+
+  border-top: 4px solid #c89b3c;
+
+  box-shadow:
+    0 4px 14px
+    rgba(15, 23, 42, 0.07);
+
+  /* Smooth animation */
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  cursor: default;
+}
+
+
+/* Hover effect */
+
+.journey-card:hover {
+  transform: translateY(-10px) scale(1.025);
+
+  background-color: #ffffff;
+
+  border-top: 4px solid #d6ad60;
+
+  box-shadow:
+    0 16px 30px
+    rgba(15, 23, 42, 0.16);
+}
+
+
+.journey-number {
+  color: #c89b3c;
+
+  font-size: 0.8rem;
+  font-weight: 750;
+
+  letter-spacing: 1px;
+
+  margin-bottom: 0.6rem;
+
+  transition:
+    transform 0.25s ease,
+    color 0.25s ease;
+}
+
+
+.journey-card:hover .journey-number {
+  color: #17365d;
+  transform: translateX(4px);
+}
+
+.journey-card h3 {
+  color: #17365d;
+
+  font-size: 1.15rem;
+
+  margin-bottom: 0.8rem;
+
+  transition: color 0.25s ease;
+}
+
+
+.journey-card:hover h3 {
+  color: #c28b28;
+}
+
+
+.journey-card p {
+  font-size: 0.9rem;
+
+  line-height: 1.55;
+
+  color: #52606d;
+}
+
+
+.journey-arrow {
+  font-size: 1.35rem;
+  align-self: center;
+  color: #94a3b8;
+  margin: 0;
+  font-weight: 600;
+
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+
+.journey-arrow:hover {
+  color: #c89b3c;
+  transform: translateX(4px);
+}
+
+/* Outcome */
+
+.outcome-box {
+  max-width: 800px;
+
+  margin: 3.5rem auto 0 auto;
+
+  padding: 2rem;
+
+  text-align: center;
+  
+  font-style: italic;
+
+  background-color: #17365d;
+
+  color: white;
+
+  border-radius: 12px;
+}
+
+
+.outcome-box h3 {
+  color: #d6ad60;
+
+  margin-bottom: 1rem;
+}
+
+
+.duration-formula {
+  display: block;
+
+  font-size: 1.2rem;
+
+  font-weight: 650;
+
+  margin: 1rem 0;
+
+  color: white;
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 900px) {
+
+  .journey-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-arrow {
+    text-align: center;
+    transform: rotate(90deg);
+  }
+
+}
+
+
+/* =========================================================
+   DATA AT A GLANCE
+   ========================================================= */
+
+.data-glance {
+  padding: 4.5rem 7%;
+  background-color: #ffffff;
+}
+
+.data-glance > h2 {
+  text-align: center;
+  margin-bottom: 0.7rem;
+}
+
+.data-glance > p {
+  text-align: center;
+  color: #64748b;
+  margin-bottom: 2.5rem;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: 1.25rem;
+
+  width: 100%;
+  margin-top: 2.5rem;
+}
+
+.metric-card {
+  width: 100%;
+  min-width: 0;
+  min-height: 290px;
+
+  padding: 2rem 1.25rem;
+
+  box-sizing: border-box;
+}
+
+.metric-number {
+  color: #17365d;
+
+  font-size: 2.5rem;
+  font-weight: 750;
+
+  margin-bottom: 0.3rem;
+}
+
+.metric-label {
+  color: #263238;
+
+  font-size: 1rem;
+  font-weight: 650;
+
+  margin-bottom: 0.35rem;
+}
+
+.metric-detail {
+  color: #64748b;
+  font-size: 0.82rem;
+}
+
+.metric-detail {
+  line-height: 1.5;
+}
+
+.metric-label {
+  line-height: 1.3;
+}
+
+
+
+/* Responsive metric cards */
+
+@media (max-width: 900px) {
+
+  .metric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+}
+
+@media (max-width: 550px) {
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =========================================================
+   EXPANDABLE ANALYTICAL WORKFLOW
+   ========================================================= */
+
+.workflow-section {
+  background: #f7f9fc;
+  padding: 4rem 6%;
+}
+
+.workflow-section > h2 {
+  text-align: center;
+  color: #17365d;
+  margin-bottom: 0.7rem;
+}
+
+.workflow-section > p {
+  max-width: 760px;
+  margin: 0 auto 2.8rem auto;
+  text-align: center;
+  color: #64748b;
+}
+
+
+/* Main container */
+
+.workflow-accordion {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+
+/* Individual step */
+
+.workflow-step {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  margin-bottom: 0.8rem;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.04);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+/* Hover */
+
+.workflow-step:hover {
+  transform: translateX(5px);
+  border-color: #c89b3c;
+
+  box-shadow:
+    0 7px 18px rgba(15, 23, 42, 0.08);
+}
+
+
+/* Remove default triangle */
+
+.workflow-step summary {
+  list-style: none;
+}
+
+.workflow-step summary::-webkit-details-marker {
+  display: none;
+}
+
+
+/* Clickable button area */
+
+.workflow-step summary {
+  display: grid;
+
+  grid-template-columns: 52px 1fr 40px;
+
+  align-items: center;
+
+  padding: 1rem 1.2rem;
+
+  cursor: pointer;
+
+  user-select: none;
+}
+
+
+/* Step number */
+
+.step-number {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 50%;
+
+  background: #17365d;
+  color: #ffffff;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+
+/* Step title */
+
+.step-title {
+  color: #17365d;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+
+/* Plus symbol */
+
+.step-action {
+  justify-self: center;
+
+  color: #c89b3c;
+
+  font-size: 1.45rem;
+  font-weight: 400;
+
+  transition: transform 0.25s ease;
+}
+
+
+/* Expanded content */
+
+.step-content {
+  padding:
+    0 1.5rem
+    1.4rem 4.5rem;
+
+  color: #52606d;
+
+  animation: workflowReveal 0.3s ease;
+}
+
+
+.step-content p {
+  margin-bottom: 0.7rem;
+
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+
+/* Technology label */
+
+.step-tech {
+  display: inline-block;
+
+  color: #a27828;
+
+  font-size: 0.68rem;
+  font-weight: 700;
+
+  letter-spacing: 0.8px;
+}
+
+
+/* Open state */
+
+.workflow-step[open] {
+  border-color: #c89b3c;
+
+  box-shadow:
+    0 10px 25px rgba(15, 23, 42, 0.09);
+}
+
+
+.workflow-step[open] .step-number {
+  background: #c89b3c;
+  transform: scale(1.08);
+}
+
+
+.workflow-step[open] .step-action {
+  transform: rotate(45deg);
+}
+
+
+/* Reveal animation */
+
+@keyframes workflowReveal {
+
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+  .workflow-section {
+    padding: 3rem 1.2rem;
+  }
+
+  .workflow-step summary {
+    grid-template-columns: 48px 1fr 30px;
+  }
+
+  .step-content {
+    padding:
+      0 1.2rem
+      1.2rem 4.2rem;
+  }
+
+}
+
+.step-content p {
+  margin-bottom: 0.7rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  font-style: italic;
+  color: #64748b;
+}
+
+
+/* =========================================================
+   NEXT CHAPTER
+   ========================================================= */
+
+.next-chapter {
+  background:
+    linear-gradient(
+      135deg,
+      #102a43 0%,
+      #17365d 60%,
+      #203f5f 100%
+    );
+
+  padding: 5.5rem 7%;
+  margin-top: 0;
+
+  text-align: center;
+}
+
+
+.next-chapter-content {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+
+.next-eyebrow {
+  color: #d6ad60;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+
+  letter-spacing: 2.2px;
+
+  margin-bottom: 1.2rem;
+}
+
+
+.next-chapter-content h2 {
+  color: #ffffff !important;
+
+  font-size: 2rem;
+  line-height: 1.3;
+  font-weight: 700;
+
+  max-width: 800px;
+  margin: 0 auto 1.3rem auto;
+
+  border-bottom: none;
+}
+
+
+.next-chapter p {
+  color: #cbd5e1;
+
+  font-size: 1rem;
+  line-height: 1.7;
+  font-style: italic;
+
+  max-width: 700px;
+
+  margin:
+    0 auto
+    2rem auto;
+}
+
+
+/* Navigation button */
+
+.next-button {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 0.7rem;
+
+  padding:
+    0.75rem
+    1.35rem;
+
+  background-color: #c89b3c;
+
+  color: #ffffff !important;
+
+  text-decoration: none;
+
+  border-radius: 6px;
+
+  font-size: 0.9rem;
+  font-weight: 650;
+
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+
+.next-button:hover {
+  background-color: #d6ad60;
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px
+    rgba(0, 0, 0, 0.18);
+
+  text-decoration: none;
+}
+
+
+.next-button:hover .next-arrow {
+  transform: translateX(5px);
+}
+
+/* =========================================================
+   HOMEPAGE TABLE OF CONTENTS
+   ========================================================= */
+
+#TOC {
+  font-size: 0.9rem;
+}
+
+#TOC a {
+  color: #52606d;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+#TOC a:hover {
+  color: #c89b3c;
+}
+
+#TOC a.active {
+  color: #c89b3c !important;
+  font-weight: 600;
+}
+
+/* Active indicator line */
+#TOC .active {
+  border-left-color: #c89b3c !important;
+}
+
+.journey-card h3 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}

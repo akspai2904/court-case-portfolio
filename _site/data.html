@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Data – Court Resolution Analytics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-92404dd89b1444827012a9e3a58cda88.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">Court Resolution Analytics</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./data.html" aria-current="page"> 
+<span class="menu-text">Data</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./exploration.html"> 
+<span class="menu-text">Exploration</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./modelling.html"> 
+<span class="menu-text">Modeling</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./findings.html"> 
+<span class="menu-text">Findings</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#understanding-the-data" id="toc-understanding-the-data" class="nav-link active" data-scroll-target="#understanding-the-data">Understanding the Data</a>
+  <ul class="collapse">
+  <li><a href="#from-millions-of-court-records-to-a-reliable-analytical-dataset" id="toc-from-millions-of-court-records-to-a-reliable-analytical-dataset" class="nav-link" data-scroll-target="#from-millions-of-court-records-to-a-reliable-analytical-dataset">From millions of court records to a reliable analytical dataset</a></li>
+  </ul></li>
+  <li><a href="#data-source-and-scope" id="toc-data-source-and-scope" class="nav-link" data-scroll-target="#data-source-and-scope">Data Source and Scope</a></li>
+  <li><a href="#building-the-analytical-dataset" id="toc-building-the-analytical-dataset" class="nav-link" data-scroll-target="#building-the-analytical-dataset">Building the Analytical Dataset</a>
+  <ul class="collapse">
+  <li><a href="#from-raw-records-to-the-analytical-sample" id="toc-from-raw-records-to-the-analytical-sample" class="nav-link" data-scroll-target="#from-raw-records-to-the-analytical-sample">From Raw Records to the Analytical Sample</a></li>
+  <li><a href="#reproducible-sampling-checks" id="toc-reproducible-sampling-checks" class="nav-link" data-scroll-target="#reproducible-sampling-checks">Reproducible Sampling Checks</a></li>
+  </ul></li>
+  <li><a href="#the-dataset" id="toc-the-dataset" class="nav-link" data-scroll-target="#the-dataset">The Dataset</a>
+  <ul class="collapse">
+  <li><a href="#dataset-structure" id="toc-dataset-structure" class="nav-link" data-scroll-target="#dataset-structure">Dataset Structure</a></li>
+  </ul></li>
+  <li><a href="#data-dictionary" id="toc-data-dictionary" class="nav-link" data-scroll-target="#data-dictionary">Data Dictionary</a>
+  <ul class="collapse">
+  <li><a href="#how-resolution-duration-is-defined" id="toc-how-resolution-duration-is-defined" class="nav-link" data-scroll-target="#how-resolution-duration-is-defined">How Resolution Duration Is Defined</a></li>
+  <li><a href="#from-data-to-prediction-target-and-candidate-predictors" id="toc-from-data-to-prediction-target-and-candidate-predictors" class="nav-link" data-scroll-target="#from-data-to-prediction-target-and-candidate-predictors">From Data to Prediction: Target and Candidate Predictors</a></li>
+  <li><a href="#case-type-classification-and-coverage" id="toc-case-type-classification-and-coverage" class="nav-link" data-scroll-target="#case-type-classification-and-coverage">Case-Type Classification and Coverage</a></li>
+  </ul></li>
+  <li><a href="#descriptive-statistics" id="toc-descriptive-statistics" class="nav-link" data-scroll-target="#descriptive-statistics">Descriptive Statistics</a>
+  <ul class="collapse">
+  <li><a href="#interpretation" id="toc-interpretation" class="nav-link" data-scroll-target="#interpretation">Interpretation</a></li>
+  </ul></li>
+  <li><a href="#data-quality-and-missingness-assessment" id="toc-data-quality-and-missingness-assessment" class="nav-link" data-scroll-target="#data-quality-and-missingness-assessment">Data Quality and Missingness Assessment</a>
+  <ul class="collapse">
+  <li><a href="#issues-identified-and-actions-taken" id="toc-issues-identified-and-actions-taken" class="nav-link" data-scroll-target="#issues-identified-and-actions-taken">Issues Identified and Actions Taken</a></li>
+  <li><a href="#cleaning-approach" id="toc-cleaning-approach" class="nav-link" data-scroll-target="#cleaning-approach">Cleaning Approach</a></li>
+  <li><a href="#issue-1-missing-decision-dates" id="toc-issue-1-missing-decision-dates" class="nav-link" data-scroll-target="#issue-1-missing-decision-dates">Issue 1: Missing Decision Dates</a></li>
+  <li><a href="#issue-2-invalid-date-chronology" id="toc-issue-2-invalid-date-chronology" class="nav-link" data-scroll-target="#issue-2-invalid-date-chronology">Issue 2: Invalid Date Chronology</a></li>
+  <li><a href="#issue-3-extreme-future-decision-dates" id="toc-issue-3-extreme-future-decision-dates" class="nav-link" data-scroll-target="#issue-3-extreme-future-decision-dates">Issue 3: Extreme Future Decision Dates</a></li>
+  <li><a href="#remaining-limitations-for-interpretation" id="toc-remaining-limitations-for-interpretation" class="nav-link" data-scroll-target="#remaining-limitations-for-interpretation">Remaining Limitations for Interpretation</a></li>
+  </ul></li>
+  <li><a href="#from-clean-data-to-meaningful-insights" id="toc-from-clean-data-to-meaningful-insights" class="nav-link" data-scroll-target="#from-clean-data-to-meaningful-insights">From Clean Data to Meaningful Insights</a>
+  <ul class="collapse">
+  <li><a href="#the-questions-that-come-next" id="toc-the-questions-that-come-next" class="nav-link" data-scroll-target="#the-questions-that-come-next">The Questions That Come Next</a></li>
+  </ul></li>
+  <li><a href="#download-the-analytical-dataset" id="toc-download-the-analytical-dataset" class="nav-link" data-scroll-target="#download-the-analytical-dataset">Download the Analytical Dataset</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Data</h1>
+<p class="subtitle lead">Source, Sampling, Preparation, and Quality Assessment</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="understanding-the-data" class="level1 data-intro">
+<h1>Understanding the Data</h1>
+<section id="from-millions-of-court-records-to-a-reliable-analytical-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="from-millions-of-court-records-to-a-reliable-analytical-dataset">From millions of court records to a reliable analytical dataset</h3>
+<p>Behind every court case is a record of when it was filed, where it was heard, and how it progressed toward a recorded decision.</p>
+<p>This project uses publicly available Indian district court records from the <a href="https://www.devdatalab.org/judicial-data">Development Data Lab Indian Judicial Data Portal</a>, covering filing years <strong>2010–2018</strong>.</p>
+<p>Before exploring patterns in case resolution time, we need to understand where the data comes from, how the analytical sample was constructed, and which limitations affect our findings.</p>
+<p>This page follows the journey from <strong>raw judicial records</strong> to a <strong>documented, analysis-ready sample</strong>. Expand the R code sections to see how the saved audit and processed data are checked; the original large-scale extraction and sampling are not rerun when the website renders.</p>
+</section>
+</section>
+<section id="data-source-and-scope" class="level2">
+<h2 class="anchored" data-anchor-id="data-source-and-scope">Data Source and Scope</h2>
+<p>The source is the <strong>Development Data Lab Indian Judicial Data Portal</strong>, which provides structured records of Indian judicial proceedings. The project focuses on district court cases <strong>filed from 2010 through 2018</strong>. Filing year describes when a case entered the system; a decision may have been recorded after 2018.</p>
+<p>The unit of observation is <strong>one case record</strong>. The analysis target is the elapsed number of calendar days between its recorded filing and decision dates, not the number of hearings or active working days. Only cases with a usable recorded decision and nonnegative duration are eligible for this particular analysis.</p>
+<p><strong>Why this scope matters:</strong> These data can describe and model durations among historically resolved cases, but they cannot directly estimate the current backlog or the time remaining for pending cases. The source records also contain administrative codes and supplementary information of varying completeness.</p>
+</section>
+<section id="building-the-analytical-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="building-the-analytical-dataset">Building the Analytical Dataset</h2>
+<p>The original court records underwent a structured preparation process involving eligibility screening, reproducible sampling, date-quality checks, and enrichment using supporting lookup tables.</p>
+<p>The preparation pipeline first identified cases with usable dates, then selected a <strong>proportionate filing-year-stratified sample</strong> and screened extreme future decision dates. This preserves the filing-year composition of the eligible population in the planned sample, but does not make the data representative of unresolved cases.</p>
+<p>The table below summarizes how the analytical dataset was constructed. Counts are read from saved project audit objects rather than manually entered into the chart.</p>
+<section id="from-raw-records-to-the-analytical-sample" class="level3">
+<h3 class="anchored" data-anchor-id="from-raw-records-to-the-analytical-sample">From Raw Records to the Analytical Sample</h3>
+<div class="cell">
+<div id="tbl-sampling-flow" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sampling-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: From raw court records to the final analytical sample
+</figcaption>
+<div aria-describedby="tbl-sampling-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 80%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Preparation Stage</th>
+<th style="text-align: right;">Number of Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original court records (2010–2018)</td>
+<td style="text-align: right;">80.9M</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cases with valid filing and decision dates and nonnegative duration</td>
+<td style="text-align: right;">59.3M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Proportionate year-stratified sample</td>
+<td style="text-align: right;">900K</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Final analytical sample after extreme future-date screening</td>
+<td style="text-align: right;">900K</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><em>Note: Counts are rounded for display. The final analytical sample contains 899,987 cases and 35 variables. The difference between the initial and final sample reflects 13 provisionally excluded extreme future-date records.</em></p>
+</section>
+<section id="reproducible-sampling-checks" class="level3">
+<h3 class="anchored" data-anchor-id="reproducible-sampling-checks">Reproducible Sampling Checks</h3>
+<p>The following checks compare the saved sampling plan with the final analytical file. They <strong>verify existing outputs</strong>; they do not repeat the full raw-data sampling operation.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View R validation code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sampling_checks <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final rows do not exceed planned sample"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Filing years fall within project scope"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case identifiers are unique"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Resolution durations are nonnegative"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Passed =</span> <span class="fu">c</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">nrow</span>(analysis_ready) <span class="sc">&lt;=</span> <span class="fu">sum</span>(audit<span class="sc">$</span>sampling_plan<span class="sc">$</span>target_sample),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all</span>(analysis_ready<span class="sc">$</span>year <span class="sc">%in%</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2018</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">anyDuplicated</span>(analysis_ready<span class="sc">$</span>ddl_case_id),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">all</span>(<span class="sc">!</span><span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>duration_days) <span class="sc">&amp;</span> analysis_ready<span class="sc">$</span>duration_days <span class="sc">&gt;=</span> <span class="dv">0</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(sampling_checks, <span class="at">caption =</span> <span class="st">"Validation of saved analytical outputs"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Validation of saved analytical outputs</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: left;">Passed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Final rows do not exceed planned sample</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Filing years fall within project scope</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Case identifiers are unique</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Resolution durations are nonnegative</td>
+<td style="text-align: left;">TRUE</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</section>
+<section id="the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="the-dataset">The Dataset</h2>
+<p>Each row represents one Indian district court case with a recorded decision and a valid resolution duration. The dataset contains information about filing dates, court location, case classifications, legal provisions, and recorded outcomes.</p>
+<p>The final analytical dataset contains <strong>899,987 cases</strong> and <strong>35 variables</strong>, covering filing years <strong>2010–2018</strong>.</p>
+<section id="dataset-structure" class="level3">
+<h3 class="anchored" data-anchor-id="dataset-structure">Dataset Structure</h3>
+<p>Expand the section below to inspect the structure of the analytical dataset, including variable names, data types, and example values.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="View Dataset Structure">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>View Dataset Structure
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<details class="code-fold">
+<summary>View Data Structure Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the structure of the analytical dataset</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>structure_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">glimpse</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    analysis_ready,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="dv">100</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the dataset structure in a formatted block</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;pre style='white-space: pre; overflow-x: auto; font-size: 0.85em;'&gt;"</span>,</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  htmltools<span class="sc">::</span><span class="fu">htmlEscape</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(structure_output, <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;/pre&gt;"</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">""</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<pre style="white-space: pre; overflow-x: auto; font-size: 0.85em;">Rows: 899,987
+Columns: 35
+$ ddl_case_id           &lt;chr&gt; "01-37-02-203601012212010", "04-04-05-202905001672010", "10-11-26-23…
+$ year                  &lt;int&gt; 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 20…
+$ state_code            &lt;chr&gt; "01", "04", "10", "22", "29", "01", "01", "02", "03", "13", "03", "0…
+$ dist_code             &lt;chr&gt; "37", "04", "11", "03", "09", "25", "27", "20", "18", "56", "01", "0…
+$ court_no              &lt;chr&gt; "02", "05", "26", "10", "05", "14", "02", "12", "08", "03", "10", "0…
+$ cino                  &lt;chr&gt; "MHCC020047882010", "KLTR060010512010", "TNVL130002092010", "PBROA00…
+$ judge_position        &lt;chr&gt; "city civil and sessions court", "1-jmfc", "sub court", "civil court…
+$ female_defendant      &lt;chr&gt; "-9998 unclear", "0 male", "0 male", "1 female", "-9998 unclear", "1…
+$ female_petitioner     &lt;chr&gt; "0 male", "-9998 unclear", "-9998 unclear", "1 female", "0 male", "0…
+$ female_adv_def        &lt;dbl&gt; -9999, -9999, 0, 0, -9999, 0, -9999, -9999, 0, -9999, -9999, -9999, …
+$ female_adv_pet        &lt;dbl&gt; 1, -9999, 0, 0, -9999, 0, 0, 0, -9998, -9999, -9999, -9998, -9999, 0…
+$ type_name             &lt;chr&gt; "1367", "682", "3013", "1647", "3692", "4018", "1429", "3692", "572"…
+$ purpose_name          &lt;chr&gt; "3734", "3734", "1885", "4139", "3280", "3349", "4299", "1144", "328…
+$ disp_name             &lt;chr&gt; "32", "4", "2", "22", "22", "42", "25", "32", "15", "24", "32", "19"…
+$ date_of_filing        &lt;date&gt; 2010-06-01, 2010-02-03, 2010-11-26, 2010-10-01, 2010-08-02, 2010-10…
+$ date_of_decision      &lt;date&gt; 2010-06-03, 2014-09-24, 2012-09-20, 2015-09-29, 2016-02-29, 2011-09…
+$ date_first_list       &lt;date&gt; 2010-06-02, 2010-12-06, 2012-06-15, 2012-09-12, 2015-12-22, 2010-10…
+$ date_last_list        &lt;date&gt; 2010-06-02, 2014-09-20, 2012-08-17, 2015-09-28, 2016-02-26, 2011-05…
+$ date_next_list        &lt;date&gt; 2010-06-03, 2014-09-24, 2012-09-20, 2015-09-29, 2016-02-29, 2011-09…
+$ duration_days         &lt;dbl&gt; 2, 1694, 664, 1824, 2037, 327, 3, 470, 298, 1002, 1893, 0, 926, 923,…
+$ state_name            &lt;chr&gt; "Maharashtra", "Kerala", "Tamil Nadu", "Punjab", "Telangana", "Mahar…
+$ district_name         &lt;chr&gt; "Mumbai City Civil Court", "Thrissur", "Vellore", "Rupnagar", "Ranga…
+$ act                   &lt;int&gt; 17353, 17353, NA, NA, 12345, 17353, 4759, 4074, 17353, NA, 11298, 98…
+$ act_name              &lt;chr&gt; "The Indian Penal Code", "The Indian Penal Code", NA, NA, "PARTITION…
+$ section               &lt;int&gt; NA, 768685, NA, NA, 1907524, NA, 1123673, 621641, NA, NA, 631291, 43…
+$ section_name          &lt;chr&gt; NA, "304", NA, NA, "UnderORder7Rule1and2", NA, "457", "26CPC", NA, N…
+$ bailable_ipc          &lt;chr&gt; NA, "non-bailable", NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ number_sections_ipc   &lt;int&gt; 1, 2, NA, NA, NA, 1, NA, NA, 1, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ criminal              &lt;int&gt; 1, 1, NA, NA, 0, 1, 1, 0, 1, NA, 0, 0, 0, NA, 0, 1, 0, NA, 1, 0, 0, …
+$ court_name            &lt;chr&gt; "CITY CIVIL AND SESSION COURT MUMBAI", "JFCM COURT NO.I", "SUB COURT…
+$ type_name_s           &lt;chr&gt; "cri bail appln", "cc", "mcop", "cs", "os", "r.c.c.", "cri.m.a.", "o…
+$ purpose_name_s        &lt;chr&gt; "order", "order", "enquiry", "rebuttal", "judgement", "lok-nyayalaya…
+$ disp_name_s           &lt;chr&gt; "other", "acquitted", "abated", "dismissed", "dismissed", "referred …
+$ ddl_filing_judge_id   &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA, NA, NA, NA, NA, NA, NA,…
+$ ddl_decision_judge_id &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA, NA, NA, NA, NA, NA, NA,…</pre>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="data-dictionary" class="level2">
+<h2 class="anchored" data-anchor-id="data-dictionary">Data Dictionary</h2>
+<div class="cell">
+<div id="tbl-data-dictionary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-dictionary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Complete data dictionary for the analytical dataset
+</figcaption>
+<div aria-describedby="tbl-data-dictionary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Variable</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Description</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Data Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ddl_case_id</td>
+<td style="text-align: left;">Unique identifier assigned to each court case</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">year</td>
+<td style="text-align: left;">Filing year of the case</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">state_code</td>
+<td style="text-align: left;">Code identifying the state</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dist_code</td>
+<td style="text-align: left;">Code identifying the district within the state</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">court_no</td>
+<td style="text-align: left;">Court identifier within the district</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cino</td>
+<td style="text-align: left;">Case identification number recorded in the source</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">judge_position</td>
+<td style="text-align: left;">Recorded judicial position or court designation</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">female_defendant</td>
+<td style="text-align: left;">Source-coded defendant gender information</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">female_petitioner</td>
+<td style="text-align: left;">Source-coded petitioner gender information</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">female_adv_def</td>
+<td style="text-align: left;">Source-coded gender information for defendant advocate</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">female_adv_pet</td>
+<td style="text-align: left;">Source-coded gender information for petitioner advocate</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">type_name</td>
+<td style="text-align: left;">Numeric or categorical code identifying case type</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">purpose_name</td>
+<td style="text-align: left;">Code identifying the recorded proceeding purpose</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">disp_name</td>
+<td style="text-align: left;">Code identifying the recorded case disposition</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">date_of_filing</td>
+<td style="text-align: left;">Date on which the case was filed</td>
+<td style="text-align: left;">Date</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">date_of_decision</td>
+<td style="text-align: left;">Date of the recorded case decision</td>
+<td style="text-align: left;">Date</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">date_first_list</td>
+<td style="text-align: left;">First recorded case listing date</td>
+<td style="text-align: left;">Date</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">date_last_list</td>
+<td style="text-align: left;">Last recorded case listing date</td>
+<td style="text-align: left;">Date</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">date_next_list</td>
+<td style="text-align: left;">Next listing date recorded in the source</td>
+<td style="text-align: left;">Date</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">duration_days</td>
+<td style="text-align: left;">Number of days between filing and recorded decision</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">state_name</td>
+<td style="text-align: left;">Descriptive name of the state</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">district_name</td>
+<td style="text-align: left;">Descriptive name of the district</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">act</td>
+<td style="text-align: left;">Code identifying the legal Act associated with the case</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">act_name</td>
+<td style="text-align: left;">Descriptive name of the legal Act</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">section</td>
+<td style="text-align: left;">Code identifying the legal Section associated with the case</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">section_name</td>
+<td style="text-align: left;">Descriptive name of the legal Section</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">bailable_ipc</td>
+<td style="text-align: left;">Source-provided IPC bail classification</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">number_sections_ipc</td>
+<td style="text-align: left;">Source-provided count of IPC sections</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">criminal</td>
+<td style="text-align: left;">Source-provided criminal-case classification</td>
+<td style="text-align: left;">Numeric</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">court_name</td>
+<td style="text-align: left;">Descriptive name of the court</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">type_name_s</td>
+<td style="text-align: left;">Descriptive case type obtained from lookup data</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">purpose_name_s</td>
+<td style="text-align: left;">Descriptive proceeding purpose obtained from lookup data</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">disp_name_s</td>
+<td style="text-align: left;">Descriptive case disposition obtained from lookup data</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ddl_filing_judge_id</td>
+<td style="text-align: left;">Identifier associated with the filing judge</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ddl_decision_judge_id</td>
+<td style="text-align: left;">Identifier associated with the decision judge</td>
+<td style="text-align: left;">Character</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<section id="how-resolution-duration-is-defined" class="level3">
+<h3 class="anchored" data-anchor-id="how-resolution-duration-is-defined">How Resolution Duration Is Defined</h3>
+<p>For each eligible resolved case, the outcome is computed as <strong>decision date minus filing date</strong>, measured in days. A recorded same-day decision produces a duration of zero days and is retained. Negative durations are invalid and were excluded upstream. This is a retrospective outcome, so it can be used to <strong>train and evaluate</strong> a model but must not be supplied as an input predictor.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View duration calculation check</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Recalculate duration from recorded dates for a reproducibility check.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># This does not modify the saved analytical dataset.</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>duration_check <span class="ot">&lt;-</span> analysis_ready <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">calculated_days =</span> <span class="fu">as.numeric</span>(date_of_decision <span class="sc">-</span> date_of_filing)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Cases checked</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(calculated_days) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(duration_days)),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Matching durations</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sum</span>(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      calculated_days <span class="sc">==</span> duration_days, <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Zero-day cases</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sum</span>(duration_days <span class="sc">==</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(duration_check, <span class="at">caption =</span> <span class="st">"Resolution duration verification"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Resolution duration verification</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Cases checked</th>
+<th style="text-align: right;">Matching durations</th>
+<th style="text-align: right;">Zero-day cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">899987</td>
+<td style="text-align: right;">899987</td>
+<td style="text-align: right;">105334</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="from-data-to-prediction-target-and-candidate-predictors" class="level3">
+<h3 class="anchored" data-anchor-id="from-data-to-prediction-target-and-candidate-predictors">From Data to Prediction: Target and Candidate Predictors</h3>
+<p>The primary prediction target is <strong><code>duration_days</code></strong>, a continuous numerical variable measuring the number of days between a case’s filing date and its recorded decision date.</p>
+<p>The objective is to investigate whether information available when a case is filed can help estimate this duration.</p>
+<p>The following variables are initial candidates for exploratory analysis and subsequent predictive modeling:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Predictor Category</th>
+<th>Candidate Variables</th>
+<th>Analytical Relevance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Filing period</td>
+<td><code>year</code></td>
+<td>Examines differences across filing-year cohorts</td>
+</tr>
+<tr class="even">
+<td>Geography</td>
+<td><code>state_name</code>, <code>district_name</code>, <code>court_name</code></td>
+<td>Captures geographical and court-level variation</td>
+</tr>
+<tr class="odd">
+<td>Case classification</td>
+<td><code>type_name_s</code></td>
+<td>Examines differences between case categories</td>
+</tr>
+<tr class="even">
+<td>Legal characteristics</td>
+<td><code>act_name</code>, <code>criminal</code></td>
+<td>Investigates whether legal classifications are associated with resolution duration</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Predictor Selection and Data Leakage</strong></p>
+<p>These variables are preliminary candidates, not confirmed predictors. Before modeling, we will verify their availability at filing, completeness, and suitability for prediction.</p>
+<p>Variables known only during or after proceedings, such as the recorded decision date and final disposition, will not be used as predictors in a filing-time model.</p>
+<p>Because the analytical dataset contains only cases with recorded decisions and valid durations, any resulting predictive model must be interpreted within that selected historical population.</p>
+</section>
+<section id="case-type-classification-and-coverage" class="level3">
+<h3 class="anchored" data-anchor-id="case-type-classification-and-coverage">Case-Type Classification and Coverage</h3>
+<p>The raw case-type descriptions are not automatically equivalent to broad legal categories. For the exploratory comparison, a separate dictionary groups available case-type descriptions into more interpretable proceeding categories. <strong>Some mappings remain provisional</strong> and should not be treated as verified legal classifications.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View case-type coverage code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>case_type_dictionary <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"data/processed/case_type_dictionary_final.csv"</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>case_type_coverage <span class="ot">&lt;-</span> analysis_ready <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    case_type_dictionary <span class="sc">|&gt;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        state_name, type_name_s,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">case_type_group =</span> proposed_bucket</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"state_name"</span>, <span class="st">"type_name_s"</span>),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">relationship =</span> <span class="st">"many-to-one"</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_type_group =</span> dplyr<span class="sc">::</span><span class="fu">coalesce</span>(</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      case_type_group, <span class="st">"Other / Unclassified"</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">count</span>(case_type_group, <span class="at">name =</span> <span class="st">"Cases"</span>, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="st">`</span><span class="at">Share (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> Cases <span class="sc">/</span> <span class="fu">sum</span>(Cases), <span class="dv">1</span>))</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  case_type_coverage,</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"Coverage of provisional case-type groupings"</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Coverage of provisional case-type groupings</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">case_type_group</th>
+<th style="text-align: right;">Cases</th>
+<th style="text-align: right;">Share (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Other / Unclassified</td>
+<td style="text-align: right;">558331</td>
+<td style="text-align: right;">62.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Criminal Trials and Cases</td>
+<td style="text-align: right;">98789</td>
+<td style="text-align: right;">11.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Civil Suits</td>
+<td style="text-align: right;">59263</td>
+<td style="text-align: right;">6.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bail Applications</td>
+<td style="text-align: right;">49679</td>
+<td style="text-align: right;">5.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Criminal Miscellaneous Proceedings</td>
+<td style="text-align: right;">45060</td>
+<td style="text-align: right;">5.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Motor Accident Claims</td>
+<td style="text-align: right;">24562</td>
+<td style="text-align: right;">2.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Execution Proceedings</td>
+<td style="text-align: right;">20895</td>
+<td style="text-align: right;">2.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Criminal Complaints</td>
+<td style="text-align: right;">16798</td>
+<td style="text-align: right;">1.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Appeals / Revisions</td>
+<td style="text-align: right;">10282</td>
+<td style="text-align: right;">1.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Family / Matrimonial</td>
+<td style="text-align: right;">8704</td>
+<td style="text-align: right;">1.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Civil Miscellaneous Proceedings</td>
+<td style="text-align: right;">4263</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Traffic / Motor Vehicle Cases</td>
+<td style="text-align: right;">3361</td>
+<td style="text-align: right;">0.4</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The large <strong>Other / Unclassified</strong> category limits the precision of comparisons between legal proceeding types. The case-type analysis is therefore exploratory, and any use of these groupings in predictive models will require additional validation.</p>
+</section>
+</section>
+<section id="descriptive-statistics" class="level2">
+<h2 class="anchored" data-anchor-id="descriptive-statistics">Descriptive Statistics</h2>
+<p>Descriptive statistics provide an initial understanding of case resolution duration, the primary numerical outcome in this project.</p>
+<p>The table below summarizes the mean, median, minimum, and maximum resolution duration, measured in days. Missing values, if any, are excluded from the calculations.</p>
+<div class="cell">
+<div id="tbl-descriptive-statistics" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-descriptive-statistics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Descriptive Statistics for Case Resolution Duration (Days)
+</figcaption>
+<div aria-describedby="tbl-descriptive-statistics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">Min</th>
+<th style="text-align: right;">Max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">duration_days</td>
+<td style="text-align: right;">441.38</td>
+<td style="text-align: right;">196</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10,944</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<section id="interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="interpretation">Interpretation</h3>
+<p>The primary outcome variable is duration_days, representing the number of days between a case’s filing date and recorded decision date.</p>
+<p>The mean resolution duration is approximately 441 days, while the median is 196 days. This substantial difference suggests a right-skewed distribution, where relatively long durations increase the average.</p>
+<p>The minimum recorded duration is 0 days, while the maximum is 10,944 days. However, unusually long durations require careful interpretation because some source records contain potentially anomalous decision dates.</p>
+<p>Understanding this distribution is important for predictive modeling because it helps inform the choice of a baseline prediction, evaluation metrics, and the treatment of extreme observations.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Understanding the Maximum Resolution Time">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Understanding the Maximum Resolution Time
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The longest recorded resolution duration is <strong>10,944 days</strong> (approximately <strong>30 years</strong>). This maximum occurs in <strong>1 case(s)</strong>.</p>
+<p><strong>Cases with the maximum duration:</strong></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">Filing Date</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Decision Date</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">16 Feb 2015</td>
+<td style="text-align: left;">02 Feb 2045</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Date ranges across the analytical dataset:</strong></p>
+<ul>
+<li><strong>Filing dates:</strong> 01 Jan 2010 to 31 Dec 2018</li>
+<li><strong>Decision dates:</strong> 01 Jan 2010 to 02 Feb 2045</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Data Quality Note: Future Decision Dates">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Data Quality Note: Future Decision Dates
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The analytical dataset covers cases filed between <strong>2010 and 2018</strong>. However, the decision dates recorded in the source data may extend beyond this filing period.</p>
+<p>During preparation, <strong>13 sampled records with decision years of 2100 or later</strong> were provisionally excluded because they appeared to contain extreme date anomalies.</p>
+<p>Other future-dated decisions may still exist in the analytical dataset. These dates have not been independently verified and should not be interpreted as confirmed future court decisions.</p>
+<p>Consequently, unusually long resolution durations, including the maximum observed duration, require caution when interpreting the descriptive statistics.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="data-quality-and-missingness-assessment" class="level2">
+<h2 class="anchored" data-anchor-id="data-quality-and-missingness-assessment">Data Quality and Missingness Assessment</h2>
+<p>The original court records required validation and enrichment before analysis. Rather than removing every incomplete record, we distinguished between issues that prevented reliable calculation of resolution duration and missing information that could be retained. The audit below documents the actual recorded decisions; the short code snippets expose the saved audit results rather than claiming to reproduce every upstream transformation.</p>
+<section id="issues-identified-and-actions-taken" class="level3">
+<h3 class="anchored" data-anchor-id="issues-identified-and-actions-taken">Issues Identified and Actions Taken</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Issue Identified</th>
+<th style="text-align: left;">Evidence from Data Preparation</th>
+<th style="text-align: left;">Action Taken</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Missing decision dates</td>
+<td style="text-align: left;">21,312,738 original records lacked a decision date</td>
+<td style="text-align: left;">Excluded from the resolved-case analytical population</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Invalid date chronology</td>
+<td style="text-align: left;">345,896 records had decision dates earlier than filing dates</td>
+<td style="text-align: left;">Excluded cases with negative resolution durations</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Extreme future decision dates</td>
+<td style="text-align: left;">13 sampled records had decision years of 2100 or later</td>
+<td style="text-align: left;">Provisionally excluded as potential date anomalies</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Duplicate case identifiers</td>
+<td style="text-align: left;">Final dataset contains one row per <code>ddl_case_id</code></td>
+<td style="text-align: left;">Verified uniqueness; no duplicates remain</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Coded geographical information</td>
+<td style="text-align: left;">State, district, and court identifiers required descriptive labels</td>
+<td style="text-align: left;">Enriched using geographical and court lookup tables</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Missing legal information</td>
+<td style="text-align: left;">Act and Section information was unavailable for some cases</td>
+<td style="text-align: left;">Joined supplementary legal records; retained unmatched cases as missing</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Coded case information</td>
+<td style="text-align: left;">Case type, purpose, and disposition were represented by codes</td>
+<td style="text-align: left;">Added available descriptions using lookup tables</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incomplete judge information</td>
+<td style="text-align: left;">Judge identifiers were available for a limited subset of cases</td>
+<td style="text-align: left;">Retained available identifiers without excluding unmatched cases</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Zero-day resolutions</td>
+<td style="text-align: left;">105,334 cases had a recorded duration of zero days</td>
+<td style="text-align: left;">Retained because same-day resolution is not automatically invalid</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="cleaning-approach" class="level3">
+<h3 class="anchored" data-anchor-id="cleaning-approach">Cleaning Approach</h3>
+<p>Three principles guided the preparation process:</p>
+<ol type="1">
+<li><strong>Validate the outcome:</strong> Cases required usable filing and decision dates and a nonnegative resolution duration.</li>
+<li><strong>Enrich rather than invent:</strong> Descriptive information was added through available lookup tables. Unmatched values were not imputed.</li>
+<li><strong>Preserve legitimate variation:</strong> Zero-day resolutions and long durations were retained unless a specific data-quality rule justified exclusion.</li>
+</ol>
+<p>These decisions produced a final analytical dataset of <strong>899,987 resolved cases</strong>, while preserving information about remaining limitations.</p>
+</section>
+<section id="issue-1-missing-decision-dates" class="level3">
+<h3 class="anchored" data-anchor-id="issue-1-missing-decision-dates">Issue 1: Missing Decision Dates</h3>
+<p>A valid decision date is essential for calculating case resolution duration. Records without a decision date cannot contribute to our analysis of completed cases.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View validation code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"data/audit/completed_work_checkpoint.rds"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>eligibility <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>total_records <span class="ot">&lt;-</span> eligibility<span class="sc">$</span>total_records[<span class="dv">1</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>missing_decisions <span class="ot">&lt;-</span> eligibility<span class="sc">$</span>missing_decision_date[<span class="dv">1</span>]</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>remaining_records <span class="ot">&lt;-</span> total_records <span class="sc">-</span> missing_decisions</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>validation_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Original court records"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records missing decision dates"</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records remaining after exclusion"</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    total_records,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    missing_decisions,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    remaining_records</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  validation_table,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: right;">Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original court records</td>
+<td style="text-align: right;">80,935,944</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Records missing decision dates</td>
+<td style="text-align: right;">21,312,738</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Records remaining after exclusion</td>
+<td style="text-align: right;">59,623,206</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Cleaning Decision">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Cleaning Decision
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem:</strong> 21,312,738 original records had no recorded decision date.</p>
+<p><strong>Decision:</strong> Exclude these records from the resolved-case analytical population because their resolution duration cannot be calculated.</p>
+<p><strong>Before:</strong> 80,935,944 original records.</p>
+<p><strong>After this exclusion:</strong> 59,623,206 records remained for further date validation.</p>
+<p>This exclusion is necessary for calculating resolution duration, but it means our analysis describes cases with recorded decisions rather than all filed cases.</p>
+</div>
+</div>
+</section>
+<section id="issue-2-invalid-date-chronology" class="level3">
+<h3 class="anchored" data-anchor-id="issue-2-invalid-date-chronology">Issue 2: Invalid Date Chronology</h3>
+<p>Resolution duration cannot be negative. Cases with a decision date earlier than the filing date were therefore excluded from the eligible analytical population.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View validation code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>eligibility <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>both_dates <span class="ot">&lt;-</span> eligibility<span class="sc">$</span>both_dates_available[<span class="dv">1</span>]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>invalid_dates <span class="ot">&lt;-</span> eligibility<span class="sc">$</span>decision_before_filing[<span class="dv">1</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>valid_dates <span class="ot">&lt;-</span> eligibility<span class="sc">$</span>eligible_cases[<span class="dv">1</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>chronology_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records with both dates available"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Decision date earlier than filing date"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records remaining after validation"</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    both_dates,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    invalid_dates,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    valid_dates</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  chronology_table,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: right;">Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Records with both dates available</td>
+<td style="text-align: right;">59,623,206</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Decision date earlier than filing date</td>
+<td style="text-align: right;">345,896</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Records remaining after validation</td>
+<td style="text-align: right;">59,277,310</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Cleaning Decision">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Cleaning Decision
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem:</strong> 345,896 records had a decision date earlier than their filing date.</p>
+<p><strong>Decision:</strong> Exclude these records because negative resolution durations are chronologically invalid.</p>
+<p><strong>Before:</strong> 59,623,206 records with both dates available.</p>
+<p><strong>After:</strong> 59,277,310 records remained eligible for sampling.</p>
+<p>This validation ensures that the analytical population contains only cases with nonnegative resolution durations.</p>
+</div>
+</div>
+</section>
+<section id="issue-3-extreme-future-decision-dates" class="level3">
+<h3 class="anchored" data-anchor-id="issue-3-extreme-future-decision-dates">Issue 3: Extreme Future Decision Dates</h3>
+<p>During data preparation, a small number of sampled cases contained decision dates in the year 2100 or later. These dates were treated as potential data-quality anomalies because they could substantially distort resolution-duration statistics.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View validation code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the final analytical dataset</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>analysis_ready <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"data/processed/court_cases_analysis_ready.rds"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Retrieve the original stratified sample size</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>sampled_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(audit<span class="sc">$</span>sampling_plan<span class="sc">$</span>target_sample)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Retrieve the final sample size</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>final_cases <span class="ot">&lt;-</span> <span class="fu">nrow</span>(analysis_ready)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate records excluded during future-date screening</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>excluded_cases <span class="ot">&lt;-</span> sampled_cases <span class="sc">-</span> final_cases</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>future_date_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Original stratified sample"</span>,</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records excluded during extreme future-date screening"</span>,</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final analytical sample"</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    sampled_cases,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    excluded_cases,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    final_cases</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  future_date_table,</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>)</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Check</th>
+<th style="text-align: right;">Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Original stratified sample</td>
+<td style="text-align: right;">900,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Records excluded during extreme future-date screening</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Final analytical sample</td>
+<td style="text-align: right;">899,987</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Cleaning Decision">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Cleaning Decision
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Problem:</strong> 13 sampled cases were identified with extreme future decision dates (year 2100 or later).</p>
+<p><strong>Decision:</strong> Provisionally exclude these records because the dates require verification and could distort resolution-duration calculations.</p>
+<p><strong>Before:</strong> 9e+05 sampled cases.</p>
+<p><strong>After:</strong> 899,987 cases remained in the final analytical dataset.</p>
+<p><strong>Important:</strong> This screening addressed decision dates from 2100 onward. It does not establish that every remaining decision date is valid. Other future-dated records may still exist and should be interpreted cautiously.</p>
+</div>
+</div>
+</section>
+<section id="remaining-limitations-for-interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="remaining-limitations-for-interpretation">Remaining Limitations for Interpretation</h3>
+<p><strong>Resolved-case selection:</strong> Cases without a recorded decision are outside this sample. In particular, recent filing cohorts have had less time for slow cases to conclude, which can make comparisons by filing year misleading if interpreted as performance trends.</p>
+<p><strong>Date anomalies:</strong> Screening removed records with decision years of 2100 or later, but other suspicious future-dated records may remain. The maximum duration should not be treated as unquestionably valid.</p>
+<p><strong>Incomplete enrichment:</strong> Lookup tables provide useful state, court, legal, and case-type descriptions, but unmatched or provisionally mapped values remain uncertain. These should be evaluated before model training.</p>
+<p><strong>Prediction timing:</strong> Filing-time predictions must use only features available when the case is filed. Decision dates, final disposition, and later listing events would leak information from the future.</p>
+</section>
+</section>
+<section id="from-clean-data-to-meaningful-insights" class="level2">
+<h2 class="anchored" data-anchor-id="from-clean-data-to-meaningful-insights">From Clean Data to Meaningful Insights</h2>
+<p>Transforming millions of raw judicial records into an analysis-ready dataset required more than simply removing incomplete observations. Each preparation step involved decisions about data validity, missing information, and the reliability of case resolution measurements.</p>
+<p>Starting with <strong>80.9 million court records</strong>, we identified approximately <strong>59.3 million eligible resolved cases</strong> and constructed a proportionate year-stratified sample. After screening extreme future-date anomalies, the final dataset contains <strong>899,987 cases and 35 variables</strong>, covering filing years <strong>2010–2018</strong>.</p>
+<p>Although the dataset retains limitations, including incomplete supplementary information and the exclusion of pending cases, it provides a foundation for examining patterns in recorded case resolution times.</p>
+<section id="the-questions-that-come-next" class="level3">
+<h3 class="anchored" data-anchor-id="the-questions-that-come-next">The Questions That Come Next</h3>
+<p>The descriptive statistics already reveal an interesting contrast: the <strong>average resolution time is approximately 441 days</strong>, while the <strong>median is only 196 days</strong>. This difference suggests that a smaller number of long-running cases may be pulling the average upward.</p>
+<p>But that observation raises more questions than it answers.</p>
+<ul>
+<li><strong>How are resolution times distributed?</strong> Do most cases conclude relatively quickly, while a smaller group remains unresolved for years?</li>
+<li><strong>Does geography matter?</strong> Do resolution times differ substantially across states and districts?</li>
+<li><strong>Are some types of cases consistently slower?</strong> Could legal classifications help explain these differences?</li>
+<li><strong>Have resolution patterns changed over time?</strong> Do cases filed in different years show different duration patterns?</li>
+</ul>
+<p>These questions shift our focus from <strong>preparing the data</strong> to <strong>understanding the patterns within it</strong>.</p>
+<p>The next stage uses exploratory visualizations and comparative analysis to investigate these relationships and identify potentially informative filing-time predictors. These findings will guide the development of a baseline regression model, allowing us to evaluate whether case characteristics improve prediction accuracy beyond a simple historical benchmark.</p>
+<p><a href="./exploration.html" class="btn btn-primary">Explore the Patterns in Court Resolution Time →</a></p>
+</section>
+</section>
+<section id="download-the-analytical-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="download-the-analytical-dataset">Download the Analytical Dataset</h2>
+<p>The final cleaned analytical dataset is available for download, supporting transparency, reproducibility, and further exploration.</p>
+<p>The dataset contains <strong>899,987 resolved court cases</strong> and <strong>35 variables</strong>, covering filing years <strong>2010–2018</strong>.</p>
+<p><a href="data/processed/court_cases_analysis_ready.csv" class="btn btn-primary" download="court_cases_analysis_ready.csv">Download Final Analytical Dataset (.csv)</a></p>
+<div class="callout callout-style-default callout-note callout-titled" title="About the Download">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>About the Download
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The dataset is provided in <strong>CSV format</strong>, making it compatible with R, Python, Excel, Tableau, and Power BI.</p>
+<p>Missing values are represented by empty cells. Date fields are exported in a standard format.</p>
+<p><strong>Note:</strong> The dataset contains only cases meeting the project’s eligibility and screening criteria. Refer to the Data Quality section for details about exclusions and remaining limitations.</p>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Indian District Court Case Resolution Analytics</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Built with R &amp; Quarto</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

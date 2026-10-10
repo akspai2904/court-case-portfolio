@@ -1,25 +1,45 @@
 project:
   type: website
   output-dir: _site
+  render:
+    - index.qmd
+    - data.qmd
+    - exploration.qmd
+    - modelling.qmd
+    - findings.qmd
+    - about.qmd
+
 
 website:
-  title: "My Portfolio Project"
+  title: "Court Resolution Analytics"
+
   navbar:
     left:
       - href: index.qmd
         text: Home
       - href: data.qmd
         text: Data
-      - href: eda.qmd
+      - href: exploration.qmd
         text: Exploration
-      - href: modeling.qmd
+      - href: modelling.qmd
         text: Modeling
-      - href: conclusions.qmd
-        text: Conclusions
+      - href: findings.qmd
+        text: Findings
+      - href: about.qmd
+        text: About
+
+  page-footer:
+    left: "Indian District Court Case Resolution Analytics"
+    right: "Built with R & Quarto"
 
 format:
   html:
     theme: flatly
+    css: styles.css
     toc: true
-    code-fold: true
-    code-tools: true
+    smooth-scroll: true
+
+execute:
+  freeze: auto
+  warning: false
+  message: false

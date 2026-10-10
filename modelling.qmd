@@ -1,0 +1,20 @@
+---
+title: "Predictive Modeling"
+---
+
+## From Exploration to Prediction
+
+Our exploratory analysis identified variation in case resolution duration across filing years, states, courts, and case types.
+
+The next stage will investigate whether these characteristics can be combined to predict resolution duration using regression models.
+
+## Coming in Milestone 2
+
+This page will document the predictive modeling workflow using **R and tidymodels**, including:
+
+- Feature selection and pre-processing
+- Baseline and regression model development
+- Model validation and performance comparison
+- Interpretation of predictions and limitations
+
+**Can historical case characteristics help us estimate how long a case will take to resolve?**

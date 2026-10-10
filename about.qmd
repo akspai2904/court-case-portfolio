@@ -1,0 +1,33 @@
+
+---
+title: "About"
+---
+
+## About This Project
+
+### Project Overview
+
+**Predicting Case Resolution Time in Indian District Courts** is a data analytics portfolio exploring how long court cases take to reach a recorded decision and whether case characteristics can help predict their resolution duration.
+
+Using **899,987 resolved cases filed between 2010 and 2018**, the project examines differences across filing years, geographical locations, courts, and case types.
+
+### Portfolio Navigation
+
+- **Data:** Understand the dataset, preparation process, and data-quality considerations.
+- **Exploration:** Discover key patterns through visualizations and statistical analysis.
+- **Modeling:** Explore regression methods, prediction accuracy, and model evaluation in Milestone 2.
+- **Findings:** Review the project's overall findings and conclusions as the analysis progresses.
+
+### Tools and Technologies
+
+The analysis uses **R, RStudio, Quarto, tidyverse, and ggplot2** for reproducible data preparation, statistical analysis, and visualization. Predictive modeling will be developed using **tidymodels**.
+
+## About the Author
+
+**Akshata Pai**
+
+**Course:** OMIS 681-1 — Machine Learning for Business  
+**Semester:** Fall 2026
+
+### Connect With Me
+- **Email:** [z2069546@students.niu.edu](mailto:z2069546@students.niu.edu)

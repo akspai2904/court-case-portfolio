@@ -1,21 +1,337 @@
 ---
-title: "Home"
+title: "Predicting Case Resolution Time in Indian District Courts"
+toc: true
+toc-location: right
+toc-title: "On this page"
+toc-depth: 2
 ---
 
-<!-- TODO: Replace everything on this page with your own content. -->
+::: {.hero-section}
 
-## My business question
+::: {.hero-eyebrow}
+OMIS 681 PORTFOLIO PROJECT
+:::
 
-<!-- One sentence. The single question your whole analysis answers.
-     Example shape: "How well do calendar, weather and promotions explain
-     daily item sales at my restaurant?" -->
+# Predicting Case Resolution Time in Indian District Courts
 
-## Why this matters
+::: {.hero-subtitle}
+How does case resolution time vary across Indian district courts, and can information available at filing help predict how long a case will take to resolve?
+:::
 
-<!-- Two or three sentences: who cares about the answer, and what decision
-     it would inform. -->
+::: {.hero-description}
+A reproducible analytics project using R, tidymodels, and large-scale Indian district court data to explore resolution patterns and develop predictive models.
+:::
 
-## About me
+::: {.hero-tags}
+<span>R</span>
+<span>tidymodels</span>
+<span>ggplot2</span>
+<span>Regression</span>
+<span>Predictive Analytics</span>
+:::
 
-<!-- One short paragraph. This site is part of your portfolio: say who you
-     are and link your GitHub profile. -->
+:::
+
+::: {.home-intro}
+
+## Understanding the Problem
+
+Court cases can differ substantially in the amount of time they take to reach a recorded decision. Some cases are resolved relatively quickly, while others remain in the judicial system for months or even years. This uncertainty can affect litigants, legal professionals, and judicial planning.
+
+This project examines case records from Indian district courts to understand how resolution time varies across cases and whether information available at the time of filing can help predict how long a case will take to reach a recorded decision.
+
+By identifying patterns in historical case durations and evaluating predictive models against a simple baseline, the project explores whether data-driven approaches can provide more informative estimates of case resolution time.
+
+The project combines data preparation, exploratory data analysis, visualization, feature engineering, and predictive modeling to develop an end-to-end analytical view of case resolution time.
+
+:::
+
+::: {.case-journey-section}
+
+## How Does a Court Case Move Through the Data?
+
+You do not need to be familiar with the Indian judicial system to follow this analysis. For this project, the case journey can be simplified into four key stages.
+
+::: {.journey-grid}
+
+::: {.journey-card}
+::: {.journey-number}
+01
+:::
+
+### Case Filed
+
+A case is formally registered with the district court.
+
+
+:::
+
+
+::: {.journey-arrow}
+→
+:::
+
+
+::: {.journey-card}
+::: {.journey-number}
+02
+:::
+
+### First Listing
+
+Case first appears before the court.
+
+
+:::
+
+
+::: {.journey-arrow}
+→
+:::
+
+
+::: {.journey-card}
+::: {.journey-number}
+03
+:::
+
+### Hearings
+
+The case progresses through court hearings.
+
+
+:::
+
+
+::: {.journey-arrow}
+→
+:::
+
+
+::: {.journey-card}
+::: {.journey-number}
+04
+:::
+
+### Recorded Decision
+
+A disposition is recorded.
+
+
+:::
+
+:::
+
+
+::: {.outcome-box}
+
+### Our Prediction Target
+
+**CASE RESOLUTION DURATION**
+
+<span class="duration-formula">
+Resolution Duration = Recorded Decision Date − Filing Date
+</span>
+
+This continuous numerical measure becomes the outcome used in our regression analysis.
+
+:::
+
+:::
+
+
+::: {.data-glance}
+
+## The Data at a Glance
+
+A large-scale sample of Indian district court records provides the foundation for the analysis.
+
+::: {.metric-grid}
+
+::: {.metric-card}
+::: {.metric-number}
+9
+:::
+
+::: {.metric-label}
+Filing Years
+:::
+
+<span class="metric-detail">2010–2018</span>
+:::
+
+
+::: {.metric-card}
+::: {.metric-number}
+900K
+:::
+
+::: {.metric-label}
+Court Cases
+:::
+
+<span class="metric-detail">Resolved cases</span>
+:::
+
+
+::: {.metric-card}
+::: {.metric-number}
+35
+:::
+
+::: {.metric-label}
+Variables
+:::
+
+<span class="metric-detail">After data enrichment</span>
+:::
+
+
+::: {.metric-card}
+::: {.metric-number}
+Days
+:::
+
+::: {.metric-label}
+Prediction Outcome
+:::
+
+<span class="metric-detail">Filing to recorded decision</span>
+:::
+
+:::
+
+:::
+
+::: {.workflow-section}
+
+
+## From Raw Data to Prediction
+
+How do millions of raw court records become a prediction? Follow the analytical journey from data preparation and exploration to identifying filing-time predictors and evaluating a baseline predictive model.
+
+<div class="workflow-accordion">
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">01</span>
+  <span class="step-title">Raw Court Data</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Import annual district court case files and supporting lookup datasets.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">02</span>
+  <span class="step-title">Sampling</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Create a reproducible analytical cohort while preserving representation
+    across filing years.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">03</span>
+  <span class="step-title">Data Enrichment</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Integrate Acts, Sections, and supporting lookup files to add meaningful
+    case characteristics.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">04</span>
+  <span class="step-title">Data Preparation</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Clean variables, assess missingness, validate dates, and derive
+    analysis-ready features.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">05</span>
+  <span class="step-title">Exploration</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Study distributions, rankings, trends, and relationships associated
+    with case resolution time.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step">
+<summary>
+  <span class="step-number">06</span>
+  <span class="step-title">Predictive Modeling</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Train, tune, and compare regression models for predicting case
+    resolution duration.
+  </p>
+</div>
+</details>
+
+
+<details class="workflow-step workflow-final">
+<summary>
+  <span class="step-number">07</span>
+  <span class="step-title">Insights</span>
+</summary>
+
+<div class="step-content">
+  <p>
+    Evaluate model performance and communicate the characteristics
+    associated with longer or shorter case resolution times.
+  </p>
+</div>
+</details>
+</div>
+
+:::
+
+::: {.next-chapter}
+
+::: {.next-chapter-content}
+
+::: {.next-eyebrow}
+THE INVESTIGATION BEGINS
+:::
+
+## What can the data reveal about differences in case resolution time?
+
+Before building predictive models, we first need to understand the data: where it comes from, what it contains, and which characteristics can reliably support our analysis.
+
+[Explore the Data →](data.qmd){.next-button}
+
+:::
+
+:::
