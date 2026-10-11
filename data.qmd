@@ -9,33 +9,19 @@ toc-depth: 3
 
 # Understanding the Data
 
-### From millions of court records to a reliable analytical dataset
+This project uses publicly available Indian district court records from the [Development Data Lab Indian Judicial Data Portal](https://www.devdatalab.org/judicial-data), covering cases **filed between 2010 and 2018**.
 
-Behind every court case is a record of when it was filed, where it was heard, and how it progressed toward a recorded decision.
+Each record represents one court case. The analysis focuses on **resolution duration**, measured as the number of calendar days between filing and the recorded decision. Only cases with valid dates and nonnegative durations are included.
 
-This project uses publicly available Indian district court records from the [Development Data Lab Indian Judicial Data Portal](https://www.devdatalab.org/judicial-data), covering filing years **2010–2018**.
-
-Before exploring patterns in case resolution time, we need to understand where the data comes from, how the analytical sample was constructed, and which limitations affect our findings.
-
-This page follows the journey from **raw judicial records** to a **documented, analysis-ready sample**. Expand the R code sections to see how the saved audit and processed data are checked; the original large-scale extraction and sampling are not rerun when the website renders.
+This page explains how approximately **80.9 million records** were screened, sampled, and prepared into an analytical dataset of **899,987 resolved cases**, along with the key data-quality checks and limitations.
 
 :::
 
-## Data Source and Scope
-
-The source is the **Development Data Lab Indian Judicial Data Portal**, which provides structured records of Indian judicial proceedings. The project focuses on district court cases **filed from 2010 through 2018**. Filing year describes when a case entered the system; a decision may have been recorded after 2018.
-
-The unit of observation is **one case record**. The analysis target is the elapsed number of calendar days between its recorded filing and decision dates, not the number of hearings or active working days. Only cases with a usable recorded decision and nonnegative duration are eligible for this particular analysis.
-
-**Why this scope matters:** These data can describe and model durations among historically resolved cases, but they cannot directly estimate the current backlog or the time remaining for pending cases. The source records also contain administrative codes and supplementary information of varying completeness.
-
 ## Building the Analytical Dataset
 
-The original court records underwent a structured preparation process involving eligibility screening, reproducible sampling, date-quality checks, and enrichment using supporting lookup tables.
+The original 80.9 million court records were screened to identify cases with valid filing and decision dates and nonnegative resolution durations. From approximately 59.3 million eligible cases, we selected a proportionate filing-year-stratified random sample of 900,000 cases to preserve the eligible population's distribution across filing years. After excluding 13 records with extreme future decision dates (2100 or later), the final analytical dataset contained 899,987 cases and 35 variables.
 
-The preparation pipeline first identified cases with usable dates, then selected a **proportionate filing-year-stratified sample** and screened extreme future decision dates. This preserves the filing-year composition of the eligible population in the planned sample, but does not make the data representative of unresolved cases.
-
-The table below summarizes how the analytical dataset was constructed. Counts are read from saved project audit objects rather than manually entered into the chart.
+The table below summarizes each stage of data preparation.
 
 ### From Raw Records to the Analytical Sample
 ```{r}
@@ -89,44 +75,13 @@ knitr::kable(sampling_flow, align = c("l", "r"))
 *Note: Counts are rounded for display. The final analytical sample contains `r format(final_cases, big.mark = ",")` cases and `r ncol(analysis_ready)` variables. The difference between the initial and final sample reflects `r sampled_cases - final_cases` provisionally excluded extreme future-date records.*
 
 
-### Reproducible Sampling Checks
-
-The following checks compare the saved sampling plan with the final analytical file. They **verify existing outputs**; they do not repeat the full raw-data sampling operation.
-
-```{r}
-#| label: sampling-reproducibility-checks
-#| echo: true
-#| code-fold: true
-#| code-summary: "View R validation code"
-#| message: false
-#| warning: false
-
-sampling_checks <- data.frame(
-  Check = c(
-    "Final rows do not exceed planned sample",
-    "Filing years fall within project scope",
-    "Case identifiers are unique",
-    "Resolution durations are nonnegative"
-  ),
-  Passed = c(
-    nrow(analysis_ready) <= sum(audit$sampling_plan$target_sample),
-    all(analysis_ready$year %in% 2010:2018),
-    !anyDuplicated(analysis_ready$ddl_case_id),
-    all(!is.na(analysis_ready$duration_days) & analysis_ready$duration_days >= 0)
-  )
-)
-knitr::kable(sampling_checks, caption = "Validation of saved analytical outputs")
-```
-
 ## The Dataset
 
-Each row represents one Indian district court case with a recorded decision and a valid resolution duration. The dataset contains information about filing dates, court location, case classifications, legal provisions, and recorded outcomes.
-
-The final analytical dataset contains **`r format(nrow(analysis_ready), big.mark = ",")` cases** and **`r ncol(analysis_ready)` variables**, covering filing years **`r min(analysis_ready$year, na.rm = TRUE)`–`r max(analysis_ready$year, na.rm = TRUE)`**.
+The analytical dataset contains information on case filing and decision dates, court locations, case types, legal provisions, and recorded outcomes.
 
 ### Dataset Structure
 
-Expand the section below to inspect the structure of the analytical dataset, including variable names, data types, and example values.
+The expandable section below provides an overview of the dataset's variables, data types, and sample values.
 
 ::: {.callout-note collapse="true" title="View Dataset Structure"}
 
@@ -272,99 +227,20 @@ knitr::kable(
 )
 ```
 
-### How Resolution Duration Is Defined
-
-For each eligible resolved case, the outcome is computed as **decision date minus filing date**, measured in days. A recorded same-day decision produces a duration of zero days and is retained. Negative durations are invalid and were excluded upstream. This is a retrospective outcome, so it can be used to **train and evaluate** a model but must not be supplied as an input predictor.
-
-```{r}
-#| label: duration-definition-check
-#| echo: true
-#| code-fold: true
-#| code-summary: "View duration calculation check"
-#| message: false
-#| warning: false
-
-# Recalculate duration from recorded dates for a reproducibility check.
-# This does not modify the saved analytical dataset.
-duration_check <- analysis_ready |>
-  dplyr::mutate(
-    calculated_days = as.numeric(date_of_decision - date_of_filing)
-  ) |>
-  dplyr::summarise(
-    `Cases checked` = sum(!is.na(calculated_days) & !is.na(duration_days)),
-    `Matching durations` = sum(
-      calculated_days == duration_days, na.rm = TRUE
-    ),
-    `Zero-day cases` = sum(duration_days == 0, na.rm = TRUE)
-  )
-knitr::kable(duration_check, caption = "Resolution duration verification")
-```
-
 ### From Data to Prediction: Target and Candidate Predictors
 
-The primary prediction target is **`duration_days`**, a continuous numerical variable measuring the number of days between a case's filing date and its recorded decision date.
+Our goal is to predict **case resolution duration (`duration_days`)**, measured as the number of days between filing and the recorded decision, using information available when a case is filed.
 
-The objective is to investigate whether information available when a case is filed can help estimate this duration.
+The following variables are potential predictors:
 
-The following variables are initial candidates for exploratory analysis and subsequent predictive modeling:
-
-| Predictor Category | Candidate Variables | Analytical Relevance |
+| Predictor Category | Candidate Variables | Purpose |
 |---|---|---|
-| Filing period | `year` | Examines differences across filing-year cohorts |
-| Geography | `state_name`, `district_name`, `court_name` | Captures geographical and court-level variation |
-| Case classification | `type_name_s` | Examines differences between case categories |
-| Legal characteristics | `act_name`, `criminal` | Investigates whether legal classifications are associated with resolution duration |
+| Filing period | `year` | Capture differences across filing years |
+| Geography | `state_name`, `district_name`, `court_name` | Examine location-based differences |
+| Case type | `type_name_s` | Identify differences across case types |
+| Legal characteristics | `act_name`, `criminal` | Examine legal factors affecting duration |
 
-**Predictor Selection and Data Leakage**
-
-These variables are preliminary candidates, not confirmed predictors. Before modeling, we will verify their availability at filing, completeness, and suitability for prediction.
-
-Variables known only during or after proceedings, such as the recorded decision date and final disposition, will not be used as predictors in a filing-time model.
-
-Because the analytical dataset contains only cases with recorded decisions and valid durations, any resulting predictive model must be interpreted within that selected historical population.
-
-### Case-Type Classification and Coverage
-
-The raw case-type descriptions are not automatically equivalent to broad legal categories. For the exploratory comparison, a separate dictionary groups available case-type descriptions into more interpretable proceeding categories. **Some mappings remain provisional** and should not be treated as verified legal classifications.
-
-```{r}
-#| label: case-type-coverage-check
-#| echo: true
-#| code-fold: true
-#| code-summary: "View case-type coverage code"
-#| message: false
-#| warning: false
-
-case_type_dictionary <- readr::read_csv(
-  "data/processed/case_type_dictionary_final.csv",
-  show_col_types = FALSE
-)
-
-case_type_coverage <- analysis_ready |>
-  dplyr::left_join(
-    case_type_dictionary |>
-      dplyr::select(
-        state_name, type_name_s,
-        case_type_group = proposed_bucket
-      ),
-    by = c("state_name", "type_name_s"),
-    relationship = "many-to-one"
-  ) |>
-  dplyr::mutate(
-    case_type_group = dplyr::coalesce(
-      case_type_group, "Other / Unclassified"
-    )
-  ) |>
-  dplyr::count(case_type_group, name = "Cases", sort = TRUE) |>
-  dplyr::mutate(`Share (%)` = round(100 * Cases / sum(Cases), 1))
-
-knitr::kable(
-  case_type_coverage,
-  caption = "Coverage of provisional case-type groupings"
-)
-```
-
-The large **Other / Unclassified** category limits the precision of comparisons between legal proceeding types. The case-type analysis is therefore exploratory, and any use of these groupings in predictive models will require additional validation.
+**Avoiding Data Leakage:** Only information available at filing will be considered for prediction. Variables recorded during or after proceedings, such as decision dates, final disposition, and later listing events, will be excluded. Candidate predictors will be validated before modeling.
 
 ## Descriptive Statistics
 
@@ -454,15 +330,7 @@ knitr::kable(
 )
 ```
 
-### Interpretation
-
-The primary outcome variable is duration_days, representing the number of days between a case's filing date and recorded decision date.
-
-The mean resolution duration is approximately 441 days, while the median is 196 days. This substantial difference suggests a right-skewed distribution, where relatively long durations increase the average.
-
-The minimum recorded duration is 0 days, while the maximum is 10,944 days. However, unusually long durations require careful interpretation because some source records contain potentially anomalous decision dates.
-
-Understanding this distribution is important for predictive modeling because it helps inform the choice of a baseline prediction, evaluation metrics, and the treatment of extreme observations.
+The mean resolution time is approximately 441 days, compared with a median of 196 days, indicating a right-skewed distribution where longer-running cases increase the average. Resolution times range from 0 to 10,944 days. While same-day resolutions are retained, unusually long durations should be interpreted cautiously because of potential date anomalies. These findings highlight the variation in case resolution times and provide a starting point for predictive modeling.
 
 ::: {.callout-note title="Understanding the Maximum Resolution Time" collapse="true"}
 
@@ -533,26 +401,18 @@ cat(
   sep = ""
 )
 ```
-
 :::
-
-
 ::: {.callout-warning title="Data Quality Note: Future Decision Dates"}
 
-The analytical dataset covers cases filed between **2010 and 2018**. However, the decision dates recorded in the source data may extend beyond this filing period.
-
-During preparation, **13 sampled records with decision years of 2100 or later** were provisionally excluded because they appeared to contain extreme date anomalies.
-
-Other future-dated decisions may still exist in the analytical dataset. These dates have not been independently verified and should not be interpreted as confirmed future court decisions.
-
-Consequently, unusually long resolution durations, including the maximum observed duration, require caution when interpreting the descriptive statistics.
+During data preparation, 13 records with decision dates in 2100 or later were excluded as potential date anomalies. However, other future-dated records may remain, so unusually long resolution durations should be interpreted cautiously.
 
 :::
-
 
 ## Data Quality and Missingness Assessment
 
-The original court records required validation and enrichment before analysis. Rather than removing every incomplete record, we distinguished between issues that prevented reliable calculation of resolution duration and missing information that could be retained. The audit below documents the actual recorded decisions; the short code snippets expose the saved audit results rather than claiming to reproduce every upstream transformation.
+The original court records were checked for missing values, invalid dates, duplicate identifiers, and incomplete supporting information. Records that prevented reliable calculation of resolution duration were excluded, while other incomplete records were retained where appropriate.
+
+The following table summarizes the key issues identified and the actions taken.
 
 ### Issues Identified and Actions Taken
 
@@ -569,6 +429,8 @@ The original court records required validation and enrichment before analysis. R
 | Zero-day resolutions | 105,334 cases had a recorded duration of zero days | Retained because same-day resolution is not automatically invalid |
 
 ### Cleaning Approach
+
+Cases required valid filing and decision dates with nonnegative resolution durations. Missing descriptive information was retained where possible, and zero-day resolutions were accepted as valid. These decisions produced a final analytical sample of 899,987 resolved cases.
 
 Three principles guided the preparation process:
 
@@ -676,15 +538,7 @@ knitr::kable(
 
 ::: {.callout-note title="Cleaning Decision"}
 
-**Problem:** `r format(invalid_dates, big.mark = ",")` records had a decision date earlier than their filing date.
-
-**Decision:** Exclude these records because negative resolution durations are chronologically invalid.
-
-**Before:** `r format(both_dates, big.mark = ",")` records with both dates available.
-
-**After:** `r format(valid_dates, big.mark = ",")` records remained eligible for sampling.
-
-This validation ensures that the analytical population contains only cases with nonnegative resolution durations.
+345,896 records had decision dates earlier than filing dates and were excluded because negative resolution durations are invalid.
 
 :::
 
@@ -734,68 +588,35 @@ knitr::kable(
 
 ::: {.callout-note title="Cleaning Decision"}
 
-**Problem:** `r format(excluded_cases, big.mark = ",")` sampled cases were identified with extreme future decision dates (year 2100 or later).
-
-**Decision:** Provisionally exclude these records because the dates require verification and could distort resolution-duration calculations.
-
-**Before:** `r format(sampled_cases, big.mark = ",")` sampled cases.
-
-**After:** `r format(final_cases, big.mark = ",")` cases remained in the final analytical dataset.
-
-**Important:** This screening addressed decision dates from 2100 onward. It does not establish that every remaining decision date is valid. Other future-dated records may still exist and should be interpreted cautiously.
+13 sampled records with decision years of 2100 or later were provisionally excluded as potential date anomalies. Other suspicious dates may remain and require caution.
 
 :::
 ### Remaining Limitations for Interpretation
 
-**Resolved-case selection:** Cases without a recorded decision are outside this sample. In particular, recent filing cohorts have had less time for slow cases to conclude, which can make comparisons by filing year misleading if interpreted as performance trends.
-
-**Date anomalies:** Screening removed records with decision years of 2100 or later, but other suspicious future-dated records may remain. The maximum duration should not be treated as unquestionably valid.
-
-**Incomplete enrichment:** Lookup tables provide useful state, court, legal, and case-type descriptions, but unmatched or provisionally mapped values remain uncertain. These should be evaluated before model training.
-
-**Prediction timing:** Filing-time predictions must use only features available when the case is filed. Decision dates, final disposition, and later listing events would leak information from the future.
+The analysis includes only cases with recorded decisions, so findings may not represent pending cases. Some date anomalies and incomplete lookup information remain. Additionally, predictive models must use only information available at filing to avoid data leakage.
 
 ## From Clean Data to Meaningful Insights
 
-Transforming millions of raw judicial records into an analysis-ready dataset required more than simply removing incomplete observations. Each preparation step involved decisions about data validity, missing information, and the reliability of case resolution measurements.
+With the analytical dataset prepared and validated, the next step is to explore patterns in case resolution time.
 
-Starting with **80.9 million court records**, we identified approximately **59.3 million eligible resolved cases** and constructed a proportionate year-stratified sample. After screening extreme future-date anomalies, the final dataset contains **899,987 cases and 35 variables**, covering filing years **2010–2018**.
+The difference between the mean (441 days) and median (196 days) suggests that some cases take considerably longer to resolve than others. This raises important questions:
 
-Although the dataset retains limitations, including incomplete supplementary information and the exclusion of pending cases, it provides a foundation for examining patterns in recorded case resolution times.
+  - How are resolution times distributed?
 
-### The Questions That Come Next
+  - Do resolution times vary across states and districts?
 
-The descriptive statistics already reveal an interesting contrast: the **average resolution time is approximately 441 days**, while the **median is only 196 days**. This difference suggests that a smaller number of long-running cases may be pulling the average upward.
+  - Do different case types have different resolution times?
 
-But that observation raises more questions than it answers.
+  - How do resolution times differ across filing years?
 
-- **How are resolution times distributed?** Do most cases conclude relatively quickly, while a smaller group remains unresolved for years?
-- **Does geography matter?** Do resolution times differ substantially across states and districts?
-- **Are some types of cases consistently slower?** Could legal classifications help explain these differences?
-- **Have resolution patterns changed over time?** Do cases filed in different years show different duration patterns?
+The exploratory analysis investigates these patterns and identifies potential predictors for the modeling stage.
 
-These questions shift our focus from **preparing the data** to **understanding the patterns within it**.
-
-The next stage uses exploratory visualizations and comparative analysis to investigate these relationships and identify potentially informative filing-time predictors. These findings will guide the development of a baseline regression model, allowing us to evaluate whether case characteristics improve prediction accuracy beyond a simple historical benchmark.
-
-[Explore the Patterns in Court Resolution Time →](exploration.qmd){.btn .btn-primary}
-
-
+Explore the Patterns in Court Resolution Time →{.btn .btn-primary}
 
 ## Download the Analytical Dataset
 
 The final cleaned analytical dataset is available for download, supporting transparency, reproducibility, and further exploration.
 
-The dataset contains **`r format(nrow(analysis_ready), big.mark = ",")` resolved court cases** and **`r ncol(analysis_ready)` variables**, covering filing years **2010–2018**.
 
 [Download Final Analytical Dataset (.csv)](data/processed/court_cases_analysis_ready.csv){.btn .btn-primary download="court_cases_analysis_ready.csv"}
 
-::: {.callout-note title="About the Download"}
-
-The dataset is provided in **CSV format**, making it compatible with R, Python, Excel, Tableau, and Power BI.
-
-Missing values are represented by empty cells. Date fields are exported in a standard format.
-
-**Note:** The dataset contains only cases meeting the project's eligibility and screening criteria. Refer to the Data Quality section for details about exclusions and remaining limitations.
-
-:::
