@@ -608,10 +608,4 @@ The Exploration page examines these patterns through data manipulation, descript
 
 [Explore Court Resolution Patterns](exploration.qmd){.btn .btn-primary}
 
-## Download the Analytical Dataset
-
-The final cleaned analytical dataset is available for download, supporting transparency, reproducibility, and further exploration.
-
-
-[Download Final Analytical Dataset (.csv)](data/processed/court_cases_analysis_ready.csv){.btn .btn-primary download="court_cases_analysis_ready.csv"}
 
