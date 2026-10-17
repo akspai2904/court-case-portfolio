@@ -6,6 +6,15 @@ toc-title: "On this page"
 toc-depth: 2
 ---
 
+```{r}
+#| label: load-home-data
+#| include: false
+
+analysis_ready <- readRDS(
+  "data/processed/court_cases_analysis_ready.rds"
+)
+```
+
 ::: {.hero-section}
 
 ::: {.hero-eyebrow}
@@ -130,7 +139,7 @@ A disposition is recorded.
 **CASE RESOLUTION DURATION**
 
 <span class="duration-formula">
-Resolution Duration = Recorded Decision Date − Filing Date
+Duration Days = Recorded Decision Date − Filing Date
 </span>
 
 This continuous numerical measure becomes the outcome used in our regression analysis.
@@ -150,20 +159,39 @@ A large-scale sample of Indian district court records provides the foundation fo
 
 ::: {.metric-card}
 ::: {.metric-number}
-9
+```{r}
+#| echo: false
+#| results: asis
+cat(dplyr::n_distinct(analysis_ready$year))
+```
 :::
 
 ::: {.metric-label}
 Filing Years
 :::
 
-<span class="metric-detail">2010–2018</span>
+::: {.metric-detail}
+```{r}
+#| echo: false
+#| results: asis
+cat(
+  min(analysis_ready$year, na.rm = TRUE),
+  "–",
+  max(analysis_ready$year, na.rm = TRUE),
+  sep = ""
+)
+```
+:::
 :::
 
 
 ::: {.metric-card}
 ::: {.metric-number}
-900K
+```{r}
+#| echo: false
+#| results: asis
+cat(paste0(round(nrow(analysis_ready) / 1000), "K"))
+```
 :::
 
 ::: {.metric-label}
@@ -176,7 +204,11 @@ Court Cases
 
 ::: {.metric-card}
 ::: {.metric-number}
-35
+```{r}
+#| echo: false
+#| results: asis
+cat(ncol(analysis_ready))
+```
 :::
 
 ::: {.metric-label}
