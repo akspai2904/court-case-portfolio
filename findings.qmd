@@ -1,5 +1,655 @@
 ---
-title: "Findings"
+title: "Findings and Recommendations"
+subtitle: "Court Case Resolution Duration Prediction"
 ---
+```{r}
+#| label: setup-findings
+#| include: false
 
-This page summarizes the major findings, model results, limitations, and implications of the analysis.
+library(dplyr)
+library(scales)
+
+# Load the cleaned analytical dataset
+analysis_ready <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
+
+# Load the final model comparison
+model_results <- readRDS(
+  "data/checkpoints/model_comparison_16_final.rds"
+)
+
+# Identify the selected model
+best_model <- model_results |>
+  filter(
+    model == "Decision Tree",
+    recipe == "Experimental"
+  )
+
+# Confirm that exactly one matching model exists
+stopifnot(nrow(best_model) == 1)
+
+# Confirm that required performance metrics are available
+stopifnot(
+  all(c("mae", "rmse", "r2_traditional", "rsq") %in%
+        names(best_model))
+)
+
+# Calculate descriptive statistics
+total_cases <- nrow(analysis_ready)
+
+median_duration <- median(
+  analysis_ready$duration_days,
+  na.rm = TRUE
+)
+
+mean_duration <- mean(
+  analysis_ready$duration_days,
+  na.rm = TRUE
+)
+
+zero_day_cases <- sum(
+  analysis_ready$duration_days == 0,
+  na.rm = TRUE
+)
+
+zero_day_pct <- 100 * zero_day_cases / total_cases
+```
+
+## Executive Summary
+
+### Research Objective
+
+This project examines whether information available when a court case is filed can help predict how long it will take to reach a resolution.
+
+Using historical Indian district court records, we explored case resolution patterns, prepared the data for predictive modeling, and compared different regression approaches.
+
+The objective was to identify characteristics associated with resolution duration and evaluate whether these relationships could support practical case-management decisions.
+
+### Overview of the Analytical Dataset
+
+The study uses **`r scales::comma(total_cases)` resolved court cases** with **`r ncol(analysis_ready)` variables**, covering filing years **`r min(analysis_ready$year, na.rm = TRUE)` to `r max(analysis_ready$year, na.rm = TRUE)`**.
+
+The analysis identified substantial variation in resolution duration.
+
+The median resolution time was **`r round(median_duration)` days**, while the mean was approximately **`r round(mean_duration)` days**. This difference indicates a right-skewed distribution in which long-running cases increase the average.
+
+Additionally, **`r scales::comma(zero_day_cases)` cases (`r round(zero_day_pct, 2)`%)** were recorded as resolved on the filing date.
+
+Exploratory analysis also identified differences across legal proceeding types, filing years, states, and courts.
+
+These findings provided the foundation for selecting predictors and developing regression models.
+
+### Predictive Modeling Results
+
+We evaluated **16 model configurations**, combining four preprocessing recipes with four regression algorithms:
+
+- Linear Regression
+- Ridge Regression
+- Lasso Regression
+- Decision Tree Regression
+
+The **Experimental Decision Tree** achieved the lowest Mean Absolute Error among the evaluated configurations.
+
+Its held-out testing performance was:
+
+- **Mean Absolute Error (MAE):** `r round(best_model$mae, 2)` days.
+- **Root Mean Squared Error (RMSE):** `r round(best_model$rmse, 2)` days.
+- **Predictive R-squared:** `r round(best_model$r2_traditional, 3)`.
+
+The model explained approximately **`r round(100 * best_model$r2_traditional, 1)`%** of the variation in recorded resolution duration.
+
+Although this was the strongest configuration evaluated, substantial prediction errors remained, particularly for unusually long-running cases.
+
+### Overall Research Finding
+
+The results indicate that case characteristics available at filing contain useful information about historical resolution durations.
+
+However, the selected model does not provide sufficient accuracy to reliably estimate the completion date of an individual court case.
+
+The findings are therefore more suitable for understanding historical patterns, supporting exploratory case-management analysis, and identifying opportunities for improved data collection and future predictive modeling.
+
+An important limitation is that the dataset contains only resolved cases. Consequently, the results should not be interpreted as direct evidence of current court efficiency, pending-case backlogs, or expected outcomes for unresolved cases.
+
+
+## Data Preparation and Quality Findings
+
+The data preparation process focused on creating a reliable analytical dataset for examining court case resolution duration. The final dataset contains `r scales::comma(total_cases)` resolved cases and `r ncol(analysis_ready)` variables.
+
+The main findings relate to dataset integrity, same-day resolutions, incomplete supporting information, and the suitability of variables for predictive modeling.
+
+### 1. The Analytical Dataset Has Strong Target and Identifier Integrity
+
+The data-quality audit found no missing or duplicate case identifiers, missing resolution durations, or negative resolution durations in the final analytical dataset.
+
+These checks are important because each observation must represent a unique case with a valid resolution duration.
+
+```{r}
+#| label: tbl-findings-data-integrity
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Data Integrity Calculation"
+#| tbl-cap: "Key Data Integrity Checks"
+
+data_integrity <- tibble::tibble(
+  `Quality Check` = c(
+    "Missing Case IDs",
+    "Duplicate Case IDs",
+    "Missing Resolution Durations",
+    "Negative Resolution Durations",
+    "Same-Day Resolutions"
+  ),
+  `Number of Cases` = c(
+    sum(is.na(analysis_ready$ddl_case_id) |
+          trimws(as.character(analysis_ready$ddl_case_id)) == ""),
+    sum(duplicated(analysis_ready$ddl_case_id)),
+    sum(is.na(analysis_ready$duration_days)),
+    sum(analysis_ready$duration_days < 0, na.rm = TRUE),
+    sum(analysis_ready$duration_days == 0, na.rm = TRUE)
+  )
+) |>
+  mutate(
+    `Percentage of Cases` = sprintf(
+      "%.2f%%",
+      100 * `Number of Cases` / total_cases
+    ),
+    `Number of Cases` = scales::comma(`Number of Cases`)
+  )
+
+knitr::kable(data_integrity)
+```
+
+**Key insight:** The absence of missing or invalid target values provides a consistent foundation for calculating resolution duration and evaluating regression models.
+
+However, strong identifier and target completeness does not guarantee that all supporting variables are accurate or consistently classified.
+
+### 2. Same-Day Resolutions Represent a Meaningful Part of the Dataset
+
+A total of **`r scales::comma(zero_day_cases)` cases (`r round(zero_day_pct, 2)`%)** were recorded as resolved on the same day they were filed.
+
+These cases were retained because a recorded duration of zero days does not automatically indicate an error. Some proceedings may legitimately be resolved on their filing date.
+
+Nevertheless, the large number of same-day cases creates a distinct group within the duration distribution.
+
+**Key insight:** Same-day cases should be analyzed separately when evaluating prediction accuracy. Their inclusion can affect the overall distribution and the interpretation of model performance.
+
+This motivated the zero-day sensitivity analysis conducted during predictive modeling.
+
+### 3. Supporting Variables Have Missing and Inconsistent Information
+
+Although the target variable is complete, some supporting fields contain missing values, inconsistent classifications, or potential chronological issues.
+
+The data-quality review identified concerns involving case classifications, legal information, gender-related fields, and case-listing dates.
+
+In particular, the original gender variables contained special numeric codes representing unclear or unavailable information. Four cleaned gender variables were created to represent interpretable categories while preserving missing information.
+
+The dataset also contains some inconsistencies in geographic and legal-category mappings, which may affect comparisons between courts, districts, and case types.
+
+**Key insight:** A complete resolution-duration variable does not mean every predictor is equally reliable. Variables with inconsistent or missing information require careful preprocessing and interpretation.
+
+### 4. Data Preparation Was Important for Preventing Information Leakage
+
+The objective of the predictive modeling stage was to estimate resolution duration using information that could be available when a case is filed.
+
+Therefore, variables that reveal the outcome or contain information generated after filing must not be used as predictors.
+
+These include the final decision date, final disposition, and subsequent case-listing information.
+
+The modeling process used selected filing-related, geographic, legal, court, and participant characteristics, with preprocessing applied according to the requirements of each recipe.
+
+**Key insight:** Predictor availability at the intended prediction date is as important as statistical association. A variable may be strongly related to resolution duration but unsuitable for prediction if it is only known after filing.
+
+### Overall Data Quality Finding
+
+The final analytical dataset provides a substantial foundation for studying historical case resolution durations. Its valid target values and unique case identifiers support descriptive analysis and predictive model evaluation.
+
+However, same-day resolutions, incomplete supporting information, inconsistent classifications, and the exclusion of unresolved cases remain important considerations.
+
+These findings reinforce the need for careful preprocessing, sensitivity analysis, and cautious interpretation of the model's results.
+
+For the complete data-quality audit, missingness analysis, and data dictionary, see the [Data Preparation and Quality page](data.qmd).
+
+
+## Consolidated Exploratory Findings
+
+The exploratory analysis examined how resolution duration differs across cases, legal proceeding types, filing years, states, and courts.
+
+The results identified several important patterns that helped guide the predictive modeling process.
+
+### 1. Resolution Durations Are Highly Right-Skewed
+
+The median resolution duration was **`r round(median_duration)` days**, compared with a mean of approximately **`r round(mean_duration)` days**.
+
+The higher mean indicates that a smaller group of long-running cases increases the overall average. Consequently, the mean alone does not represent the typical case particularly well.
+
+**Key insight:** The median provides a more useful measure of typical historical resolution duration, while the mean and upper end of the distribution remain important for understanding prolonged proceedings.
+
+This finding also supported using a `log1p()` transformation of resolution duration during predictive modeling to reduce the influence of extreme values.
+
+### 2. Resolution Duration Differs Substantially by Proceeding Type
+
+The analysis found a large difference between Civil Suits and Bail Applications.
+
+Civil Suits had a median recorded duration of approximately **528 days**, compared with only **9 days** for Bail Applications.
+
+This difference suggests that legal proceeding type is an important characteristic when examining historical case duration.
+
+However, approximately **62% of cases** were grouped under Other / Unclassified, limiting the detail available for comparisons across proceeding types.
+
+**Key insight:** A single resolution-duration benchmark is unlikely to be equally meaningful for all proceedings. Case-type-specific comparisons are more informative, provided the classifications are sufficiently complete.
+
+### 3. Filing-Year Patterns Are Influenced by Observation Periods
+
+Resolution durations differed across filing years from 2010 to 2018.
+
+Later filing-year cohorts contained a larger proportion of short-duration and same-day resolutions, while earlier cohorts contained a greater share of longer-running cases.
+
+However, these patterns must be interpreted carefully.
+
+The dataset includes only resolved cases, and cases filed in later years had less time to accumulate long resolution durations within the observed period.
+
+**Key insight:** The apparent reduction in resolution duration for later filing years cannot be interpreted as evidence that courts became more efficient.
+
+The observed differences may partly reflect the available observation period and the exclusion of unresolved proceedings.
+
+This finding is particularly important when interpreting filing year as a predictor in the regression models.
+
+### 4. Resolution Durations Vary Across States
+
+The exploratory analysis identified substantial differences in median recorded resolution durations across states.
+
+These differences indicate that geographical characteristics are associated with historical resolution patterns.
+
+However, states may differ in their mix of proceeding types, filing years, legal classifications, and court characteristics.
+
+**Key insight:** State-level differences provide useful areas for further investigation, but the observed rankings do not establish that one state's courts are more efficient than another's.
+
+More detailed comparisons would require accounting for differences in case composition and observation periods.
+
+### 5. Court-Level Patterns Differ by Sampled Case Volume
+
+The analysis also examined resolution duration across courts grouped by the number of cases represented in the analytical sample.
+
+Courts in higher sampled-volume groups generally had lower median recorded durations, while lower-volume groups showed greater variation.
+
+However, the number of cases in this dataset represents sampled resolved-case records, not the total workload handled by each court.
+
+**Key insight:** Sampled case volume should not be interpreted as a direct measure of court workload, staffing, productivity, or efficiency.
+
+The observed relationship identifies a pattern worth investigating, rather than evidence that processing more cases causes faster resolutions.
+
+### 6. Resolution Duration Reflects Multiple Case Characteristics
+
+The combined analysis of filing year, state, and proceeding type showed that resolution patterns differed across combinations of these characteristics.
+
+For example, the duration patterns for a particular proceeding type were not necessarily identical across states or filing years.
+
+**Key insight:** Resolution duration is associated with multiple characteristics, and examining only one variable at a time may overlook important differences between case groups.
+
+This provided the motivation for evaluating regression models that could combine geographical, temporal, legal, court-related, and participant characteristics.
+
+### Overall Exploratory Finding
+
+The exploratory analysis established that court case resolution duration is not uniform across the analytical sample.
+
+The strongest descriptive findings were the highly right-skewed duration distribution, substantial differences between legal proceeding types, and variation across filing years, states, and courts.
+
+However, these relationships are descriptive associations rather than evidence of causal effects.
+
+Together, the findings supported the development of predictive models while highlighting the importance of accounting for case composition, data limitations, and differences in observation periods.
+
+For detailed charts, subgroup comparisons, and supporting calculations, see the [Exploratory Analysis page](exploration.qmd).
+
+
+
+## Consolidated Predictive Modeling Findings
+
+The predictive modeling stage examined whether historical case characteristics could be combined to estimate resolution duration.
+
+We evaluated 16 model configurations using four preprocessing recipes (Easy, Medium, Hard, and Experimental) and four regression algorithms: Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression.
+
+The models were developed using a log-transformed target, with predictions converted back to days for final evaluation.
+
+### 1. The Experimental Decision Tree Achieved the Best Predictive Performance
+
+The Experimental Decision Tree produced the lowest Mean Absolute Error among the 16 configurations evaluated.
+
+On the held-out testing dataset, the selected model achieved an MAE of **`r round(best_model$mae, 2)` days**, an RMSE of **`r round(best_model$rmse, 2)` days**, and a traditional predictive R-squared of **`r round(best_model$r2_traditional, 3)`**.
+
+```{r}
+#| label: tbl-findings-model-performance
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Model Performance Summary Code"
+#| tbl-cap: "Performance of the Selected Experimental Decision Tree"
+
+model_performance_summary <- tibble::tibble(
+  Metric = c(
+    "Mean Absolute Error (MAE)",
+    "Root Mean Squared Error (RMSE)",
+    "Predictive R-squared",
+    "Squared-Correlation R-squared"
+  ),
+  Value = c(
+    sprintf("%.2f days", best_model$mae),
+    sprintf("%.2f days", best_model$rmse),
+    sprintf("%.3f", best_model$r2_traditional),
+    sprintf("%.3f", best_model$rsq)
+  )
+)
+
+knitr::kable(model_performance_summary)
+```
+
+The model's predictive R-squared indicates that it explained approximately **`r round(100 * best_model$r2_traditional, 1)`%** of the variation in recorded resolution duration.
+
+Although the Decision Tree performed better than the other evaluated configurations, most of the variation remained unexplained.
+
+**Key insight:** Nonlinear modeling provided useful predictive information, but the selected model did not achieve sufficient accuracy for reliable individual case-completion estimates.
+
+### 2. Increasing Model Complexity Did Not Guarantee Better Predictions
+
+The comparison across preprocessing recipes showed that model performance depended on both the regression algorithm and the variables included.
+
+The Experimental Recipe performed best when combined with Decision Tree Regression. However, adding more variables did not consistently improve performance across every algorithm.
+
+**Key insight:** Including additional predictors is beneficial only when those variables contribute useful information. More complex preprocessing does not automatically produce a more accurate model.
+
+This supports evaluating model configurations using held-out performance rather than selecting the model with the largest number of predictors.
+
+### 3. The Model Underestimated Long-Running Cases
+
+The actual-versus-predicted and residual diagnostic plots showed that prediction errors varied across the duration distribution.
+
+The selected Decision Tree generally produced more accurate predictions for shorter-duration cases, while unusually long-running cases were frequently underestimated.
+
+This pattern is important because prolonged proceedings are among the cases for which accurate duration estimates may be most useful.
+
+**Key insight:** A model with the lowest overall MAE may still perform poorly for particular groups of cases.
+
+The model's average prediction error should therefore not be interpreted as an equally reliable estimate for short-, medium-, and long-duration proceedings.
+
+### 4. Prediction Accuracy Varied Across Case Groups
+
+The modeling analysis included additional robustness and sensitivity checks involving:
+
+- Same-day resolutions.
+- Extremely long-running cases.
+- State-level prediction performance.
+- Filing-year prediction patterns.
+
+These evaluations showed that prediction performance was not uniform across all observations.
+
+The zero-day and extreme-duration analyses helped assess the influence of different duration groups, while the state-level and filing-year analyses examined whether prediction errors varied across geographical and temporal subgroups.
+
+**Key insight:** Overall performance metrics alone are insufficient to establish model reliability.
+
+Before practical use, prediction errors should be examined separately for the case groups most relevant to the intended decision.
+
+### 5. Filing Year and Case Characteristics Contributed to Model Predictions
+
+The Decision Tree visualization showed that filing year and case-type characteristics were used to separate observations into groups with different predicted durations.
+
+The variable-importance analysis further examined the relative contributions of individual predictors and their original categorical groups.
+
+Because categorical variables were converted into dummy variables, grouping their importance scores provided a clearer interpretation of their overall contribution.
+
+The filing-year removal sensitivity analysis also tested how predictive performance changed when filing year was excluded.
+
+**Key insight:** Filing year and case characteristics contain predictive information, but their importance does not establish a causal relationship with resolution duration.
+
+In particular, filing-year effects must be interpreted alongside the shorter observation periods available to later filing cohorts.
+
+### 6. Predictive Performance Remains Below the Original Modeling Objective
+
+The initial modeling objective was to approach an R-squared of 0.80 while maintaining low prediction errors.
+
+However, the selected model achieved a traditional predictive R-squared of **`r round(best_model$r2_traditional, 3)`**, substantially below that objective.
+
+This suggests that the available predictors do not capture all the factors associated with case resolution duration.
+
+Additional information about case complexity, procedural events, adjournments, court resources, and pending workloads may help explain some of the remaining variation, although their predictive value would require further testing.
+
+**Key insight:** The project established a predictive baseline, but additional data and model development are needed before the results can support dependable individual duration estimates.
+
+### Overall Predictive Modeling Finding
+
+The Experimental Decision Tree was the strongest model among the 16 configurations evaluated.
+
+Its results demonstrate that recorded case characteristics can provide useful information about historical resolution duration.
+
+However, the model's substantial prediction errors, relatively low predictive R-squared, and tendency to underestimate long-running cases limit its practical reliability.
+
+The selected model is therefore better suited to exploratory prediction and understanding broad duration patterns than to providing precise completion dates for individual cases.
+
+For the complete model comparison, diagnostic visualizations, robustness analyses, Decision Tree interpretation, and variable-importance results, see the [Predictive Modeling page](modelling.qmd).
+
+
+
+## Overall Recommendations
+
+The combined findings from data preparation, exploratory analysis, and predictive modeling suggest several opportunities to improve how court case resolution patterns are monitored and evaluated.
+
+These recommendations focus on historical performance analysis, data quality, and case-management planning rather than using the predictive model to determine individual case outcomes.
+
+### 1. Establish Proceeding-Specific Resolution Benchmarks
+
+**Recommended for:** Court administrators and case managers.
+
+**Supporting evidence:** Civil Suits had a median recorded resolution duration of approximately 528 days, compared with 9 days for Bail Applications.
+
+**Recommended action:** Develop separate historical duration benchmarks for major proceeding types rather than applying one overall benchmark to all cases.
+
+For example, administrators could monitor the median duration, upper-quartile duration, and number of long-pending cases separately for Civil Suits and Bail Applications.
+
+**Expected benefit:** More meaningful comparisons between similar proceedings and improved identification of cases requiring administrative review.
+
+**Measurement:** Track median duration and the percentage of pending cases exceeding a clearly defined, proceeding-specific age threshold.
+
+### 2. Monitor Long-Running Cases Separately
+
+**Recommended for:** Judges, case managers, and court administration teams.
+
+**Supporting evidence:** The overall median duration was approximately 196 days, while the mean was 441 days. The predictive model also tended to underestimate unusually long-running cases.
+
+**Recommended action:** Introduce separate monitoring for cases that have remained pending beyond defined age thresholds.
+
+Administrators could review the age distribution of pending cases and investigate whether procedural, scheduling, or administrative issues require attention.
+
+Thresholds should be established using appropriate legal requirements and validated historical comparisons, rather than relying directly on the model's predicted completion dates.
+
+**Expected benefit:** Greater visibility into prolonged proceedings without depending on unreliable individual predictions.
+
+**Measurement:** Monitor the number and percentage of pending cases exceeding established age thresholds, along with changes in their age distribution.
+
+### 3. Improve Case-Type Classification and Data Consistency
+
+**Recommended for:** Court registry teams and judicial data-management administrators.
+
+**Supporting evidence:** Approximately 62% of observations were grouped as Other / Unclassified. The data-quality audit also identified inconsistencies in supporting legal and geographic classifications.
+
+**Recommended action:** Review the original case-type labels, improve standardized category mappings, and introduce routine validation checks for incomplete or inconsistent records.
+
+Priority should be given to improving classification coverage before using detailed proceeding-type comparisons for administrative decisions.
+
+**Expected benefit:** More reliable reporting, clearer comparisons across legal proceedings, and potentially more informative predictors for future models.
+
+**Measurement:** Track the percentage of records classified as Other / Unclassified, missing category rates, and the number of conflicting code-to-name mappings.
+
+### 4. Evaluate Regional Differences Using Comparable Case Groups
+
+**Recommended for:** State-level judicial administrators and research teams.
+
+**Supporting evidence:** Median resolution durations differed across states, filing years, and proceeding types.
+
+**Recommended action:** Compare courts and states using similar proceeding types and filing cohorts rather than relying on unadjusted overall averages.
+
+Where possible, future comparisons should also account for pending workload, court resources, and case complexity.
+
+**Expected benefit:** More meaningful regional comparisons and a stronger foundation for identifying administrative processes that warrant investigation.
+
+**Measurement:** Track median and upper-quartile duration within comparable state, filing-year, and proceeding-type groups.
+
+These comparisons should not be used as direct measures of judicial efficiency without additional evidence.
+
+### 5. Use Predictive Modeling as an Exploratory Tool, Not a Completion-Date Guarantee
+
+**Recommended for:** Judicial analytics teams and decision-support system developers.
+
+**Supporting evidence:** The Experimental Decision Tree achieved an MAE of approximately `r round(best_model$mae, 2)` days and a traditional predictive R-squared of `r round(best_model$r2_traditional, 3)`.
+
+The model also showed larger prediction errors for unusually long-running cases and differences in performance across case groups.
+
+**Recommended action:** Limit the current model to research, exploratory analysis, and internal evaluation.
+
+Before considering operational use, evaluate prediction accuracy on more recent data, examine subgroup errors, and establish minimum acceptable performance standards.
+
+The model should not be used to promise case-completion dates or automatically prioritize individual proceedings.
+
+**Expected benefit:** Responsible use of predictive analytics while reducing the risk of decisions based on inaccurate estimates.
+
+**Measurement:** Monitor MAE, RMSE, predictive R-squared, and prediction bias separately by proceeding type, state, filing year, and duration group.
+
+### 6. Strengthen Future Data Collection for Predictive Analysis
+
+**Recommended for:** Judicial data-management teams and researchers.
+
+**Supporting evidence:** The selected model explained only approximately `r round(100 * best_model$r2_traditional, 1)`% of the variation in recorded resolution duration.
+
+**Recommended action:** Investigate the availability of additional information that may help explain differences in case duration, including procedural events, adjournments, case complexity, court staffing, and pending caseloads.
+
+Future datasets should record when each variable becomes available so that predictive models can distinguish information known at filing from information generated later.
+
+**Expected benefit:** A stronger analytical foundation for future models and a clearer understanding of the factors associated with prolonged proceedings.
+
+**Measurement:** Evaluate improvements in predictor completeness, classification consistency, and held-out predictive performance after incorporating additional information.
+
+### Overall Recommendation
+
+The most practical immediate use of this research is to support **better historical reporting, proceeding-specific monitoring, and improved data quality**.
+
+The exploratory findings provide useful evidence for understanding differences in recorded case duration, while the predictive modeling results show that substantial uncertainty remains when estimating individual outcomes.
+
+Therefore, the recommended approach is to strengthen descriptive monitoring and data collection first, while continuing to improve and validate predictive models before considering their use in operational decision-making.
+
+
+## Study Limitations and Future Improvements
+
+Although this study examined a large dataset and evaluated multiple regression models, several limitations affect how the findings should be interpreted.
+
+Understanding these limitations is important before applying the results to real-world judicial administration or case-management decisions.
+
+### 1. The Dataset Includes Only Resolved Cases
+
+The analytical dataset contains cases with recorded filing and decision dates. Cases that remained unresolved were not included in the resolution-duration analysis.
+
+This creates an important limitation because long-running cases may still have been pending when the data was collected.
+
+As a result, the observed duration distribution may not represent the complete experience of all cases filed during the study period.
+
+**Future improvement:** Include both resolved and unresolved cases in future research. Survival analysis or other time-to-event methods could account for cases that remain pending at the end of the observation period.
+
+### 2. Filing-Year Comparisons Are Affected by Observation Windows
+
+The exploratory analysis showed differences in resolution duration across filing years.
+
+However, cases filed in later years had less time to accumulate long resolution durations within the available observation period.
+
+Because the dataset includes only resolved cases, later filing cohorts may appear to have shorter resolution times even when this does not reflect improvements in court operations.
+
+**Future improvement:** Use consistent observation windows or time-to-event methods when comparing filing cohorts. Future models should also be evaluated on later filing periods to assess how well they generalize over time.
+
+### 3. Incomplete and Inconsistent Supporting Information
+
+Although the final analytical dataset had no missing or negative resolution durations, some supporting variables contained missing values, inconsistent classifications, or potential date-quality concerns.
+
+Approximately 62% of cases were categorized as Other / Unclassified, limiting the precision of proceeding-type comparisons.
+
+The original gender fields also required cleaning to distinguish meaningful categories from special codes representing unclear or unavailable information.
+
+**Future improvement:** Improve standardized case-type classifications, validate geographic and legal-category mappings, and strengthen data-entry checks.
+
+More consistent supporting information could improve both descriptive comparisons and future predictive modeling.
+
+### 4. Important Predictors May Be Missing
+
+The Experimental Decision Tree explained approximately **`r round(100 * best_model$r2_traditional, 1)`%** of the variation in recorded resolution duration.
+
+This indicates that substantial variation remained unexplained by the available predictors.
+
+The dataset did not fully capture several potentially relevant factors, such as procedural complexity, adjournments, pending workload, staffing levels, and administrative delays.
+
+**Future improvement:** Investigate additional variables that describe case progression and court operating conditions.
+
+However, future prediction-at-filing models must use only information available at filing. Variables collected later would require a different prediction framework.
+
+### 5. Prediction Accuracy Was Limited for Long-Running Cases
+
+The selected model achieved the lowest MAE among the evaluated configurations, but its diagnostic analysis showed that unusually long-running cases were frequently underestimated.
+
+Prediction performance also differed across duration groups, states, and filing years.
+
+These results limit the reliability of the model for estimating individual case-completion dates.
+
+**Future improvement:** Evaluate additional modeling approaches, including Random Forests and Gradient Boosting, and investigate methods that better represent the upper end of the duration distribution.
+
+Future evaluation should report subgroup performance and prediction bias in addition to overall MAE, RMSE, and R-squared.
+
+### 6. Model Comparisons Have Computational and Validation Limitations
+
+The modeling stage compared 16 configurations using different preprocessing recipes and regression algorithms.
+
+The Experimental Recipe required additional computational resources and was trained using a smaller training sample than some other configurations.
+
+Consequently, observed differences in performance may reflect both modeling choices and differences in the available training data.
+
+**Future improvement:** Repeat model comparisons using consistent training observations and comparable validation procedures wherever computationally feasible.
+
+Additional temporal and external validation would help establish whether the selected model performs reliably on new cases.
+
+### 7. Observational Findings Do Not Establish Causation
+
+The analysis identified relationships between recorded resolution duration and characteristics such as filing year, proceeding type, state, and court.
+
+However, these relationships do not establish that changing any one characteristic would directly change the time required to resolve a case.
+
+Similarly, Decision Tree variable importance indicates predictive contribution rather than causal influence.
+
+**Future improvement:** Conduct more detailed research that accounts for case composition, court resources, procedural differences, and other potential confounding factors before drawing conclusions about the causes of judicial delays.
+
+### Overall Limitations and Future Research Direction
+
+The study provides a useful foundation for understanding historical court case resolution patterns and evaluating predictive modeling approaches.
+
+However, the resolved-cases-only sample, incomplete supporting classifications, missing operational information, and limited predictive accuracy restrict its use for individual case forecasting.
+
+Future research should prioritize more complete case histories, consistent data collection, stronger validation methods, and additional predictive approaches.
+
+These improvements could support more reliable estimates and a better understanding of the factors associated with prolonged court proceedings.
+
+
+
+
+## Final Research Conclusion
+
+This research examined historical court case resolution durations using `r scales::comma(total_cases)` resolved Indian district court cases. Through data preparation, exploratory analysis, and the evaluation of 16 regression model configurations, the study identified important patterns in case duration and assessed the potential of predictive analytics.
+
+The findings showed substantial differences in resolution duration across proceeding types, filing years, states, and courts. These patterns demonstrate the importance of considering case characteristics rather than relying on a single overall measure of resolution time.
+
+The Experimental Decision Tree achieved the lowest Mean Absolute Error among the evaluated models. However, its limited explanatory power and tendency to underestimate long-running cases indicate that the available information is insufficient for reliable individual case-completion predictions.
+
+The research therefore supports three practical priorities: establishing proceeding-specific monitoring, improving the quality and consistency of judicial records, and strengthening future predictive models through additional data and validation.
+
+**Overall, the main contribution of this study is an evidence-based foundation for understanding historical court case resolution patterns and identifying opportunities for improved judicial data analysis.**
+
+While predictive modeling shows potential, further research is necessary before these methods can reliably support operational case-management decisions.
+
+### Closing Statement
+
+Overall, this research demonstrates both the potential and the limitations of using historical court records to understand case resolution duration.
+
+While the available data reveals meaningful differences across cases and supports the development of predictive models, substantial uncertainty remains.
+
+**The main contribution of this project is establishing an evidence-based foundation for monitoring historical resolution patterns, identifying data-quality priorities, and guiding future predictive research.**
+
+Further improvements in data collection, case classification, and model validation will be necessary before these approaches can support reliable operational decision-making.

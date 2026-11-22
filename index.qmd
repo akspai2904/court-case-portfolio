@@ -1,3 +1,4 @@
+
 ---
 title: "Predicting Case Resolution Time in Indian District Courts"
 toc: true
@@ -11,8 +12,63 @@ toc-depth: 2
 #| include: false
 
 analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
+  "data/processed/court_cases_gender_cleaned.rds"
 )
+
+# Load the same case-type dictionary used in Exploration
+case_type_dictionary <- readr::read_csv(
+  "data/processed/case_type_dictionary_final.csv",
+  show_col_types = FALSE
+)
+
+# Apply the same case-type classification logic
+home_case_types <- analysis_ready |>
+  dplyr::left_join(
+    case_type_dictionary |>
+      dplyr::select(
+        state_name,
+        type_name_s,
+        case_type_group = proposed_bucket
+      ),
+    by = c("state_name", "type_name_s"),
+    relationship = "many-to-one"
+  ) |>
+  dplyr::mutate(
+    case_type_group = dplyr::coalesce(
+      case_type_group,
+      "Other / Unclassified"
+    )
+  )
+
+# Confirm the join has not changed the case count
+stopifnot(
+  nrow(home_case_types) == nrow(analysis_ready)
+)
+
+# Calculate case-type median resolution durations
+home_case_type_medians <- home_case_types |>
+  dplyr::filter(
+    case_type_group %in% c(
+      "Civil Suits",
+      "Bail Applications"
+    )
+  ) |>
+  dplyr::group_by(case_type_group) |>
+  dplyr::summarise(
+    median_days = median(duration_days, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Confirm both case types are present
+stopifnot(nrow(home_case_type_medians) == 2)
+
+civil_suits_median <- home_case_type_medians$median_days[
+  home_case_type_medians$case_type_group == "Civil Suits"
+]
+
+bail_applications_median <- home_case_type_medians$median_days[
+  home_case_type_medians$case_type_group == "Bail Applications"
+]
 ```
 
 ::: {.hero-section}
@@ -49,7 +105,7 @@ Court cases can differ substantially in the amount of time they take to reach a 
 
 This project examines case records from Indian district courts to understand how resolution time varies across cases and whether information available at the time of filing can help predict how long a case will take to reach a recorded decision.
 
-By identifying patterns in historical case durations and evaluating predictive models against a simple baseline, the project explores whether data-driven approaches can provide more informative estimates of case resolution time.
+By identifying patterns in historical case durations, the project establishes a foundation for evaluating predictive models against a simple baseline in the next stage.
 
 The project combines data preparation, exploratory data analysis, visualization, feature engineering, and predictive modeling to develop an end-to-end analytical view of case resolution time.
 
@@ -72,14 +128,11 @@ You do not need to be familiar with the Indian judicial system to follow this an
 
 A case is formally registered with the district court.
 
-
 :::
-
 
 ::: {.journey-arrow}
 →
 :::
-
 
 ::: {.journey-card}
 ::: {.journey-number}
@@ -90,14 +143,11 @@ A case is formally registered with the district court.
 
 Case first appears before the court.
 
-
 :::
-
 
 ::: {.journey-arrow}
 →
 :::
-
 
 ::: {.journey-card}
 ::: {.journey-number}
@@ -108,14 +158,11 @@ Case first appears before the court.
 
 The case progresses through court hearings.
 
-
 :::
-
 
 ::: {.journey-arrow}
 →
 :::
-
 
 ::: {.journey-card}
 ::: {.journey-number}
@@ -126,11 +173,9 @@ The case progresses through court hearings.
 
 A disposition is recorded.
 
-
 :::
 
 :::
-
 
 ::: {.outcome-box}
 
@@ -147,7 +192,6 @@ This continuous numerical measure becomes the outcome used in our regression ana
 :::
 
 :::
-
 
 ::: {.data-glance}
 
@@ -184,7 +228,6 @@ cat(
 :::
 :::
 
-
 ::: {.metric-card}
 ::: {.metric-number}
 ```{r}
@@ -200,7 +243,6 @@ Court Cases
 
 <span class="metric-detail">Resolved cases</span>
 :::
-
 
 ::: {.metric-card}
 ::: {.metric-number}
@@ -218,7 +260,6 @@ Variables
 <span class="metric-detail">After data enrichment</span>
 :::
 
-
 ::: {.metric-card}
 ::: {.metric-number}
 Days
@@ -235,12 +276,23 @@ Prediction Outcome
 
 :::
 
-::: {.workflow-section}
+::: {.home-findings}
 
+## What Have We Discovered So Far?
+
+Our analysis of `r scales::comma(nrow(analysis_ready))` resolved Indian district court cases reveals an overall median resolution duration of **`r round(median(analysis_ready$duration_days, na.rm = TRUE))` days**.
+
+However, resolution times vary considerably by legal proceeding type, with Civil Suits taking a median of **`r round(civil_suits_median)` days**, compared with just **`r round(bail_applications_median)` days** for Bail Applications.
+
+These findings highlight differences in case resolution timelines and raise an important question: **Can we predict how long a case might take using information available when it is filed?**
+
+:::
+
+::: {.workflow-section}
 
 ## From Raw Data to Prediction
 
-How do millions of raw court records become a prediction? Follow the analytical journey from data preparation and exploration to identifying filing-time predictors and evaluating a baseline predictive model.
+How do millions of raw court records become a prediction? Follow the analytical journey from preparing and exploring court records to identifying filing-time predictors and, in the next stage, evaluating predictive models.
 
 <div class="workflow-accordion">
 
@@ -257,7 +309,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
 </div>
 </details>
 
-
 <details class="workflow-step">
 <summary>
   <span class="step-number">02</span>
@@ -271,7 +322,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
   </p>
 </div>
 </details>
-
 
 <details class="workflow-step">
 <summary>
@@ -287,7 +337,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
 </div>
 </details>
 
-
 <details class="workflow-step">
 <summary>
   <span class="step-number">04</span>
@@ -301,7 +350,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
   </p>
 </div>
 </details>
-
 
 <details class="workflow-step">
 <summary>
@@ -317,7 +365,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
 </div>
 </details>
 
-
 <details class="workflow-step">
 <summary>
   <span class="step-number">06</span>
@@ -332,7 +379,6 @@ How do millions of raw court records become a prediction? Follow the analytical 
 </div>
 </details>
 
-
 <details class="workflow-step workflow-final">
 <summary>
   <span class="step-number">07</span>
@@ -346,6 +392,7 @@ How do millions of raw court records become a prediction? Follow the analytical 
   </p>
 </div>
 </details>
+
 </div>
 
 :::

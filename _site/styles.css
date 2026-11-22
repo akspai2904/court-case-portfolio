@@ -124,7 +124,7 @@ p {
 
 .hero-description {
   font-size: 1rem;
-  
+
   font-style: italic;
 
   color: #cbd5e1;
@@ -392,7 +392,7 @@ h3 {
   padding: 2rem;
 
   text-align: center;
-  
+
   font-style: italic;
 
   background-color: #17365d;
@@ -921,4 +921,21 @@ h3 {
   word-break: normal;
   overflow-wrap: normal;
   hyphens: none;
+}
+
+/* Home page: Milestone 1 findings summary */
+.home-findings {
+  padding: 24px 28px;
+  margin: 12px 0 28px;
+  background: #f5f7fa;
+  border-radius: 12px;
+}
+
+.home-findings h2 {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.home-findings p:last-child {
+  margin-bottom: 0;
 }

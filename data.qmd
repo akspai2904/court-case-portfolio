@@ -2,7 +2,6 @@
 title: "Data"
 subtitle: "Source, Sampling, Preparation, and Quality Assessment"
 toc: true
-toc-location: right
 toc-depth: 3
 ---
 ```{r}
@@ -12,7 +11,7 @@ toc-depth: 3
 library(dplyr)
 
 analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
+  "data/processed/court_cases_gender_cleaned.rds"
 )
 
 audit <- readRDS(
@@ -34,9 +33,66 @@ The original **`r format(round(audit$overall_eligibility$total_records[1] / 1e6,
 
 ## Building the Analytical Dataset
 
-The original court records were screened for valid filing and decision dates and nonnegative resolution durations. A **proportionate filing-year-stratified random sample** was then selected to preserve the distribution of eligible cases across filing years.
+The original court records were screened for valid filing and decision dates and nonnegative resolution durations. A target sample of approximately 900,000 cases was selected to keep the dataset manageable for exploratory analysis and predictive modeling while retaining a substantial number of observations.
+
+We used **proportionate filing-year-stratified random sampling** to preserve the filing-year distribution of the eligible population and reduce the risk of overrepresenting particular filing years. The sample size was chosen as a practical project target rather than through a formal statistical sample-size calculation.
+
+After additional date validation, the final analytical dataset contained `r scales::comma(nrow(analysis_ready))` resolved cases. Although proportionate stratified sampling was designed to preserve filing-year proportions, representativeness across other characteristics, including states and case types, requires further assessment.
 
 The table below summarizes the preparation process, from the original records to the final analytical sample.
+
+### Sampling Implementation
+
+The sampling procedure was implemented in `01_sampling.R`. Each filing year's allocation was calculated from its proportion of eligible cases. Records were then randomly selected without replacement within each year, using a fixed seed of 681 for reproducibility.
+
+The following excerpt shows the key steps used in the sampling process.
+
+```{r}
+#| label: sampling-implementation
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "View sampling implementation"
+
+# Target sample and reproducibility
+TARGET_SAMPLE_SIZE <- 900000
+SAMPLING_SEED <- 681
+
+# Allocate the sample proportionally by filing year
+sampling_plan <- eligibility_by_year %>%
+  select(year, total_records, eligible_cases) %>%
+  mutate(
+    eligible_share = eligible_cases / sum(eligible_cases),
+    target_sample = round(eligible_share * TARGET_SAMPLE_SIZE)
+  )
+
+# Random sampling without replacement (inside sample_one_year)
+sampled_data <- eligible_data %>%
+  slice_sample(
+    n = sample_size,
+    replace = FALSE
+  )
+
+# Reset seed before final sampling
+set.seed(SAMPLING_SEED)
+
+# Draw the annual samples
+sampled_years <- vector("list", length(case_files))
+
+for (i in seq_along(case_files)) {
+  sampled_years[[i]] <- sample_one_year(
+    file = case_files[i],
+    year_value = sampling_plan$year[i],
+    sample_size = sampling_plan$target_sample[i]
+  )
+}
+
+# Combine all filing-year strata
+analytical_sample <- bind_rows(sampled_years)
+```
+
+**Implementation note:** This is a shortened excerpt of the original script. The `sample_one_year()` function reads each annual file and retains cases with nonmissing filing and decision dates and a decision date on or after the filing date. The full script also validates the sampling allocation, filing-year counts, and case identifiers.
+
 
 ### From Raw Records to the Analytical Sample
 ```{r}
@@ -93,6 +149,92 @@ knitr::kable(
 )
 ```
 
+### Filing-Year Distribution Before and After Sampling
+
+```{r}
+#| label: tbl-filing-year-sampling-comparison
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Sampling Comparison Code"
+#| tbl-cap: "Filing-Year Distribution of Eligible Cases and Final Analytical Sample"
+
+library(dplyr)
+
+# Count final analytical cases by filing year
+final_year_counts <- analysis_ready %>%
+  count(year, name = "final_sample_cases")
+
+# Compare eligible population and final sample
+sampling_comparison <- audit$sampling_plan %>%
+  select(year, eligible_cases) %>%
+  left_join(final_year_counts, by = "year") %>%
+  mutate(
+    final_sample_cases = coalesce(final_sample_cases, 0L),
+    eligible_pct = 100 * eligible_cases / sum(eligible_cases),
+    sample_pct = 100 * final_sample_cases / sum(final_sample_cases),
+    difference_pp = sample_pct - eligible_pct
+  ) %>%
+  arrange(year)
+
+# Calculate the largest difference using unrounded values
+max_filing_year_difference <- max(
+  abs(sampling_comparison$difference_pp),
+  na.rm = TRUE
+)
+
+# Format the comparison for display
+sampling_comparison_display <- sampling_comparison %>%
+  transmute(
+    `Filing Year` = year,
+    `Eligible Cases` = scales::comma(eligible_cases),
+    `Eligible Share (%)` = sprintf("%.2f", eligible_pct),
+    `Final Sample Cases` = scales::comma(final_sample_cases),
+    `Final Sample Share (%)` = sprintf("%.2f", sample_pct),
+    `Difference (pp)` = sprintf("%+.2f", difference_pp)
+  )
+
+knitr::kable(
+  sampling_comparison_display,
+  align = c("c", "r", "r", "r", "r", "r")
+)
+```
+
+
+The final analytical sample includes `r dplyr::n_distinct(analysis_ready$year)` filing years, from `r min(analysis_ready$year, na.rm = TRUE)` to `r max(analysis_ready$year, na.rm = TRUE)`. The largest absolute difference between the eligible population's filing-year share and the final sample's share is `r sprintf("%.4f", max_filing_year_difference)` percentage points. This indicates how closely the final sample preserves the filing-year distribution after additional date validation. However, similar filing-year proportions do not guarantee that the sample is equally representative across states, case types, or other characteristics.
+
+
+
+### Eligibility Validation by Filing Year
+
+The preparation script evaluates filing-date completeness, decision-date
+completeness, and decision-before-filing anomalies separately for each filing
+year. The saved eligibility audit makes those checks visible without rereading
+the full raw court dataset.
+
+```{r}
+#| label: tbl-year-eligibility-validation
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Eligibility Audit Code"
+#| tbl-cap: "Eligibility and Date Validation by Filing Year"
+
+if ("eligibility_by_year" %in% names(audit)) {
+  audit$eligibility_by_year |>
+    dplyr::select(
+      dplyr::any_of(c(
+        "year", "total_records", "missing_filing_date",
+        "missing_decision_date", "decision_before_filing",
+        "eligible_cases"
+      ))
+    ) |>
+    knitr::kable(
+      format.args = list(big.mark = ",", scientific = FALSE)
+    )
+} else {
+  cat("Year-level eligibility results are not stored in the current audit checkpoint.")
+}
+```
+
 ## The Dataset
 
 The analytical dataset contains information on case filing and decision dates, court locations, case types, legal provisions, and recorded outcomes.
@@ -113,6 +255,10 @@ The expandable section below provides an overview of the dataset's variables, da
 #| warning: false
 
 # Inspect the structure of the analytical dataset
+analysis_ready <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
+
 structure_output <- capture.output(
   tibble::glimpse(
     analysis_ready,
@@ -142,8 +288,9 @@ cat(
 #| tbl-cap: "Complete data dictionary for the analytical dataset"
 
 # Load the final analytical dataset
+
 analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
+  "data/processed/court_cases_gender_cleaned.rds"
 )
 
 # Descriptions for verified variables
@@ -191,10 +338,61 @@ variable_descriptions <- c(
   disp_name_s = "Descriptive case disposition obtained from lookup data",
 
   ddl_filing_judge_id = "Identifier associated with the filing judge",
-  ddl_decision_judge_id = "Identifier associated with the decision judge"
+  ddl_decision_judge_id = "Identifier associated with the decision judge",
+  gender_defendant = "Cleaned gender classification for the defendant",
+  gender_petitioner = "Cleaned gender classification for the petitioner",
+  gender_adv_def = "Cleaned gender classification for the defendant advocate",
+  gender_adv_pet = "Cleaned gender classification for the petitioner advocate"
 )
 
-# Retrieve all column names
+# Classify all dataset variables by their modeling roles
+modeling_roles <- c(
+  ddl_case_id = "Identifier / Exclude",
+  year = "Filing-Time Candidate",
+  state_code = "Filing-Time Candidate",
+  dist_code = "Filing-Time Candidate",
+  court_no = "Filing-Time Candidate",
+  cino = "Identifier / Exclude",
+  judge_position = "Filing-Time Candidate",
+  female_defendant = "Exploratory / Experimental",
+  female_petitioner = "Exploratory / Experimental",
+  female_adv_def = "Exploratory / Experimental",
+  female_adv_pet = "Exploratory / Experimental",
+  type_name = "Filing-Time Candidate",
+  purpose_name = "Post-Filing / Leakage",
+  disp_name = "Post-Filing / Leakage",
+  date_of_filing = "Filing-Time Candidate",
+  date_of_decision = "Post-Filing / Leakage",
+  date_first_list = "Post-Filing / Leakage",
+  date_last_list = "Post-Filing / Leakage",
+  date_next_list = "Post-Filing / Leakage",
+  duration_days = "Target",
+  state_name = "Filing-Time Candidate",
+  district_name = "Filing-Time Candidate",
+  act = "Filing-Time Candidate",
+  act_name = "Filing-Time Candidate",
+  section = "Filing-Time Candidate",
+  section_name = "Filing-Time Candidate",
+  bailable_ipc = "Filing-Time Candidate",
+  number_sections_ipc = "Filing-Time Candidate",
+  criminal = "Filing-Time Candidate",
+  court_name = "Filing-Time Candidate",
+  type_name_s = "Filing-Time Candidate",
+  purpose_name_s = "Post-Filing / Leakage",
+  disp_name_s = "Post-Filing / Leakage",
+  ddl_filing_judge_id = "Identifier / Exclude",
+  ddl_decision_judge_id = "Post-Filing / Leakage",
+  gender_defendant = "Exploratory / Experimental",
+  gender_petitioner = "Exploratory / Experimental",
+  gender_adv_def = "Exploratory / Experimental",
+  gender_adv_pet = "Exploratory / Experimental"
+)
+
+# Confirm all dataset variables have a modeling role
+stopifnot(
+  length(modeling_roles) == ncol(analysis_ready),
+  setequal(names(modeling_roles), names(analysis_ready))
+)
 all_variables <- names(analysis_ready)
 
 # Match available descriptions to columns
@@ -210,6 +408,7 @@ descriptions[is.na(descriptions)] <-
 data_dictionary <- data.frame(
   Variable = all_variables,
   Description = descriptions,
+  `Modeling Role` = unname(modeling_roles[all_variables]),
   `Data Type` = vapply(
   analysis_ready,
   function(x) {
@@ -241,24 +440,167 @@ knitr::kable(
   data_dictionary,
   format = "html",
   row.names = FALSE,
-  align = c("l", "l", "l")
+  align = c("l", "l", "l", "l")
 )
 ```
 
-### From Data to Prediction: Target and Candidate Predictors
 
-Our goal is to predict **case resolution duration (`duration_days`)**, measured as the number of days between filing and the recorded decision, using information available when a case is filed.
+The Data Dictionary classifies `r ncol(analysis_ready)` variables based on their potential use in predicting case resolution duration, distinguishing candidate predictors from the target, identifiers, and variables that could cause data leakage. Gender-related variables are retained for exploratory analysis and experimental modeling, while final predictor selection will depend on data quality, predictive performance, and fairness considerations.
 
-The following variables are potential predictors:
 
-| Predictor Category | Candidate Variables | Purpose |
-|---|---|---|
-| Filing period | `year` | Capture differences across filing years |
-| Geography | `state_name`, `district_name`, `court_name` | Examine location-based differences |
-| Case type | `type_name_s` | Identify differences across case types |
-| Legal characteristics | `act_name`, `criminal` | Examine legal factors affecting duration |
+## Data Quality and Validation
 
-**Avoiding Data Leakage:** Only information available at filing will be considered for prediction. Variables recorded during or after proceedings, such as decision dates, final disposition, and later listing events, will be excluded. Candidate predictors will be validated before modeling.
+The original court records were checked for missing values, invalid dates, duplicate identifiers, and incomplete supporting information. Records that prevented reliable calculation of resolution duration were excluded, while other incomplete records were retained where appropriate.
+
+### Consolidated Data Quality Audit
+
+We performed several checks to assess the completeness, consistency, and reliability of the final analytical dataset. The table summarizes the main findings from the data-preparation process.
+
+```{r}
+#| label: tbl-consolidated-data-quality
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Data Quality Audit Code"
+#| tbl-cap: "Consolidated Data Quality and Validation Summary"
+
+library(dplyr)
+library(tibble)
+
+n_cases <- nrow(analysis_ready)
+
+missing_or_blank <- function(x) {
+  sum(is.na(x) | trimws(as.character(x)) == "")
+}
+
+audit_summary <- tibble(
+  Category = c(
+    "Dataset Integrity",
+    "Dataset Integrity",
+    "Case Identifiers",
+    "Case Identifiers",
+    "Resolution Duration",
+    "Resolution Duration",
+    "Resolution Duration",
+    "Geographic Coverage",
+    "Geographic Coverage",
+    "Case Classification",
+    "Listing Dates",
+    "Listing Dates",
+    "Listing Dates",
+    "Listing Dates",
+    "Listing Dates",
+    "Listing Dates"
+  ),
+
+  Check = c(
+    "Total Records",
+    "Total Variables",
+    "Missing Case IDs",
+    "Duplicate Case IDs",
+    "Missing Durations",
+    "Negative Durations",
+    "Same-Day Resolutions",
+    "Missing or Blank State Names",
+    "Missing or Blank District Names",
+    "Missing Case Types",
+    "Missing First Listing Dates",
+    "Missing Last Listing Dates",
+    "Missing Next Listing Dates",
+    "First Listing Before Filing",
+    "Last Listing Before Filing",
+    "Next Listing Before Filing"
+  ),
+
+  Result = c(
+    n_cases,
+    ncol(analysis_ready),
+    missing_or_blank(analysis_ready$ddl_case_id),
+    sum(duplicated(analysis_ready$ddl_case_id)),
+    sum(is.na(analysis_ready$duration_days)),
+    sum(analysis_ready$duration_days < 0, na.rm = TRUE),
+    sum(analysis_ready$duration_days == 0, na.rm = TRUE),
+    missing_or_blank(analysis_ready$state_name),
+    missing_or_blank(analysis_ready$district_name),
+    missing_or_blank(analysis_ready$type_name),
+    sum(is.na(analysis_ready$date_first_list)),
+    sum(is.na(analysis_ready$date_last_list)),
+    sum(is.na(analysis_ready$date_next_list)),
+    sum(
+      analysis_ready$date_first_list <
+        analysis_ready$date_of_filing,
+      na.rm = TRUE
+    ),
+    sum(
+      analysis_ready$date_last_list <
+        analysis_ready$date_of_filing,
+      na.rm = TRUE
+    ),
+    sum(
+      analysis_ready$date_next_list <
+        analysis_ready$date_of_filing,
+      na.rm = TRUE
+    )
+  ),
+
+  Interpretation = c(
+    "Final analytical sample",
+    "Variables in the analysis-ready dataset",
+    "Identifier completeness",
+    "Record uniqueness",
+    "Target completeness",
+    "Target validity",
+    "Recorded same-day outcomes",
+    "Name completeness; not a join-match test",
+    "Name completeness; not a join-match test",
+    "Case classification completeness",
+    "First listing completeness",
+    "Last listing completeness",
+    "Next listing completeness",
+    "Potential chronology issue",
+    "Potential chronology issue",
+    "Potential chronology issue"
+  )
+)
+
+audit_summary |>
+  mutate(
+    `Affected Share` = case_when(
+      Check == "Total Records" ~ "100.00%",
+      Check == "Total Variables" ~ "N/A",
+      TRUE ~ if_else(
+        Result > 0 & 100 * Result / n_cases < 0.01,
+        sprintf("%.4f%%", 100 * Result / n_cases),
+        sprintf("%.2f%%", 100 * Result / n_cases)
+      )
+    ),
+    Result = scales::comma(Result)
+  ) |>
+  select(Category, Check, Result, `Affected Share`) |>
+  knitr::kable(
+    col.names = c(
+      "Audit Category",
+      "Quality Check",
+      "Result",
+      "Affected Share"
+    ),
+    align = c("l", "l", "r", "r"),
+    format = "html",
+    table.attr = 'style="width:100%;"'
+  )
+```
+### Data Quality Findings and Interpretation
+
+**Dataset Integrity:** The final analytical dataset contains `r scales::comma(nrow(analysis_ready))` records and `r ncol(analysis_ready)` variables. The quality audit identified `r sum(is.na(analysis_ready$ddl_case_id) | trimws(as.character(analysis_ready$ddl_case_id)) == "")` missing case IDs, `r sum(duplicated(analysis_ready$ddl_case_id))` duplicate case IDs, `r sum(is.na(analysis_ready$duration_days))` missing resolution durations, and `r sum(analysis_ready$duration_days < 0, na.rm = TRUE)` negative durations. These checks indicate that the prediction target is complete and valid, although some potential predictors still contain missing values.
+
+**Resolution Duration:** A total of `r scales::comma(sum(analysis_ready$duration_days == 0, na.rm = TRUE))` cases (`r sprintf("%.2f%%", 100 * mean(analysis_ready$duration_days == 0, na.rm = TRUE))`) have recorded resolution durations of zero days. These cases were retained because same-day resolutions are not necessarily invalid. Their potential influence on predictive modeling will be examined in Milestone 2.
+
+**Geographic Coverage and Case Classification:** The dataset contains `r scales::comma(missing_or_blank(analysis_ready$state_name))` missing or blank state names, `r scales::comma(missing_or_blank(analysis_ready$district_name))` missing or blank district names (`r sprintf("%.4f%%", 100 * missing_or_blank(analysis_ready$district_name) / nrow(analysis_ready))`), and `r scales::comma(missing_or_blank(analysis_ready$type_name))` missing case-type values (`r sprintf("%.4f%%", 100 * missing_or_blank(analysis_ready$type_name) / nrow(analysis_ready))`). These results indicate high completeness for these fields, although geographic lookup accuracy and broader case-type classification coverage require separate assessment.
+
+**Listing Dates:** Missing values affect `r sprintf("%.2f%%", 100 * mean(is.na(analysis_ready$date_first_list)))` of first listing dates, `r sprintf("%.2f%%", 100 * mean(is.na(analysis_ready$date_next_list)))` of next listing dates, and `r sprintf("%.2f%%", 100 * mean(is.na(analysis_ready$date_last_list)))` of last listing dates. The audit also identified `r scales::comma(sum(analysis_ready$date_first_list < analysis_ready$date_of_filing, na.rm = TRUE))` first listing dates, `r scales::comma(sum(analysis_ready$date_last_list < analysis_ready$date_of_filing, na.rm = TRUE))` last listing dates, and `r scales::comma(sum(analysis_ready$date_next_list < analysis_ready$date_of_filing, na.rm = TRUE))` next listing dates occurring before the filing date. These observations indicate potential chronological inconsistencies requiring further investigation.
+
+**Modeling Implications:** The dataset has a complete resolution-duration target, but some predictor variables contain missing values or potential inconsistencies. Listing dates require additional validation and are considered post-filing information that could introduce data leakage if used to predict resolution duration at filing. These limitations will guide predictor selection, preprocessing, and sensitivity analysis during Milestone 2.
+
+## Missing Data and Cleaning Decisions
 
 ### Missing Values Across Analytical Variables
 
@@ -287,7 +629,11 @@ selected_variables <- c(
   "section_name",
   "criminal",
   "bailable_ipc",
-  "number_sections_ipc"
+  "number_sections_ipc",
+  "gender_defendant",
+  "gender_petitioner",
+  "gender_adv_def",
+  "gender_adv_pet"
 )
 
 missingness_summary <- analysis_ready %>%
@@ -328,11 +674,9 @@ knitr::kable(
 
 *Note: Missingness is calculated for each variable in the final analytical dataset. Missing proportions represent the share of records with unavailable values.*
 
-## Data Quality and Missingness Assessment
 
-The original court records were checked for missing values, invalid dates, duplicate identifiers, and incomplete supporting information. Records that prevented reliable calculation of resolution duration were excluded, while other incomplete records were retained where appropriate.
+The dataset has no missing values for the filing date, decision date, or resolution duration, making these fields complete for our analysis. However, some legal variables have substantial missingness, especially `bailable_ipc` (`r sprintf("%.2f%%", 100 * mean(is.na(analysis_ready$bailable_ipc)))`) and `number_sections_ipc` (`r sprintf("%.2f%%", 100 * mean(is.na(analysis_ready$number_sections_ipc)))`). This may limit their usefulness in predictive modeling. We will evaluate the missingness and predictive contribution of these variables before deciding whether to retain, impute, or exclude them during Milestone 2.
 
-The following table summarizes the key issues identified and the actions taken.
 
 ### Issues Identified and Actions Taken
 
@@ -599,6 +943,130 @@ future_date_summary %>%
 ::: {.callout-note title="Cleaning Decision"}
 `r format(excluded_future, big.mark = ",", scientific = FALSE, trim = TRUE)` sampled records (`r sprintf("%.4f%%", 100 * excluded_future / sampled_cases)`) with decision years of 2100 or later were provisionally excluded as potential date anomalies. Other suspicious dates may remain and require caution.
 :::
+
+## Gender Classification and Fairness Considerations
+
+### Gender Classification Audit
+
+The dataset contains four gender-related variables representing defendants, petitioners, defendant advocates, and petitioner advocates. These classifications were inferred from names rather than directly reported by individuals.
+
+The original values include `0` (Male), `1` (Female), `-9998` (unclear classification), and `-9999` (missing name information).
+
+To assess data quality, we examined the frequency of these codes before cleaning.
+
+```{r}
+#| label: tbl-gender-classification-audit
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Gender Audit Code"
+#| tbl-cap: "Audit of Gender Classification Codes"
+
+library(dplyr)
+library(tidyr)
+library(stringr)
+
+gender_audit <- analysis_ready |>
+  select(
+    female_defendant,
+    female_petitioner,
+    female_adv_def,
+    female_adv_pet
+  ) |>
+  mutate(across(everything(), as.character)) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "Variable",
+    values_to = "Original_Value"
+  ) |>
+  mutate(
+    Code = str_extract(Original_Value, "^-?\\d+")
+  ) |>
+  group_by(Variable) |>
+  summarise(
+    Male = sum(Code == "0", na.rm = TRUE),
+    Female = sum(Code == "1", na.rm = TRUE),
+    Unclear_9998 = sum(Code == "-9998", na.rm = TRUE),
+    Missing_Name_9999 = sum(Code == "-9999", na.rm = TRUE),
+    Original_NA = sum(is.na(Original_Value)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    Total = Male + Female + Unclear_9998 +
+      Missing_Name_9999 + Original_NA,
+    Unclassified_Percent = round(
+      100 * (Unclear_9998 + Missing_Name_9999) / Total,
+      2
+    )
+  )
+
+gender_audit |>
+  mutate(
+    Variable = recode(
+      Variable,
+      female_defendant = "Defendant",
+      female_petitioner = "Petitioner",
+      female_adv_def = "Defendant Advocate",
+      female_adv_pet = "Petitioner Advocate"
+    ),
+    across(
+      c(Male, Female, Unclear_9998,
+        Missing_Name_9999, Original_NA, Total),
+      scales::comma
+    ),
+    Unclassified_Percent = paste0(
+      sprintf("%.2f", Unclassified_Percent), "%"
+    )
+  ) |>
+  select(
+    Variable,
+    Male,
+    Female,
+    Unclear_9998,
+    Missing_Name_9999,
+    Unclassified_Percent
+  ) |>
+  knitr::kable(
+    col.names = c(
+      "Gender Variable",
+      "Male",
+      "Female",
+      "Unclear",
+      "Missing Name",
+      "Unclassified (%)"
+    ),
+    align = c("l", rep("r", 5))
+  )
+```
+
+**Findings:** The gender variables have different levels of missing classification information. Defendant gender has the highest classification coverage, while defendant advocate gender has the lowest. Unclear classifications are particularly common for petitioners, whereas missing name information is the main issue for defendant advocates.
+
+These results show that the missing gender information is not distributed equally across the four variables. Therefore, we need to be careful when considering these variables for predictive modeling.
+
+### Gender Classification Methodology and Data Cleaning
+
+The gender-related variables were originally populated by the Development Data Lab using a machine-learning model that estimated gender from names in judicial records rather than self-reported information.
+
+The dataset uses `0` for Male, `1` for Female, `-9998` for unclear classifications, and `-9999` for missing name information. During cleaning, we converted valid codes to Male and Female and treated unclear and missing classifications as `NA`, while preserving the original columns for auditing.
+
+**We chose not to impute missing gender values** because our dataset does not contain the original names or sufficient information to recover these classifications reliably. Imputation could introduce bias into our predictive models. We retained all records and will evaluate the gender variables separately during modeling, considering their predictive value and potential fairness concerns.
+
+## Modeling Readiness and Remaining Limitations
+
+The analysis-ready dataset has passed the documented eligibility checks for
+resolution-duration analysis. This does not mean every predictor is complete
+or suitable for prediction.
+
+
+Missing values in potential filing-time predictors will be evaluated during Milestone 2. Where imputation is appropriate, imputation values will be estimated using training data only to avoid data leakage. Listing dates will not be used as predictors for a model intended to make predictions at filing because they describe events occurring after filing. The effects of unusually long resolution durations and same-day resolutions will also be examined before selecting the final model.
+
+
+Variables that describe events occurring after filing must be reviewed for
+potential information leakage. Geographic-name completeness is not equivalent
+to verification of all lookup joins, and unmatched categories should not be
+interpreted as proof that a case lacks a legal classification.
+
+These limitations will guide the predictive modeling and sensitivity analyses
+in Milestone 2.
 
 ## From Clean Data to Meaningful Insights
 

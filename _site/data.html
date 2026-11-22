@@ -174,25 +174,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#understanding-the-data" id="toc-understanding-the-data" class="nav-link active" data-scroll-target="#understanding-the-data">Understanding the Data</a></li>
   <li><a href="#building-the-analytical-dataset" id="toc-building-the-analytical-dataset" class="nav-link" data-scroll-target="#building-the-analytical-dataset">Building the Analytical Dataset</a>
   <ul class="collapse">
+  <li><a href="#sampling-implementation" id="toc-sampling-implementation" class="nav-link" data-scroll-target="#sampling-implementation">Sampling Implementation</a></li>
   <li><a href="#from-raw-records-to-the-analytical-sample" id="toc-from-raw-records-to-the-analytical-sample" class="nav-link" data-scroll-target="#from-raw-records-to-the-analytical-sample">From Raw Records to the Analytical Sample</a></li>
+  <li><a href="#filing-year-distribution-before-and-after-sampling" id="toc-filing-year-distribution-before-and-after-sampling" class="nav-link" data-scroll-target="#filing-year-distribution-before-and-after-sampling">Filing-Year Distribution Before and After Sampling</a></li>
+  <li><a href="#eligibility-validation-by-filing-year" id="toc-eligibility-validation-by-filing-year" class="nav-link" data-scroll-target="#eligibility-validation-by-filing-year">Eligibility Validation by Filing Year</a></li>
   </ul></li>
   <li><a href="#the-dataset" id="toc-the-dataset" class="nav-link" data-scroll-target="#the-dataset">The Dataset</a>
   <ul class="collapse">
   <li><a href="#dataset-structure" id="toc-dataset-structure" class="nav-link" data-scroll-target="#dataset-structure">Dataset Structure</a></li>
   </ul></li>
-  <li><a href="#data-dictionary" id="toc-data-dictionary" class="nav-link" data-scroll-target="#data-dictionary">Data Dictionary</a>
+  <li><a href="#data-dictionary" id="toc-data-dictionary" class="nav-link" data-scroll-target="#data-dictionary">Data Dictionary</a></li>
+  <li><a href="#data-quality-and-validation" id="toc-data-quality-and-validation" class="nav-link" data-scroll-target="#data-quality-and-validation">Data Quality and Validation</a>
   <ul class="collapse">
-  <li><a href="#from-data-to-prediction-target-and-candidate-predictors" id="toc-from-data-to-prediction-target-and-candidate-predictors" class="nav-link" data-scroll-target="#from-data-to-prediction-target-and-candidate-predictors">From Data to Prediction: Target and Candidate Predictors</a></li>
-  <li><a href="#missing-values-across-analytical-variables" id="toc-missing-values-across-analytical-variables" class="nav-link" data-scroll-target="#missing-values-across-analytical-variables">Missing Values Across Analytical Variables</a></li>
+  <li><a href="#consolidated-data-quality-audit" id="toc-consolidated-data-quality-audit" class="nav-link" data-scroll-target="#consolidated-data-quality-audit">Consolidated Data Quality Audit</a></li>
+  <li><a href="#data-quality-findings-and-interpretation" id="toc-data-quality-findings-and-interpretation" class="nav-link" data-scroll-target="#data-quality-findings-and-interpretation">Data Quality Findings and Interpretation</a></li>
   </ul></li>
-  <li><a href="#data-quality-and-missingness-assessment" id="toc-data-quality-and-missingness-assessment" class="nav-link" data-scroll-target="#data-quality-and-missingness-assessment">Data Quality and Missingness Assessment</a>
+  <li><a href="#missing-data-and-cleaning-decisions" id="toc-missing-data-and-cleaning-decisions" class="nav-link" data-scroll-target="#missing-data-and-cleaning-decisions">Missing Data and Cleaning Decisions</a>
   <ul class="collapse">
+  <li><a href="#missing-values-across-analytical-variables" id="toc-missing-values-across-analytical-variables" class="nav-link" data-scroll-target="#missing-values-across-analytical-variables">Missing Values Across Analytical Variables</a></li>
   <li><a href="#issues-identified-and-actions-taken" id="toc-issues-identified-and-actions-taken" class="nav-link" data-scroll-target="#issues-identified-and-actions-taken">Issues Identified and Actions Taken</a></li>
   <li><a href="#cleaning-approach" id="toc-cleaning-approach" class="nav-link" data-scroll-target="#cleaning-approach">Cleaning Approach</a></li>
   <li><a href="#issue-1-missing-decision-dates" id="toc-issue-1-missing-decision-dates" class="nav-link" data-scroll-target="#issue-1-missing-decision-dates">Issue 1: Missing Decision Dates</a></li>
   <li><a href="#issue-2-invalid-date-chronology" id="toc-issue-2-invalid-date-chronology" class="nav-link" data-scroll-target="#issue-2-invalid-date-chronology">Issue 2: Invalid Date Chronology</a></li>
   <li><a href="#issue-3-extreme-future-decision-dates" id="toc-issue-3-extreme-future-decision-dates" class="nav-link" data-scroll-target="#issue-3-extreme-future-decision-dates">Issue 3: Extreme Future Decision Dates</a></li>
   </ul></li>
+  <li><a href="#gender-classification-and-fairness-considerations" id="toc-gender-classification-and-fairness-considerations" class="nav-link" data-scroll-target="#gender-classification-and-fairness-considerations">Gender Classification and Fairness Considerations</a>
+  <ul class="collapse">
+  <li><a href="#gender-classification-audit" id="toc-gender-classification-audit" class="nav-link" data-scroll-target="#gender-classification-audit">Gender Classification Audit</a></li>
+  <li><a href="#gender-classification-methodology-and-data-cleaning" id="toc-gender-classification-methodology-and-data-cleaning" class="nav-link" data-scroll-target="#gender-classification-methodology-and-data-cleaning">Gender Classification Methodology and Data Cleaning</a></li>
+  </ul></li>
+  <li><a href="#modeling-readiness-and-remaining-limitations" id="toc-modeling-readiness-and-remaining-limitations" class="nav-link" data-scroll-target="#modeling-readiness-and-remaining-limitations">Modeling Readiness and Remaining Limitations</a></li>
   <li><a href="#from-clean-data-to-meaningful-insights" id="toc-from-clean-data-to-meaningful-insights" class="nav-link" data-scroll-target="#from-clean-data-to-meaningful-insights">From Clean Data to Meaningful Insights</a></li>
   </ul>
 </nav>
@@ -224,12 +235,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1>Understanding the Data</h1>
 <p>This project uses publicly available Indian district court records from the <a href="https://www.devdatalab.org/judicial-data">Development Data Lab Indian Judicial Data Portal</a>, covering cases <strong>filed between 2010 and 2018</strong>.</p>
 <p>Each record represents one court case. The analysis focuses on <strong>resolution duration</strong>, measured as the number of calendar days between filing and the recorded decision. Only cases with valid dates and nonnegative durations are included.</p>
-<p>The original <strong>80.9 million court records</strong> were screened to identify cases with valid filing and decision dates and nonnegative resolution durations. From approximately <strong>59.3 million eligible cases</strong>, we selected a proportionate filing-year-stratified random sample of <strong>900,000</strong>. After excluding <strong>13 records</strong> during extreme future-date screening, the final analytical dataset contained <strong>899,987 cases and 35 variables</strong>.</p>
+<p>The original <strong>80.9 million court records</strong> were screened to identify cases with valid filing and decision dates and nonnegative resolution durations. From approximately <strong>59.3 million eligible cases</strong>, we selected a proportionate filing-year-stratified random sample of <strong>900,000</strong>. After excluding <strong>13 records</strong> during extreme future-date screening, the final analytical dataset contained <strong>899,987 cases and 39 variables</strong>.</p>
 </section>
 <section id="building-the-analytical-dataset" class="level2">
 <h2 class="anchored" data-anchor-id="building-the-analytical-dataset">Building the Analytical Dataset</h2>
-<p>The original court records were screened for valid filing and decision dates and nonnegative resolution durations. A <strong>proportionate filing-year-stratified random sample</strong> was then selected to preserve the distribution of eligible cases across filing years.</p>
+<p>The original court records were screened for valid filing and decision dates and nonnegative resolution durations. A target sample of approximately 900,000 cases was selected to keep the dataset manageable for exploratory analysis and predictive modeling while retaining a substantial number of observations.</p>
+<p>We used <strong>proportionate filing-year-stratified random sampling</strong> to preserve the filing-year distribution of the eligible population and reduce the risk of overrepresenting particular filing years. The sample size was chosen as a practical project target rather than through a formal statistical sample-size calculation.</p>
+<p>After additional date validation, the final analytical dataset contained 899,987 resolved cases. Although proportionate stratified sampling was designed to preserve filing-year proportions, representativeness across other characteristics, including states and case types, requires further assessment.</p>
 <p>The table below summarizes the preparation process, from the original records to the final analytical sample.</p>
+<section id="sampling-implementation" class="level3">
+<h3 class="anchored" data-anchor-id="sampling-implementation">Sampling Implementation</h3>
+<p>The sampling procedure was implemented in <code>01_sampling.R</code>. Each filing year’s allocation was calculated from its proportion of eligible cases. Records were then randomly selected without replacement within each year, using a fixed seed of 681 for reproducibility.</p>
+<p>The following excerpt shows the key steps used in the sampling process.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View sampling implementation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Target sample and reproducibility</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>TARGET_SAMPLE_SIZE <span class="ot">&lt;-</span> <span class="dv">900000</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>SAMPLING_SEED <span class="ot">&lt;-</span> <span class="dv">681</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Allocate the sample proportionally by filing year</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>sampling_plan <span class="ot">&lt;-</span> eligibility_by_year <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, total_records, eligible_cases) <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_share =</span> eligible_cases <span class="sc">/</span> <span class="fu">sum</span>(eligible_cases),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">target_sample =</span> <span class="fu">round</span>(eligible_share <span class="sc">*</span> TARGET_SAMPLE_SIZE)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Random sampling without replacement (inside sample_one_year)</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>sampled_data <span class="ot">&lt;-</span> eligible_data <span class="sc">%&gt;%</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> sample_size,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">replace =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Reset seed before final sampling</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(SAMPLING_SEED)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Draw the annual samples</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>sampled_years <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="fu">length</span>(case_files))</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(case_files)) {</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  sampled_years[[i]] <span class="ot">&lt;-</span> <span class="fu">sample_one_year</span>(</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">file =</span> case_files[i],</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">year_value =</span> sampling_plan<span class="sc">$</span>year[i],</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample_size =</span> sampling_plan<span class="sc">$</span>target_sample[i]</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine all filing-year strata</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>analytical_sample <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(sampled_years)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>Implementation note:</strong> This is a shortened excerpt of the original script. The <code>sample_one_year()</code> function reads each annual file and retains cases with nonmissing filing and decision dates and a decision date on or after the filing date. The full script also validates the sampling allocation, filing-year counts, and case identifiers.</p>
+</section>
 <section id="from-raw-records-to-the-analytical-sample" class="level3">
 <h3 class="anchored" data-anchor-id="from-raw-records-to-the-analytical-sample">From Raw Records to the Analytical Sample</h3>
 <div class="cell">
@@ -282,6 +341,288 @@ Table&nbsp;1: From raw court records to the final analytical sample
 </div>
 </div>
 </section>
+<section id="filing-year-distribution-before-and-after-sampling" class="level3">
+<h3 class="anchored" data-anchor-id="filing-year-distribution-before-and-after-sampling">Filing-Year Distribution Before and After Sampling</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>View Sampling Comparison Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Count final analytical cases by filing year</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>final_year_counts <span class="ot">&lt;-</span> analysis_ready <span class="sc">%&gt;%</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(year, <span class="at">name =</span> <span class="st">"final_sample_cases"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare eligible population and final sample</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>sampling_comparison <span class="ot">&lt;-</span> audit<span class="sc">$</span>sampling_plan <span class="sc">%&gt;%</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, eligible_cases) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(final_year_counts, <span class="at">by =</span> <span class="st">"year"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">final_sample_cases =</span> <span class="fu">coalesce</span>(final_sample_cases, <span class="dv">0</span>L),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_pct =</span> <span class="dv">100</span> <span class="sc">*</span> eligible_cases <span class="sc">/</span> <span class="fu">sum</span>(eligible_cases),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">sample_pct =</span> <span class="dv">100</span> <span class="sc">*</span> final_sample_cases <span class="sc">/</span> <span class="fu">sum</span>(final_sample_cases),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">difference_pp =</span> sample_pct <span class="sc">-</span> eligible_pct</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(year)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the largest difference using unrounded values</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>max_filing_year_difference <span class="ot">&lt;-</span> <span class="fu">max</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">abs</span>(sampling_comparison<span class="sc">$</span>difference_pp),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Format the comparison for display</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>sampling_comparison_display <span class="ot">&lt;-</span> sampling_comparison <span class="sc">%&gt;%</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Filing Year</span><span class="st">`</span> <span class="ot">=</span> year,</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Eligible Cases</span><span class="st">`</span> <span class="ot">=</span> scales<span class="sc">::</span><span class="fu">comma</span>(eligible_cases),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Eligible Share (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, eligible_pct),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Final Sample Cases</span><span class="st">`</span> <span class="ot">=</span> scales<span class="sc">::</span><span class="fu">comma</span>(final_sample_cases),</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Final Sample Share (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, sample_pct),</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Difference (pp)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%+.2f"</span>, difference_pp)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  sampling_comparison_display,</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"c"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-filing-year-sampling-comparison" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-filing-year-sampling-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Filing-Year Distribution of Eligible Cases and Final Analytical Sample
+</figcaption>
+<div aria-describedby="tbl-filing-year-sampling-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 21%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Filing Year</th>
+<th style="text-align: right;">Eligible Cases</th>
+<th style="text-align: right;">Eligible Share (%)</th>
+<th style="text-align: right;">Final Sample Cases</th>
+<th style="text-align: right;">Final Sample Share (%)</th>
+<th style="text-align: right;">Difference (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2010</td>
+<td style="text-align: right;">3,684,901</td>
+<td style="text-align: right;">6.22</td>
+<td style="text-align: right;">55,943</td>
+<td style="text-align: right;">6.22</td>
+<td style="text-align: right;">-0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2011</td>
+<td style="text-align: right;">4,511,955</td>
+<td style="text-align: right;">7.61</td>
+<td style="text-align: right;">68,501</td>
+<td style="text-align: right;">7.61</td>
+<td style="text-align: right;">-0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2012</td>
+<td style="text-align: right;">5,492,626</td>
+<td style="text-align: right;">9.27</td>
+<td style="text-align: right;">83,393</td>
+<td style="text-align: right;">9.27</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2013</td>
+<td style="text-align: right;">6,313,607</td>
+<td style="text-align: right;">10.65</td>
+<td style="text-align: right;">95,857</td>
+<td style="text-align: right;">10.65</td>
+<td style="text-align: right;">-0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2014</td>
+<td style="text-align: right;">7,258,826</td>
+<td style="text-align: right;">12.25</td>
+<td style="text-align: right;">110,209</td>
+<td style="text-align: right;">12.25</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2015</td>
+<td style="text-align: right;">8,212,673</td>
+<td style="text-align: right;">13.85</td>
+<td style="text-align: right;">124,691</td>
+<td style="text-align: right;">13.85</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2016</td>
+<td style="text-align: right;">8,055,840</td>
+<td style="text-align: right;">13.59</td>
+<td style="text-align: right;">122,310</td>
+<td style="text-align: right;">13.59</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2017</td>
+<td style="text-align: right;">8,443,584</td>
+<td style="text-align: right;">14.24</td>
+<td style="text-align: right;">128,198</td>
+<td style="text-align: right;">14.24</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2018</td>
+<td style="text-align: right;">7,303,298</td>
+<td style="text-align: right;">12.32</td>
+<td style="text-align: right;">110,885</td>
+<td style="text-align: right;">12.32</td>
+<td style="text-align: right;">+0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The final analytical sample includes 9 filing years, from 2010 to 2018. The largest absolute difference between the eligible population’s filing-year share and the final sample’s share is 0.0004 percentage points. This indicates how closely the final sample preserves the filing-year distribution after additional date validation. However, similar filing-year proportions do not guarantee that the sample is equally representative across states, case types, or other characteristics.</p>
+</section>
+<section id="eligibility-validation-by-filing-year" class="level3">
+<h3 class="anchored" data-anchor-id="eligibility-validation-by-filing-year">Eligibility Validation by Filing Year</h3>
+<p>The preparation script evaluates filing-date completeness, decision-date completeness, and decision-before-filing anomalies separately for each filing year. The saved eligibility audit makes those checks visible without rereading the full raw court dataset.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View Eligibility Audit Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="st">"eligibility_by_year"</span> <span class="sc">%in%</span> <span class="fu">names</span>(audit)) {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  audit<span class="sc">$</span>eligibility_by_year <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">any_of</span>(<span class="fu">c</span>(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"year"</span>, <span class="st">"total_records"</span>, <span class="st">"missing_filing_date"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"missing_decision_date"</span>, <span class="st">"decision_before_filing"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"eligible_cases"</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      ))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"Year-level eligibility results are not stored in the current audit checkpoint."</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-year-eligibility-validation" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-year-eligibility-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Eligibility and Date Validation by Filing Year
+</figcaption>
+<div aria-describedby="tbl-year-eligibility-validation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 6%">
+<col style="width: 14%">
+<col style="width: 20%">
+<col style="width: 22%">
+<col style="width: 23%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">year</th>
+<th style="text-align: right;">total_records</th>
+<th style="text-align: right;">missing_filing_date</th>
+<th style="text-align: right;">missing_decision_date</th>
+<th style="text-align: right;">decision_before_filing</th>
+<th style="text-align: right;">eligible_cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2,010</td>
+<td style="text-align: right;">4,281,327</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">570,668</td>
+<td style="text-align: right;">25,758</td>
+<td style="text-align: right;">3,684,901</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,011</td>
+<td style="text-align: right;">5,208,653</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">676,752</td>
+<td style="text-align: right;">19,946</td>
+<td style="text-align: right;">4,511,955</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,012</td>
+<td style="text-align: right;">6,400,783</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">885,657</td>
+<td style="text-align: right;">22,500</td>
+<td style="text-align: right;">5,492,626</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,013</td>
+<td style="text-align: right;">7,555,617</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,225,055</td>
+<td style="text-align: right;">16,955</td>
+<td style="text-align: right;">6,313,607</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,014</td>
+<td style="text-align: right;">8,874,616</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,598,947</td>
+<td style="text-align: right;">16,843</td>
+<td style="text-align: right;">7,258,826</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,015</td>
+<td style="text-align: right;">10,475,876</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,248,229</td>
+<td style="text-align: right;">14,974</td>
+<td style="text-align: right;">8,212,673</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,016</td>
+<td style="text-align: right;">11,349,260</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3,259,272</td>
+<td style="text-align: right;">34,148</td>
+<td style="text-align: right;">8,055,840</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2,017</td>
+<td style="text-align: right;">13,065,513</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4,520,630</td>
+<td style="text-align: right;">101,299</td>
+<td style="text-align: right;">8,443,584</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2,018</td>
+<td style="text-align: right;">13,724,299</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6,327,528</td>
+<td style="text-align: right;">93,473</td>
+<td style="text-align: right;">7,303,298</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</section>
 </section>
 <section id="the-dataset" class="level2">
 <h2 class="anchored" data-anchor-id="the-dataset">The Dataset</h2>
@@ -303,26 +644,30 @@ Table&nbsp;1: From raw court records to the final analytical sample
 <div class="callout-body-container callout-body">
 <details class="code-fold">
 <summary>View Data Structure Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the structure of the analytical dataset</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>structure_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">glimpse</span>(</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    analysis_ready,</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="dv">100</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the dataset structure in a formatted block</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;pre style='white-space: pre; overflow-x: auto; font-size: 0.85em;'&gt;"</span>,</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  htmltools<span class="sc">::</span><span class="fu">htmlEscape</span>(</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(structure_output, <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;/pre&gt;"</span>,</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">""</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect the structure of the analytical dataset</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>analysis_ready <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"data/processed/court_cases_gender_cleaned.rds"</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>structure_output <span class="ot">&lt;-</span> <span class="fu">capture.output</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">glimpse</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    analysis_ready,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="dv">100</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Display the dataset structure in a formatted block</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;pre style='white-space: pre; overflow-x: auto; font-size: 0.85em;'&gt;"</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  htmltools<span class="sc">::</span><span class="fu">htmlEscape</span>(</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(structure_output, <span class="at">collapse =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;/pre&gt;"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">sep =</span> <span class="st">""</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <pre style="white-space: pre; overflow-x: auto; font-size: 0.85em;">Rows: 899,987
-Columns: 35
+Columns: 39
 $ ddl_case_id           &lt;chr&gt; "01-37-02-203601012212010", "04-04-05-202905001672010", "10-11-26-23…
 $ year                  &lt;int&gt; 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 2010, 20…
 $ state_code            &lt;chr&gt; "01", "04", "10", "22", "29", "01", "01", "02", "03", "13", "03", "0…
@@ -357,7 +702,11 @@ $ type_name_s           &lt;chr&gt; "cri bail appln", "cc", "mcop", "cs", "os", 
 $ purpose_name_s        &lt;chr&gt; "order", "order", "enquiry", "rebuttal", "judgement", "lok-nyayalaya…
 $ disp_name_s           &lt;chr&gt; "other", "acquitted", "abated", "dismissed", "dismissed", "referred …
 $ ddl_filing_judge_id   &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA, NA, NA, NA, NA, NA, NA,…
-$ ddl_decision_judge_id &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA, NA, NA, NA, NA, NA, NA,…</pre>
+$ ddl_decision_judge_id &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA, NA, NA, NA, NA, NA, NA,…
+$ gender_defendant      &lt;chr&gt; NA, "Male", "Male", "Female", NA, "Female", NA, "Female", "Male", "M…
+$ gender_petitioner     &lt;chr&gt; "Male", NA, NA, "Female", "Male", "Male", "Male", NA, "Female", NA, …
+$ gender_adv_def        &lt;chr&gt; NA, NA, "Male", "Male", NA, "Male", NA, NA, "Male", NA, NA, NA, NA, …
+$ gender_adv_pet        &lt;chr&gt; "Female", NA, "Male", "Male", NA, "Male", "Male", "Male", NA, NA, NA…</pre>
 </div>
 </div>
 </div>
@@ -369,7 +718,7 @@ $ ddl_decision_judge_id &lt;chr&gt; NA, NA, NA, NA, NA, NA, "15430", NA, NA, NA,
 <div id="tbl-data-dictionary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-dictionary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: Complete data dictionary for the analytical dataset
+Table&nbsp;4: Complete data dictionary for the analytical dataset
 </figcaption>
 <div aria-describedby="tbl-data-dictionary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -378,6 +727,7 @@ Table&nbsp;2: Complete data dictionary for the analytical dataset
 <tr class="header">
 <th style="text-align: left;" data-quarto-table-cell-role="th">Variable</th>
 <th style="text-align: left;" data-quarto-table-cell-role="th">Description</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Modeling Role</th>
 <th style="text-align: left;" data-quarto-table-cell-role="th">Data Type</th>
 </tr>
 </thead>
@@ -385,176 +735,235 @@ Table&nbsp;2: Complete data dictionary for the analytical dataset
 <tr class="odd">
 <td style="text-align: left;">ddl_case_id</td>
 <td style="text-align: left;">Unique identifier assigned to each court case</td>
+<td style="text-align: left;">Identifier / Exclude</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">year</td>
 <td style="text-align: left;">Filing year of the case</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">state_code</td>
 <td style="text-align: left;">Code identifying the state</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">dist_code</td>
 <td style="text-align: left;">Code identifying the district within the state</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">court_no</td>
 <td style="text-align: left;">Court identifier within the district</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">cino</td>
 <td style="text-align: left;">Case identification number recorded in the source</td>
+<td style="text-align: left;">Identifier / Exclude</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">judge_position</td>
 <td style="text-align: left;">Recorded judicial position or court designation</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">female_defendant</td>
 <td style="text-align: left;">Source-coded defendant gender information</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">female_petitioner</td>
 <td style="text-align: left;">Source-coded petitioner gender information</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">female_adv_def</td>
 <td style="text-align: left;">Source-coded gender information for defendant advocate</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">female_adv_pet</td>
 <td style="text-align: left;">Source-coded gender information for petitioner advocate</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">type_name</td>
 <td style="text-align: left;">Numeric or categorical code identifying case type</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">purpose_name</td>
 <td style="text-align: left;">Code identifying the recorded proceeding purpose</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">disp_name</td>
 <td style="text-align: left;">Code identifying the recorded case disposition</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">date_of_filing</td>
 <td style="text-align: left;">Date on which the case was filed</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Date</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">date_of_decision</td>
 <td style="text-align: left;">Date of the recorded case decision</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Date</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">date_first_list</td>
 <td style="text-align: left;">First recorded case listing date</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Date</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">date_last_list</td>
 <td style="text-align: left;">Last recorded case listing date</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Date</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">date_next_list</td>
 <td style="text-align: left;">Next listing date recorded in the source</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Date</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">duration_days</td>
 <td style="text-align: left;">Number of days between filing and recorded decision</td>
+<td style="text-align: left;">Target</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">state_name</td>
 <td style="text-align: left;">Descriptive name of the state</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">district_name</td>
 <td style="text-align: left;">Descriptive name of the district</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">act</td>
 <td style="text-align: left;">Code identifying the legal Act associated with the case</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">act_name</td>
 <td style="text-align: left;">Descriptive name of the legal Act</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">section</td>
 <td style="text-align: left;">Code identifying the legal Section associated with the case</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">section_name</td>
 <td style="text-align: left;">Descriptive name of the legal Section</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">bailable_ipc</td>
 <td style="text-align: left;">Source-provided IPC bail classification</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">number_sections_ipc</td>
 <td style="text-align: left;">Source-provided count of IPC sections</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">criminal</td>
 <td style="text-align: left;">Source-provided criminal-case classification</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Numeric</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">court_name</td>
 <td style="text-align: left;">Descriptive name of the court</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">type_name_s</td>
 <td style="text-align: left;">Descriptive case type obtained from lookup data</td>
+<td style="text-align: left;">Filing-Time Candidate</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">purpose_name_s</td>
 <td style="text-align: left;">Descriptive proceeding purpose obtained from lookup data</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">disp_name_s</td>
 <td style="text-align: left;">Descriptive case disposition obtained from lookup data</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ddl_filing_judge_id</td>
 <td style="text-align: left;">Identifier associated with the filing judge</td>
+<td style="text-align: left;">Identifier / Exclude</td>
 <td style="text-align: left;">Character</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">ddl_decision_judge_id</td>
 <td style="text-align: left;">Identifier associated with the decision judge</td>
+<td style="text-align: left;">Post-Filing / Leakage</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gender_defendant</td>
+<td style="text-align: left;">Cleaned gender classification for the defendant</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">gender_petitioner</td>
+<td style="text-align: left;">Cleaned gender classification for the petitioner</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gender_adv_def</td>
+<td style="text-align: left;">Cleaned gender classification for the defendant advocate</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
+<td style="text-align: left;">Character</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">gender_adv_pet</td>
+<td style="text-align: left;">Cleaned gender classification for the petitioner advocate</td>
+<td style="text-align: left;">Exploratory / Experimental</td>
 <td style="text-align: left;">Character</td>
 </tr>
 </tbody>
@@ -564,113 +973,343 @@ Table&nbsp;2: Complete data dictionary for the analytical dataset
 </figure>
 </div>
 </div>
-<section id="from-data-to-prediction-target-and-candidate-predictors" class="level3">
-<h3 class="anchored" data-anchor-id="from-data-to-prediction-target-and-candidate-predictors">From Data to Prediction: Target and Candidate Predictors</h3>
-<p>Our goal is to predict <strong>case resolution duration (<code>duration_days</code>)</strong>, measured as the number of days between filing and the recorded decision, using information available when a case is filed.</p>
-<p>The following variables are potential predictors:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
+<p>The Data Dictionary classifies 39 variables based on their potential use in predicting case resolution duration, distinguishing candidate predictors from the target, identifiers, and variables that could cause data leakage. Gender-related variables are retained for exploratory analysis and experimental modeling, while final predictor selection will depend on data quality, predictive performance, and fairness considerations.</p>
+</section>
+<section id="data-quality-and-validation" class="level2">
+<h2 class="anchored" data-anchor-id="data-quality-and-validation">Data Quality and Validation</h2>
+<p>The original court records were checked for missing values, invalid dates, duplicate identifiers, and incomplete supporting information. Records that prevented reliable calculation of resolution duration were excluded, while other incomplete records were retained where appropriate.</p>
+<section id="consolidated-data-quality-audit" class="level3">
+<h3 class="anchored" data-anchor-id="consolidated-data-quality-audit">Consolidated Data Quality Audit</h3>
+<p>We performed several checks to assess the completeness, consistency, and reliability of the final analytical dataset. The table summarizes the main findings from the data-preparation process.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View Data Quality Audit Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>n_cases <span class="ot">&lt;-</span> <span class="fu">nrow</span>(analysis_ready)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>missing_or_blank <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">is.na</span>(x) <span class="sc">|</span> <span class="fu">trimws</span>(<span class="fu">as.character</span>(x)) <span class="sc">==</span> <span class="st">""</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>audit_summary <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Category =</span> <span class="fu">c</span>(</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Dataset Integrity"</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Dataset Integrity"</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case Identifiers"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case Identifiers"</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Resolution Duration"</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Resolution Duration"</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Resolution Duration"</span>,</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Geographic Coverage"</span>,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Geographic Coverage"</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case Classification"</span>,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span>,</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span>,</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Listing Dates"</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Total Records"</span>,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Total Variables"</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Case IDs"</span>,</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate Case IDs"</span>,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Durations"</span>,</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Negative Durations"</span>,</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Same-Day Resolutions"</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing or Blank State Names"</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing or Blank District Names"</span>,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Case Types"</span>,</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing First Listing Dates"</span>,</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Last Listing Dates"</span>,</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Next Listing Dates"</span>,</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"First Listing Before Filing"</span>,</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Last Listing Before Filing"</span>,</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Next Listing Before Filing"</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>  <span class="at">Result =</span> <span class="fu">c</span>(</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    n_cases,</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ncol</span>(analysis_ready),</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">missing_or_blank</span>(analysis_ready<span class="sc">$</span>ddl_case_id),</span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">duplicated</span>(analysis_ready<span class="sc">$</span>ddl_case_id)),</span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>duration_days)),</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(analysis_ready<span class="sc">$</span>duration_days <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(analysis_ready<span class="sc">$</span>duration_days <span class="sc">==</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="fu">missing_or_blank</span>(analysis_ready<span class="sc">$</span>state_name),</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="fu">missing_or_blank</span>(analysis_ready<span class="sc">$</span>district_name),</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">missing_or_blank</span>(analysis_ready<span class="sc">$</span>type_name),</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>date_first_list)),</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>date_last_list)),</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>date_next_list)),</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>      analysis_ready<span class="sc">$</span>date_first_list <span class="sc">&lt;</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>        analysis_ready<span class="sc">$</span>date_of_filing,</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a>      analysis_ready<span class="sc">$</span>date_last_list <span class="sc">&lt;</span></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a>        analysis_ready<span class="sc">$</span>date_of_filing,</span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(</span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a>      analysis_ready<span class="sc">$</span>date_next_list <span class="sc">&lt;</span></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a>        analysis_ready<span class="sc">$</span>date_of_filing,</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>  <span class="at">Interpretation =</span> <span class="fu">c</span>(</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final analytical sample"</span>,</span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Variables in the analysis-ready dataset"</span>,</span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Identifier completeness"</span>,</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Record uniqueness"</span>,</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Target completeness"</span>,</span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Target validity"</span>,</span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Recorded same-day outcomes"</span>,</span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Name completeness; not a join-match test"</span>,</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Name completeness; not a join-match test"</span>,</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case classification completeness"</span>,</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a>    <span class="st">"First listing completeness"</span>,</span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Last listing completeness"</span>,</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Next listing completeness"</span>,</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Potential chronology issue"</span>,</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Potential chronology issue"</span>,</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Potential chronology issue"</span></span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>audit_summary <span class="sc">|&gt;</span></span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Affected Share</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">case_when</span>(</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>      Check <span class="sc">==</span> <span class="st">"Total Records"</span> <span class="sc">~</span> <span class="st">"100.00%"</span>,</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>      Check <span class="sc">==</span> <span class="st">"Total Variables"</span> <span class="sc">~</span> <span class="st">"N/A"</span>,</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="fu">if_else</span>(</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>        Result <span class="sc">&gt;</span> <span class="dv">0</span> <span class="sc">&amp;</span> <span class="dv">100</span> <span class="sc">*</span> Result <span class="sc">/</span> n_cases <span class="sc">&lt;</span> <span class="fl">0.01</span>,</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sprintf</span>(<span class="st">"%.4f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> Result <span class="sc">/</span> n_cases),</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>        <span class="fu">sprintf</span>(<span class="st">"%.2f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> Result <span class="sc">/</span> n_cases)</span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a>    <span class="at">Result =</span> scales<span class="sc">::</span><span class="fu">comma</span>(Result)</span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Category, Check, Result, <span class="st">`</span><span class="at">Affected Share</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Audit Category"</span>,</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Quality Check"</span>,</span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Result"</span>,</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Affected Share"</span></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>),</span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>    <span class="at">table.attr =</span> <span class="st">'style="width:100%;"'</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-consolidated-data-quality" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-consolidated-data-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5: Consolidated Data Quality and Validation Summary
+</figcaption>
+<div aria-describedby="tbl-consolidated-data-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th>Predictor Category</th>
-<th>Candidate Variables</th>
-<th>Purpose</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Audit Category</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">Quality Check</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Result</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">Affected Share</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Filing period</td>
-<td><code>year</code></td>
-<td>Capture differences across filing years</td>
+<td style="text-align: left;">Dataset Integrity</td>
+<td style="text-align: left;">Total Records</td>
+<td style="text-align: right;">899,987</td>
+<td style="text-align: right;">100.00%</td>
 </tr>
 <tr class="even">
-<td>Geography</td>
-<td><code>state_name</code>, <code>district_name</code>, <code>court_name</code></td>
-<td>Examine location-based differences</td>
+<td style="text-align: left;">Dataset Integrity</td>
+<td style="text-align: left;">Total Variables</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">N/A</td>
 </tr>
 <tr class="odd">
-<td>Case type</td>
-<td><code>type_name_s</code></td>
-<td>Identify differences across case types</td>
+<td style="text-align: left;">Case Identifiers</td>
+<td style="text-align: left;">Missing Case IDs</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
 </tr>
 <tr class="even">
-<td>Legal characteristics</td>
-<td><code>act_name</code>, <code>criminal</code></td>
-<td>Examine legal factors affecting duration</td>
+<td style="text-align: left;">Case Identifiers</td>
+<td style="text-align: left;">Duplicate Case IDs</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Resolution Duration</td>
+<td style="text-align: left;">Missing Durations</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Resolution Duration</td>
+<td style="text-align: left;">Negative Durations</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Resolution Duration</td>
+<td style="text-align: left;">Same-Day Resolutions</td>
+<td style="text-align: right;">105,334</td>
+<td style="text-align: right;">11.70%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Geographic Coverage</td>
+<td style="text-align: left;">Missing or Blank State Names</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Geographic Coverage</td>
+<td style="text-align: left;">Missing or Blank District Names</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.0013%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Case Classification</td>
+<td style="text-align: left;">Missing Case Types</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0001%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">Missing First Listing Dates</td>
+<td style="text-align: right;">37,088</td>
+<td style="text-align: right;">4.12%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">Missing Last Listing Dates</td>
+<td style="text-align: right;">8,082</td>
+<td style="text-align: right;">0.90%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">Missing Next Listing Dates</td>
+<td style="text-align: right;">22,954</td>
+<td style="text-align: right;">2.55%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">First Listing Before Filing</td>
+<td style="text-align: right;">1,775</td>
+<td style="text-align: right;">0.20%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">Last Listing Before Filing</td>
+<td style="text-align: right;">2,064</td>
+<td style="text-align: right;">0.23%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Listing Dates</td>
+<td style="text-align: left;">Next Listing Before Filing</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">0.01%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Avoiding Data Leakage:</strong> Only information available at filing will be considered for prediction. Variables recorded during or after proceedings, such as decision dates, final disposition, and later listing events, will be excluded. Candidate predictors will be validated before modeling.</p>
+</div>
+</div>
+</figure>
+</div>
+</div>
 </section>
+<section id="data-quality-findings-and-interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="data-quality-findings-and-interpretation">Data Quality Findings and Interpretation</h3>
+<p><strong>Dataset Integrity:</strong> The final analytical dataset contains 899,987 records and 39 variables. The quality audit identified 0 missing case IDs, 0 duplicate case IDs, 0 missing resolution durations, and 0 negative durations. These checks indicate that the prediction target is complete and valid, although some potential predictors still contain missing values.</p>
+<p><strong>Resolution Duration:</strong> A total of 105,334 cases (11.70%) have recorded resolution durations of zero days. These cases were retained because same-day resolutions are not necessarily invalid. Their potential influence on predictive modeling will be examined in Milestone 2.</p>
+<p><strong>Geographic Coverage and Case Classification:</strong> The dataset contains 0 missing or blank state names, 12 missing or blank district names (0.0013%), and 1 missing case-type values (0.0001%). These results indicate high completeness for these fields, although geographic lookup accuracy and broader case-type classification coverage require separate assessment.</p>
+<p><strong>Listing Dates:</strong> Missing values affect 4.12% of first listing dates, 2.55% of next listing dates, and 0.90% of last listing dates. The audit also identified 1,775 first listing dates, 2,064 last listing dates, and 99 next listing dates occurring before the filing date. These observations indicate potential chronological inconsistencies requiring further investigation.</p>
+<p><strong>Modeling Implications:</strong> The dataset has a complete resolution-duration target, but some predictor variables contain missing values or potential inconsistencies. Listing dates require additional validation and are considered post-filing information that could introduce data leakage if used to predict resolution duration at filing. These limitations will guide predictor selection, preprocessing, and sensitivity analysis during Milestone 2.</p>
+</section>
+</section>
+<section id="missing-data-and-cleaning-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="missing-data-and-cleaning-decisions">Missing Data and Cleaning Decisions</h2>
 <section id="missing-values-across-analytical-variables" class="level3">
 <h3 class="anchored" data-anchor-id="missing-values-across-analytical-variables">Missing Values Across Analytical Variables</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>View Missingness Calculation</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>selected_variables <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_of_filing"</span>,</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_of_decision"</span>,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_first_list"</span>,</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_last_list"</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_next_list"</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"duration_days"</span>,</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year"</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"state_name"</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"district_name"</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"court_name"</span>,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"judge_position"</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"type_name"</span>,</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"purpose_name"</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"act_name"</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"section_name"</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"criminal"</span>,</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bailable_ipc"</span>,</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"number_sections_ipc"</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>missingness_summary <span class="ot">&lt;-</span> analysis_ready <span class="sc">%&gt;%</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">all_of</span>(selected_variables)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">everything</span>(),</span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>      <span class="sc">~</span><span class="fu">sum</span>(</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        <span class="fu">is.na</span>(.) <span class="sc">|</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>          (<span class="fu">is.character</span>(.) <span class="sc">&amp;</span> <span class="fu">trimws</span>(<span class="fu">as.character</span>(.)) <span class="sc">==</span> <span class="st">""</span>),</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>      )</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">everything</span>(),</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Variable"</span>,</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Missing Records"</span></span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Missing Percentage</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(</span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>      <span class="st">"%.2f%%"</span>,</span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span> <span class="sc">/</span> <span class="fu">nrow</span>(analysis_ready)</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span>,</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>  missingness_summary,</span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>selected_variables <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_of_filing"</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_of_decision"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_first_list"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_last_list"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"date_next_list"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"duration_days"</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year"</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"state_name"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"district_name"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"court_name"</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">"judge_position"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">"type_name"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"purpose_name"</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"act_name"</span>,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"section_name"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">"criminal"</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"bailable_ipc"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"number_sections_ipc"</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gender_defendant"</span>,</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gender_petitioner"</span>,</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gender_adv_def"</span>,</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="st">"gender_adv_pet"</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>missingness_summary <span class="ot">&lt;-</span> analysis_ready <span class="sc">%&gt;%</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">all_of</span>(selected_variables)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>      <span class="fu">everything</span>(),</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>      <span class="sc">~</span><span class="fu">sum</span>(</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>        <span class="fu">is.na</span>(.) <span class="sc">|</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>          (<span class="fu">is.character</span>(.) <span class="sc">&amp;</span> <span class="fu">trimws</span>(<span class="fu">as.character</span>(.)) <span class="sc">==</span> <span class="st">""</span>),</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">everything</span>(),</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Variable"</span>,</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Missing Records"</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Missing Percentage</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(</span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>      <span class="st">"%.2f%%"</span>,</span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span> <span class="sc">/</span> <span class="fu">nrow</span>(analysis_ready)</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(</span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">Missing Records</span><span class="st">`</span>,</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-56"><a href="#cb6-56" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb6-57"><a href="#cb6-57" aria-hidden="true" tabindex="-1"></a>  missingness_summary,</span>
+<span id="cb6-58"><a href="#cb6-58" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
+<span id="cb6-59"><a href="#cb6-59" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-variable-missingness" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-variable-missingness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;3: Missing Values in Selected Analytical Variables
+Table&nbsp;6: Missing Values in Selected Analytical Variables
 </figcaption>
 <div aria-describedby="tbl-variable-missingness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -773,6 +1412,26 @@ Table&nbsp;3: Missing Values in Selected Analytical Variables
 <td style="text-align: right;">731,202</td>
 <td style="text-align: right;">81.25%</td>
 </tr>
+<tr class="odd">
+<td style="text-align: left;">gender_defendant</td>
+<td style="text-align: right;">213,791</td>
+<td style="text-align: right;">23.75%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gender_petitioner</td>
+<td style="text-align: right;">436,540</td>
+<td style="text-align: right;">48.51%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">gender_adv_def</td>
+<td style="text-align: right;">778,895</td>
+<td style="text-align: right;">86.55%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gender_adv_pet</td>
+<td style="text-align: right;">492,218</td>
+<td style="text-align: right;">54.69%</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -781,110 +1440,106 @@ Table&nbsp;3: Missing Values in Selected Analytical Variables
 </div>
 </div>
 <p><em>Note: Missingness is calculated for each variable in the final analytical dataset. Missing proportions represent the share of records with unavailable values.</em></p>
+<p>The dataset has no missing values for the filing date, decision date, or resolution duration, making these fields complete for our analysis. However, some legal variables have substantial missingness, especially <code>bailable_ipc</code> (84.41%) and <code>number_sections_ipc</code> (81.25%). This may limit their usefulness in predictive modeling. We will evaluate the missingness and predictive contribution of these variables before deciding whether to retain, impute, or exclude them during Milestone 2.</p>
 </section>
-</section>
-<section id="data-quality-and-missingness-assessment" class="level2">
-<h2 class="anchored" data-anchor-id="data-quality-and-missingness-assessment">Data Quality and Missingness Assessment</h2>
-<p>The original court records were checked for missing values, invalid dates, duplicate identifiers, and incomplete supporting information. Records that prevented reliable calculation of resolution duration were excluded, while other incomplete records were retained where appropriate.</p>
-<p>The following table summarizes the key issues identified and the actions taken.</p>
 <section id="issues-identified-and-actions-taken" class="level3">
 <h3 class="anchored" data-anchor-id="issues-identified-and-actions-taken">Issues Identified and Actions Taken</h3>
 <div class="cell">
 <details class="code-fold">
 <summary>View Data Quality Summary Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>raw_cases <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>total_records[<span class="dv">1</span>]</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>missing_decisions <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>missing_decision_date[<span class="dv">1</span>]</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>invalid_dates <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>decision_before_filing[<span class="dv">1</span>]</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>sampled_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(audit<span class="sc">$</span>sampling_plan<span class="sc">$</span>target_sample)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>final_cases <span class="ot">&lt;-</span> <span class="fu">nrow</span>(analysis_ready)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>excluded_future <span class="ot">&lt;-</span> sampled_cases <span class="sc">-</span> final_cases</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>zero_day_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  analysis_ready<span class="sc">$</span>duration_days <span class="sc">==</span> <span class="dv">0</span>,</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Format counts and percentages together</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>count_pct <span class="ot">&lt;-</span> <span class="cf">function</span>(count, total) {</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">format</span>(count, <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">" ("</span>,</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> count <span class="sc">/</span> total),</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">")"</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>quality_issues <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Issue Identified</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing decision dates"</span>,</span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Invalid date chronology"</span>,</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Extreme future decision dates"</span>,</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Zero-day resolutions"</span>,</span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate case identifiers"</span>,</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Coded geographical information"</span>,</span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing legal information"</span>,</span>
-<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Coded case information"</span>,</span>
-<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Incomplete judge information"</span></span>
-<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Evidence from Data Preparation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(missing_decisions, raw_cases),</span>
-<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of original records lacked a decision date"</span>),</span>
-<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(invalid_dates, raw_cases),</span>
-<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of original records had decision dates earlier than filing dates"</span>),</span>
-<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(excluded_future, sampled_cases),</span>
-<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of sampled records had decision years of 2100 or later"</span>),</span>
-<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(zero_day_cases, final_cases),</span>
-<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of analytical cases had zero-day durations"</span>),</span>
-<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final dataset contains one row per ddl_case_id"</span>,</span>
-<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"State, district, and court identifiers required descriptive labels"</span>,</span>
-<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Act and Section information was unavailable for some cases"</span>,</span>
-<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case type, purpose, and disposition were represented by codes"</span>,</span>
-<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Judge identifiers were available for a limited subset of cases"</span></span>
-<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Action Taken</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Excluded from the resolved-case analytical population"</span>,</span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Excluded cases with negative resolution durations"</span>,</span>
-<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Provisionally excluded as potential date anomalies"</span>,</span>
-<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Retained because same-day resolution is not automatically invalid"</span>,</span>
-<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Verified uniqueness; no duplicates remain"</span>,</span>
-<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Enriched using geographical and court lookup tables"</span>,</span>
-<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Joined supplementary legal records; retained unmatched cases as missing"</span>,</span>
-<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Added available descriptions using lookup tables"</span>,</span>
-<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Retained available identifiers without excluding unmatched cases"</span></span>
-<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>  quality_issues,</span>
-<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"l"</span>)</span>
-<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>raw_cases <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>total_records[<span class="dv">1</span>]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>missing_decisions <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>missing_decision_date[<span class="dv">1</span>]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>invalid_dates <span class="ot">&lt;-</span> audit<span class="sc">$</span>overall_eligibility<span class="sc">$</span>decision_before_filing[<span class="dv">1</span>]</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>sampled_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(audit<span class="sc">$</span>sampling_plan<span class="sc">$</span>target_sample)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>final_cases <span class="ot">&lt;-</span> <span class="fu">nrow</span>(analysis_ready)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>excluded_future <span class="ot">&lt;-</span> sampled_cases <span class="sc">-</span> final_cases</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>zero_day_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  analysis_ready<span class="sc">$</span>duration_days <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Format counts and percentages together</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>count_pct <span class="ot">&lt;-</span> <span class="cf">function</span>(count, total) {</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">format</span>(count, <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">" ("</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> count <span class="sc">/</span> total),</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">")"</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>quality_issues <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Issue Identified</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing decision dates"</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Invalid date chronology"</span>,</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Extreme future decision dates"</span>,</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Zero-day resolutions"</span>,</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate case identifiers"</span>,</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Coded geographical information"</span>,</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing legal information"</span>,</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Coded case information"</span>,</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Incomplete judge information"</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Evidence from Data Preparation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(missing_decisions, raw_cases),</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of original records lacked a decision date"</span>),</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(invalid_dates, raw_cases),</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of original records had decision dates earlier than filing dates"</span>),</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(excluded_future, sampled_cases),</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of sampled records had decision years of 2100 or later"</span>),</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">count_pct</span>(zero_day_cases, final_cases),</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>          <span class="st">"of analytical cases had zero-day durations"</span>),</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final dataset contains one row per ddl_case_id"</span>,</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"State, district, and court identifiers required descriptive labels"</span>,</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Act and Section information was unavailable for some cases"</span>,</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Case type, purpose, and disposition were represented by codes"</span>,</span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Judge identifiers were available for a limited subset of cases"</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Action Taken</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Excluded from the resolved-case analytical population"</span>,</span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Excluded cases with negative resolution durations"</span>,</span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Provisionally excluded as potential date anomalies"</span>,</span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Retained because same-day resolution is not automatically invalid"</span>,</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Verified uniqueness; no duplicates remain"</span>,</span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Enriched using geographical and court lookup tables"</span>,</span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Joined supplementary legal records; retained unmatched cases as missing"</span>,</span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Added available descriptions using lookup tables"</span>,</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Retained available identifiers without excluding unmatched cases"</span></span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>  quality_issues,</span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"l"</span>)</span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-data-quality-issues" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-quality-issues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;4: Data Quality Issues and Actions Taken
+Table&nbsp;7: Data Quality Issues and Actions Taken
 </figcaption>
 <div aria-describedby="tbl-data-quality-issues-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -972,46 +1627,46 @@ Table&nbsp;4: Data Quality Issues and Actions Taken
 <div class="cell">
 <details class="code-fold">
 <summary>View Missing Decision Date Calculations</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>missing_proportion <span class="ot">&lt;-</span> missing_decisions <span class="sc">/</span> raw_cases</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>valid_decisions <span class="ot">&lt;-</span> raw_cases <span class="sc">-</span> missing_decisions</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>valid_proportion <span class="ot">&lt;-</span> valid_decisions <span class="sc">/</span> raw_cases</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>remaining_records <span class="ot">&lt;-</span> valid_decisions</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>decision_missingness <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Status =</span> <span class="fu">c</span>(</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing decision date"</span>,</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Decision date recorded"</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    missing_decisions,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    valid_decisions</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Percentage =</span> <span class="fu">sprintf</span>(</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"%.2f%%"</span>,</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(missing_proportion, valid_proportion)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>decision_missingness <span class="sc">%&gt;%</span></span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span>,</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>missing_proportion <span class="ot">&lt;-</span> missing_decisions <span class="sc">/</span> raw_cases</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>valid_decisions <span class="ot">&lt;-</span> raw_cases <span class="sc">-</span> missing_decisions</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>valid_proportion <span class="ot">&lt;-</span> valid_decisions <span class="sc">/</span> raw_cases</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>remaining_records <span class="ot">&lt;-</span> valid_decisions</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>decision_missingness <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Status =</span> <span class="fu">c</span>(</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing decision date"</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Decision date recorded"</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    missing_decisions,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    valid_decisions</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Percentage =</span> <span class="fu">sprintf</span>(</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"%.2f%%"</span>,</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(missing_proportion, valid_proportion)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>decision_missingness <span class="sc">%&gt;%</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>      <span class="st">`</span><span class="at">Number of Records</span><span class="st">`</span>,</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-missing-decision-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-missing-decision-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5: Decision Date Completeness in Original Court Records
+Table&nbsp;8: Decision Date Completeness in Original Court Records
 </figcaption>
 <div aria-describedby="tbl-missing-decision-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -1064,36 +1719,36 @@ Table&nbsp;5: Decision Date Completeness in Original Court Records
 <div class="cell">
 <details class="code-fold">
 <summary>View validation code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>chronology_summary <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records with both dates available"</span>,</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Decision date earlier than filing date"</span>,</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records remaining after validation"</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    valid_decisions,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    invalid_dates,</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    valid_decisions <span class="sc">-</span> invalid_dates</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>chronology_summary<span class="sc">$</span>Percentage <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"%.2f%%"</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> chronology_summary<span class="sc">$</span>Cases <span class="sc">/</span> valid_decisions</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>chronology_summary <span class="sc">%&gt;%</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Cases =</span> <span class="fu">format</span>(</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      Cases,</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>chronology_summary <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records with both dates available"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Decision date earlier than filing date"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records remaining after validation"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    valid_decisions,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    invalid_dates,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    valid_decisions <span class="sc">-</span> invalid_dates</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>chronology_summary<span class="sc">$</span>Percentage <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"%.2f%%"</span>,</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> chronology_summary<span class="sc">$</span>Cases <span class="sc">/</span> valid_decisions</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>chronology_summary <span class="sc">%&gt;%</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Cases =</span> <span class="fu">format</span>(</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>      Cases,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1144,36 +1799,36 @@ Table&nbsp;5: Decision Date Completeness in Original Court Records
 <div class="cell">
 <details class="code-fold">
 <summary>View validation code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>future_date_summary <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Original stratified sample"</span>,</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records excluded during extreme future-date screening"</span>,</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final analytical sample"</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    sampled_cases,</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    excluded_future,</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    final_cases</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>future_date_summary<span class="sc">$</span>Percentage <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"%.3f%%"</span>,</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> future_date_summary<span class="sc">$</span>Cases <span class="sc">/</span> sampled_cases</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>future_date_summary <span class="sc">%&gt;%</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Cases =</span> <span class="fu">format</span>(</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      Cases,</span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>future_date_summary <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Check =</span> <span class="fu">c</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Original stratified sample"</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Records excluded during extreme future-date screening"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Final analytical sample"</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases =</span> <span class="fu">c</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    sampled_cases,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    excluded_future,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    final_cases</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>future_date_summary<span class="sc">$</span>Percentage <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>  <span class="st">"%.3f%%"</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> future_date_summary<span class="sc">$</span>Cases <span class="sc">/</span> sampled_cases</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>future_date_summary <span class="sc">%&gt;%</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">Cases =</span> <span class="fu">format</span>(</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>      Cases,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">big.mark =</span> <span class="st">","</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">scientific =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">trim =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>)</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1223,6 +1878,175 @@ Table&nbsp;5: Decision Date Completeness in Original Court Records
 </div>
 </div>
 </section>
+</section>
+<section id="gender-classification-and-fairness-considerations" class="level2">
+<h2 class="anchored" data-anchor-id="gender-classification-and-fairness-considerations">Gender Classification and Fairness Considerations</h2>
+<section id="gender-classification-audit" class="level3">
+<h3 class="anchored" data-anchor-id="gender-classification-audit">Gender Classification Audit</h3>
+<p>The dataset contains four gender-related variables representing defendants, petitioners, defendant advocates, and petitioner advocates. These classifications were inferred from names rather than directly reported by individuals.</p>
+<p>The original values include <code>0</code> (Male), <code>1</code> (Female), <code>-9998</code> (unclear classification), and <code>-9999</code> (missing name information).</p>
+<p>To assess data quality, we examined the frequency of these codes before cleaning.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View Gender Audit Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>gender_audit <span class="ot">&lt;-</span> analysis_ready <span class="sc">|&gt;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    female_defendant,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    female_petitioner,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    female_adv_def,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    female_adv_pet</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">everything</span>(), as.character)) <span class="sc">|&gt;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">cols =</span> <span class="fu">everything</span>(),</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_to =</span> <span class="st">"Variable"</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_to =</span> <span class="st">"Original_Value"</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">Code =</span> <span class="fu">str_extract</span>(Original_Value, <span class="st">"^-?</span><span class="sc">\\</span><span class="st">d+"</span>)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Variable) <span class="sc">|&gt;</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">Male =</span> <span class="fu">sum</span>(Code <span class="sc">==</span> <span class="st">"0"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">Female =</span> <span class="fu">sum</span>(Code <span class="sc">==</span> <span class="st">"1"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">Unclear_9998 =</span> <span class="fu">sum</span>(Code <span class="sc">==</span> <span class="st">"-9998"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">Missing_Name_9999 =</span> <span class="fu">sum</span>(Code <span class="sc">==</span> <span class="st">"-9999"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">Original_NA =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(Original_Value)),</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">Total =</span> Male <span class="sc">+</span> Female <span class="sc">+</span> Unclear_9998 <span class="sc">+</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>      Missing_Name_9999 <span class="sc">+</span> Original_NA,</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">Unclassified_Percent =</span> <span class="fu">round</span>(</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> (Unclear_9998 <span class="sc">+</span> Missing_Name_9999) <span class="sc">/</span> Total,</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>gender_audit <span class="sc">|&gt;</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="at">Variable =</span> <span class="fu">recode</span>(</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>      Variable,</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>      <span class="at">female_defendant =</span> <span class="st">"Defendant"</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>      <span class="at">female_petitioner =</span> <span class="st">"Petitioner"</span>,</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>      <span class="at">female_adv_def =</span> <span class="st">"Defendant Advocate"</span>,</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>      <span class="at">female_adv_pet =</span> <span class="st">"Petitioner Advocate"</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(Male, Female, Unclear_9998,</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>        Missing_Name_9999, Original_NA, Total),</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>      scales<span class="sc">::</span>comma</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">Unclassified_Percent =</span> <span class="fu">paste0</span>(</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, Unclassified_Percent), <span class="st">"%"</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    Variable,</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    Male,</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    Female,</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>    Unclear_9998,</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    Missing_Name_9999,</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>    Unclassified_Percent</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Gender Variable"</span>,</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Male"</span>,</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Female"</span>,</span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Unclear"</span>,</span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Missing Name"</span>,</span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Unclassified (%)"</span></span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="fu">rep</span>(<span class="st">"r"</span>, <span class="dv">5</span>))</span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-gender-classification-audit" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-gender-classification-audit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9: Audit of Gender Classification Codes
+</figcaption>
+<div aria-describedby="tbl-gender-classification-audit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 17%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Gender Variable</th>
+<th style="text-align: right;">Male</th>
+<th style="text-align: right;">Female</th>
+<th style="text-align: right;">Unclear</th>
+<th style="text-align: right;">Missing Name</th>
+<th style="text-align: right;">Unclassified (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Defendant Advocate</td>
+<td style="text-align: right;">112,226</td>
+<td style="text-align: right;">8,866</td>
+<td style="text-align: right;">17,427</td>
+<td style="text-align: right;">761,468</td>
+<td style="text-align: right;">86.55%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Petitioner Advocate</td>
+<td style="text-align: right;">366,725</td>
+<td style="text-align: right;">41,044</td>
+<td style="text-align: right;">112,985</td>
+<td style="text-align: right;">379,233</td>
+<td style="text-align: right;">54.69%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Defendant</td>
+<td style="text-align: right;">580,531</td>
+<td style="text-align: right;">105,665</td>
+<td style="text-align: right;">208,372</td>
+<td style="text-align: right;">5,419</td>
+<td style="text-align: right;">23.75%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Petitioner</td>
+<td style="text-align: right;">331,411</td>
+<td style="text-align: right;">132,036</td>
+<td style="text-align: right;">432,922</td>
+<td style="text-align: right;">3,618</td>
+<td style="text-align: right;">48.51%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><strong>Findings:</strong> The gender variables have different levels of missing classification information. Defendant gender has the highest classification coverage, while defendant advocate gender has the lowest. Unclear classifications are particularly common for petitioners, whereas missing name information is the main issue for defendant advocates.</p>
+<p>These results show that the missing gender information is not distributed equally across the four variables. Therefore, we need to be careful when considering these variables for predictive modeling.</p>
+</section>
+<section id="gender-classification-methodology-and-data-cleaning" class="level3">
+<h3 class="anchored" data-anchor-id="gender-classification-methodology-and-data-cleaning">Gender Classification Methodology and Data Cleaning</h3>
+<p>The gender-related variables were originally populated by the Development Data Lab using a machine-learning model that estimated gender from names in judicial records rather than self-reported information.</p>
+<p>The dataset uses <code>0</code> for Male, <code>1</code> for Female, <code>-9998</code> for unclear classifications, and <code>-9999</code> for missing name information. During cleaning, we converted valid codes to Male and Female and treated unclear and missing classifications as <code>NA</code>, while preserving the original columns for auditing.</p>
+<p><strong>We chose not to impute missing gender values</strong> because our dataset does not contain the original names or sufficient information to recover these classifications reliably. Imputation could introduce bias into our predictive models. We retained all records and will evaluate the gender variables separately during modeling, considering their predictive value and potential fairness concerns.</p>
+</section>
+</section>
+<section id="modeling-readiness-and-remaining-limitations" class="level2">
+<h2 class="anchored" data-anchor-id="modeling-readiness-and-remaining-limitations">Modeling Readiness and Remaining Limitations</h2>
+<p>The analysis-ready dataset has passed the documented eligibility checks for resolution-duration analysis. This does not mean every predictor is complete or suitable for prediction.</p>
+<p>Missing values in potential filing-time predictors will be evaluated during Milestone 2. Where imputation is appropriate, imputation values will be estimated using training data only to avoid data leakage. Listing dates will not be used as predictors for a model intended to make predictions at filing because they describe events occurring after filing. The effects of unusually long resolution durations and same-day resolutions will also be examined before selecting the final model.</p>
+<p>Variables that describe events occurring after filing must be reviewed for potential information leakage. Geographic-name completeness is not equivalent to verification of all lookup joins, and unmatched categories should not be interpreted as proof that a case lacks a legal classification.</p>
+<p>These limitations will guide the predictive modeling and sensitivity analyses in Milestone 2.</p>
 </section>
 <section id="from-clean-data-to-meaningful-insights" class="level2">
 <h2 class="anchored" data-anchor-id="from-clean-data-to-meaningful-insights">From Clean Data to Meaningful Insights</h2>

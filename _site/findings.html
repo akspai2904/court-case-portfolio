@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Findings – Court Resolution Analytics</title>
+<title>Findings and Recommendations – Court Resolution Analytics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +25,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -131,15 +166,81 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#executive-summary" id="toc-executive-summary" class="nav-link active" data-scroll-target="#executive-summary">Executive Summary</a>
+  <ul class="collapse">
+  <li><a href="#research-objective" id="toc-research-objective" class="nav-link" data-scroll-target="#research-objective">Research Objective</a></li>
+  <li><a href="#overview-of-the-analytical-dataset" id="toc-overview-of-the-analytical-dataset" class="nav-link" data-scroll-target="#overview-of-the-analytical-dataset">Overview of the Analytical Dataset</a></li>
+  <li><a href="#predictive-modeling-results" id="toc-predictive-modeling-results" class="nav-link" data-scroll-target="#predictive-modeling-results">Predictive Modeling Results</a></li>
+  <li><a href="#overall-research-finding" id="toc-overall-research-finding" class="nav-link" data-scroll-target="#overall-research-finding">Overall Research Finding</a></li>
+  </ul></li>
+  <li><a href="#data-preparation-and-quality-findings" id="toc-data-preparation-and-quality-findings" class="nav-link" data-scroll-target="#data-preparation-and-quality-findings">Data Preparation and Quality Findings</a>
+  <ul class="collapse">
+  <li><a href="#the-analytical-dataset-has-strong-target-and-identifier-integrity" id="toc-the-analytical-dataset-has-strong-target-and-identifier-integrity" class="nav-link" data-scroll-target="#the-analytical-dataset-has-strong-target-and-identifier-integrity">1. The Analytical Dataset Has Strong Target and Identifier Integrity</a></li>
+  <li><a href="#same-day-resolutions-represent-a-meaningful-part-of-the-dataset" id="toc-same-day-resolutions-represent-a-meaningful-part-of-the-dataset" class="nav-link" data-scroll-target="#same-day-resolutions-represent-a-meaningful-part-of-the-dataset">2. Same-Day Resolutions Represent a Meaningful Part of the Dataset</a></li>
+  <li><a href="#supporting-variables-have-missing-and-inconsistent-information" id="toc-supporting-variables-have-missing-and-inconsistent-information" class="nav-link" data-scroll-target="#supporting-variables-have-missing-and-inconsistent-information">3. Supporting Variables Have Missing and Inconsistent Information</a></li>
+  <li><a href="#data-preparation-was-important-for-preventing-information-leakage" id="toc-data-preparation-was-important-for-preventing-information-leakage" class="nav-link" data-scroll-target="#data-preparation-was-important-for-preventing-information-leakage">4. Data Preparation Was Important for Preventing Information Leakage</a></li>
+  <li><a href="#overall-data-quality-finding" id="toc-overall-data-quality-finding" class="nav-link" data-scroll-target="#overall-data-quality-finding">Overall Data Quality Finding</a></li>
+  </ul></li>
+  <li><a href="#consolidated-exploratory-findings" id="toc-consolidated-exploratory-findings" class="nav-link" data-scroll-target="#consolidated-exploratory-findings">Consolidated Exploratory Findings</a>
+  <ul class="collapse">
+  <li><a href="#resolution-durations-are-highly-right-skewed" id="toc-resolution-durations-are-highly-right-skewed" class="nav-link" data-scroll-target="#resolution-durations-are-highly-right-skewed">1. Resolution Durations Are Highly Right-Skewed</a></li>
+  <li><a href="#resolution-duration-differs-substantially-by-proceeding-type" id="toc-resolution-duration-differs-substantially-by-proceeding-type" class="nav-link" data-scroll-target="#resolution-duration-differs-substantially-by-proceeding-type">2. Resolution Duration Differs Substantially by Proceeding Type</a></li>
+  <li><a href="#filing-year-patterns-are-influenced-by-observation-periods" id="toc-filing-year-patterns-are-influenced-by-observation-periods" class="nav-link" data-scroll-target="#filing-year-patterns-are-influenced-by-observation-periods">3. Filing-Year Patterns Are Influenced by Observation Periods</a></li>
+  <li><a href="#resolution-durations-vary-across-states" id="toc-resolution-durations-vary-across-states" class="nav-link" data-scroll-target="#resolution-durations-vary-across-states">4. Resolution Durations Vary Across States</a></li>
+  <li><a href="#court-level-patterns-differ-by-sampled-case-volume" id="toc-court-level-patterns-differ-by-sampled-case-volume" class="nav-link" data-scroll-target="#court-level-patterns-differ-by-sampled-case-volume">5. Court-Level Patterns Differ by Sampled Case Volume</a></li>
+  <li><a href="#resolution-duration-reflects-multiple-case-characteristics" id="toc-resolution-duration-reflects-multiple-case-characteristics" class="nav-link" data-scroll-target="#resolution-duration-reflects-multiple-case-characteristics">6. Resolution Duration Reflects Multiple Case Characteristics</a></li>
+  <li><a href="#overall-exploratory-finding" id="toc-overall-exploratory-finding" class="nav-link" data-scroll-target="#overall-exploratory-finding">Overall Exploratory Finding</a></li>
+  </ul></li>
+  <li><a href="#consolidated-predictive-modeling-findings" id="toc-consolidated-predictive-modeling-findings" class="nav-link" data-scroll-target="#consolidated-predictive-modeling-findings">Consolidated Predictive Modeling Findings</a>
+  <ul class="collapse">
+  <li><a href="#the-experimental-decision-tree-achieved-the-best-predictive-performance" id="toc-the-experimental-decision-tree-achieved-the-best-predictive-performance" class="nav-link" data-scroll-target="#the-experimental-decision-tree-achieved-the-best-predictive-performance">1. The Experimental Decision Tree Achieved the Best Predictive Performance</a></li>
+  <li><a href="#increasing-model-complexity-did-not-guarantee-better-predictions" id="toc-increasing-model-complexity-did-not-guarantee-better-predictions" class="nav-link" data-scroll-target="#increasing-model-complexity-did-not-guarantee-better-predictions">2. Increasing Model Complexity Did Not Guarantee Better Predictions</a></li>
+  <li><a href="#the-model-underestimated-long-running-cases" id="toc-the-model-underestimated-long-running-cases" class="nav-link" data-scroll-target="#the-model-underestimated-long-running-cases">3. The Model Underestimated Long-Running Cases</a></li>
+  <li><a href="#prediction-accuracy-varied-across-case-groups" id="toc-prediction-accuracy-varied-across-case-groups" class="nav-link" data-scroll-target="#prediction-accuracy-varied-across-case-groups">4. Prediction Accuracy Varied Across Case Groups</a></li>
+  <li><a href="#filing-year-and-case-characteristics-contributed-to-model-predictions" id="toc-filing-year-and-case-characteristics-contributed-to-model-predictions" class="nav-link" data-scroll-target="#filing-year-and-case-characteristics-contributed-to-model-predictions">5. Filing Year and Case Characteristics Contributed to Model Predictions</a></li>
+  <li><a href="#predictive-performance-remains-below-the-original-modeling-objective" id="toc-predictive-performance-remains-below-the-original-modeling-objective" class="nav-link" data-scroll-target="#predictive-performance-remains-below-the-original-modeling-objective">6. Predictive Performance Remains Below the Original Modeling Objective</a></li>
+  <li><a href="#overall-predictive-modeling-finding" id="toc-overall-predictive-modeling-finding" class="nav-link" data-scroll-target="#overall-predictive-modeling-finding">Overall Predictive Modeling Finding</a></li>
+  </ul></li>
+  <li><a href="#overall-recommendations" id="toc-overall-recommendations" class="nav-link" data-scroll-target="#overall-recommendations">Overall Recommendations</a>
+  <ul class="collapse">
+  <li><a href="#establish-proceeding-specific-resolution-benchmarks" id="toc-establish-proceeding-specific-resolution-benchmarks" class="nav-link" data-scroll-target="#establish-proceeding-specific-resolution-benchmarks">1. Establish Proceeding-Specific Resolution Benchmarks</a></li>
+  <li><a href="#monitor-long-running-cases-separately" id="toc-monitor-long-running-cases-separately" class="nav-link" data-scroll-target="#monitor-long-running-cases-separately">2. Monitor Long-Running Cases Separately</a></li>
+  <li><a href="#improve-case-type-classification-and-data-consistency" id="toc-improve-case-type-classification-and-data-consistency" class="nav-link" data-scroll-target="#improve-case-type-classification-and-data-consistency">3. Improve Case-Type Classification and Data Consistency</a></li>
+  <li><a href="#evaluate-regional-differences-using-comparable-case-groups" id="toc-evaluate-regional-differences-using-comparable-case-groups" class="nav-link" data-scroll-target="#evaluate-regional-differences-using-comparable-case-groups">4. Evaluate Regional Differences Using Comparable Case Groups</a></li>
+  <li><a href="#use-predictive-modeling-as-an-exploratory-tool-not-a-completion-date-guarantee" id="toc-use-predictive-modeling-as-an-exploratory-tool-not-a-completion-date-guarantee" class="nav-link" data-scroll-target="#use-predictive-modeling-as-an-exploratory-tool-not-a-completion-date-guarantee">5. Use Predictive Modeling as an Exploratory Tool, Not a Completion-Date Guarantee</a></li>
+  <li><a href="#strengthen-future-data-collection-for-predictive-analysis" id="toc-strengthen-future-data-collection-for-predictive-analysis" class="nav-link" data-scroll-target="#strengthen-future-data-collection-for-predictive-analysis">6. Strengthen Future Data Collection for Predictive Analysis</a></li>
+  <li><a href="#overall-recommendation" id="toc-overall-recommendation" class="nav-link" data-scroll-target="#overall-recommendation">Overall Recommendation</a></li>
+  </ul></li>
+  <li><a href="#study-limitations-and-future-improvements" id="toc-study-limitations-and-future-improvements" class="nav-link" data-scroll-target="#study-limitations-and-future-improvements">Study Limitations and Future Improvements</a>
+  <ul class="collapse">
+  <li><a href="#the-dataset-includes-only-resolved-cases" id="toc-the-dataset-includes-only-resolved-cases" class="nav-link" data-scroll-target="#the-dataset-includes-only-resolved-cases">1. The Dataset Includes Only Resolved Cases</a></li>
+  <li><a href="#filing-year-comparisons-are-affected-by-observation-windows" id="toc-filing-year-comparisons-are-affected-by-observation-windows" class="nav-link" data-scroll-target="#filing-year-comparisons-are-affected-by-observation-windows">2. Filing-Year Comparisons Are Affected by Observation Windows</a></li>
+  <li><a href="#incomplete-and-inconsistent-supporting-information" id="toc-incomplete-and-inconsistent-supporting-information" class="nav-link" data-scroll-target="#incomplete-and-inconsistent-supporting-information">3. Incomplete and Inconsistent Supporting Information</a></li>
+  <li><a href="#important-predictors-may-be-missing" id="toc-important-predictors-may-be-missing" class="nav-link" data-scroll-target="#important-predictors-may-be-missing">4. Important Predictors May Be Missing</a></li>
+  <li><a href="#prediction-accuracy-was-limited-for-long-running-cases" id="toc-prediction-accuracy-was-limited-for-long-running-cases" class="nav-link" data-scroll-target="#prediction-accuracy-was-limited-for-long-running-cases">5. Prediction Accuracy Was Limited for Long-Running Cases</a></li>
+  <li><a href="#model-comparisons-have-computational-and-validation-limitations" id="toc-model-comparisons-have-computational-and-validation-limitations" class="nav-link" data-scroll-target="#model-comparisons-have-computational-and-validation-limitations">6. Model Comparisons Have Computational and Validation Limitations</a></li>
+  <li><a href="#observational-findings-do-not-establish-causation" id="toc-observational-findings-do-not-establish-causation" class="nav-link" data-scroll-target="#observational-findings-do-not-establish-causation">7. Observational Findings Do Not Establish Causation</a></li>
+  <li><a href="#overall-limitations-and-future-research-direction" id="toc-overall-limitations-and-future-research-direction" class="nav-link" data-scroll-target="#overall-limitations-and-future-research-direction">Overall Limitations and Future Research Direction</a></li>
+  </ul></li>
+  <li><a href="#final-research-conclusion" id="toc-final-research-conclusion" class="nav-link" data-scroll-target="#final-research-conclusion">Final Research Conclusion</a>
+  <ul class="collapse">
+  <li><a href="#closing-statement" id="toc-closing-statement" class="nav-link" data-scroll-target="#closing-statement">Closing Statement</a></li>
+  </ul></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Findings</h1>
+<h1 class="title">Findings and Recommendations</h1>
+<p class="subtitle lead">Court Case Resolution Duration Prediction</p>
 </div>
 
 
@@ -156,9 +257,510 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This page summarizes the major findings, model results, limitations, and implications of the analysis.</p>
+<section id="executive-summary" class="level2">
+<h2 class="anchored" data-anchor-id="executive-summary">Executive Summary</h2>
+<section id="research-objective" class="level3">
+<h3 class="anchored" data-anchor-id="research-objective">Research Objective</h3>
+<p>This project examines whether information available when a court case is filed can help predict how long it will take to reach a resolution.</p>
+<p>Using historical Indian district court records, we explored case resolution patterns, prepared the data for predictive modeling, and compared different regression approaches.</p>
+<p>The objective was to identify characteristics associated with resolution duration and evaluate whether these relationships could support practical case-management decisions.</p>
+</section>
+<section id="overview-of-the-analytical-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="overview-of-the-analytical-dataset">Overview of the Analytical Dataset</h3>
+<p>The study uses <strong>899,987 resolved court cases</strong> with <strong>39 variables</strong>, covering filing years <strong>2010 to 2018</strong>.</p>
+<p>The analysis identified substantial variation in resolution duration.</p>
+<p>The median resolution time was <strong>196 days</strong>, while the mean was approximately <strong>441 days</strong>. This difference indicates a right-skewed distribution in which long-running cases increase the average.</p>
+<p>Additionally, <strong>105,334 cases (11.7%)</strong> were recorded as resolved on the filing date.</p>
+<p>Exploratory analysis also identified differences across legal proceeding types, filing years, states, and courts.</p>
+<p>These findings provided the foundation for selecting predictors and developing regression models.</p>
+</section>
+<section id="predictive-modeling-results" class="level3">
+<h3 class="anchored" data-anchor-id="predictive-modeling-results">Predictive Modeling Results</h3>
+<p>We evaluated <strong>16 model configurations</strong>, combining four preprocessing recipes with four regression algorithms:</p>
+<ul>
+<li>Linear Regression</li>
+<li>Ridge Regression</li>
+<li>Lasso Regression</li>
+<li>Decision Tree Regression</li>
+</ul>
+<p>The <strong>Experimental Decision Tree</strong> achieved the lowest Mean Absolute Error among the evaluated configurations.</p>
+<p>Its held-out testing performance was:</p>
+<ul>
+<li><strong>Mean Absolute Error (MAE):</strong> 313.67 days.</li>
+<li><strong>Root Mean Squared Error (RMSE):</strong> 525.29 days.</li>
+<li><strong>Predictive R-squared:</strong> 0.176.</li>
+</ul>
+<p>The model explained approximately <strong>17.6%</strong> of the variation in recorded resolution duration.</p>
+<p>Although this was the strongest configuration evaluated, substantial prediction errors remained, particularly for unusually long-running cases.</p>
+</section>
+<section id="overall-research-finding" class="level3">
+<h3 class="anchored" data-anchor-id="overall-research-finding">Overall Research Finding</h3>
+<p>The results indicate that case characteristics available at filing contain useful information about historical resolution durations.</p>
+<p>However, the selected model does not provide sufficient accuracy to reliably estimate the completion date of an individual court case.</p>
+<p>The findings are therefore more suitable for understanding historical patterns, supporting exploratory case-management analysis, and identifying opportunities for improved data collection and future predictive modeling.</p>
+<p>An important limitation is that the dataset contains only resolved cases. Consequently, the results should not be interpreted as direct evidence of current court efficiency, pending-case backlogs, or expected outcomes for unresolved cases.</p>
+</section>
+</section>
+<section id="data-preparation-and-quality-findings" class="level2">
+<h2 class="anchored" data-anchor-id="data-preparation-and-quality-findings">Data Preparation and Quality Findings</h2>
+<p>The data preparation process focused on creating a reliable analytical dataset for examining court case resolution duration. The final dataset contains 899,987 resolved cases and 39 variables.</p>
+<p>The main findings relate to dataset integrity, same-day resolutions, incomplete supporting information, and the suitability of variables for predictive modeling.</p>
+<section id="the-analytical-dataset-has-strong-target-and-identifier-integrity" class="level3">
+<h3 class="anchored" data-anchor-id="the-analytical-dataset-has-strong-target-and-identifier-integrity">1. The Analytical Dataset Has Strong Target and Identifier Integrity</h3>
+<p>The data-quality audit found no missing or duplicate case identifiers, missing resolution durations, or negative resolution durations in the final analytical dataset.</p>
+<p>These checks are important because each observation must represent a unique case with a valid resolution duration.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View Data Integrity Calculation</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data_integrity <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Quality Check</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Case IDs"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Duplicate Case IDs"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Missing Resolution Durations"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Negative Resolution Durations"</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Same-Day Resolutions"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Number of Cases</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>ddl_case_id) <span class="sc">|</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">trimws</span>(<span class="fu">as.character</span>(analysis_ready<span class="sc">$</span>ddl_case_id)) <span class="sc">==</span> <span class="st">""</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">duplicated</span>(analysis_ready<span class="sc">$</span>ddl_case_id)),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(<span class="fu">is.na</span>(analysis_ready<span class="sc">$</span>duration_days)),</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(analysis_ready<span class="sc">$</span>duration_days <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sum</span>(analysis_ready<span class="sc">$</span>duration_days <span class="sc">==</span> <span class="dv">0</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Percentage of Cases</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="st">"%.2f%%"</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dv">100</span> <span class="sc">*</span> <span class="st">`</span><span class="at">Number of Cases</span><span class="st">`</span> <span class="sc">/</span> total_cases</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Number of Cases</span><span class="st">`</span> <span class="ot">=</span> scales<span class="sc">::</span><span class="fu">comma</span>(<span class="st">`</span><span class="at">Number of Cases</span><span class="st">`</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(data_integrity)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-findings-data-integrity" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-findings-data-integrity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Key Data Integrity Checks
+</figcaption>
+<div aria-describedby="tbl-findings-data-integrity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quality Check</th>
+<th style="text-align: left;">Number of Cases</th>
+<th style="text-align: left;">Percentage of Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Missing Case IDs</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Duplicate Case IDs</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Missing Resolution Durations</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0.00%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negative Resolution Durations</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0.00%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Same-Day Resolutions</td>
+<td style="text-align: left;">105,334</td>
+<td style="text-align: left;">11.70%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><strong>Key insight:</strong> The absence of missing or invalid target values provides a consistent foundation for calculating resolution duration and evaluating regression models.</p>
+<p>However, strong identifier and target completeness does not guarantee that all supporting variables are accurate or consistently classified.</p>
+</section>
+<section id="same-day-resolutions-represent-a-meaningful-part-of-the-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="same-day-resolutions-represent-a-meaningful-part-of-the-dataset">2. Same-Day Resolutions Represent a Meaningful Part of the Dataset</h3>
+<p>A total of <strong>105,334 cases (11.7%)</strong> were recorded as resolved on the same day they were filed.</p>
+<p>These cases were retained because a recorded duration of zero days does not automatically indicate an error. Some proceedings may legitimately be resolved on their filing date.</p>
+<p>Nevertheless, the large number of same-day cases creates a distinct group within the duration distribution.</p>
+<p><strong>Key insight:</strong> Same-day cases should be analyzed separately when evaluating prediction accuracy. Their inclusion can affect the overall distribution and the interpretation of model performance.</p>
+<p>This motivated the zero-day sensitivity analysis conducted during predictive modeling.</p>
+</section>
+<section id="supporting-variables-have-missing-and-inconsistent-information" class="level3">
+<h3 class="anchored" data-anchor-id="supporting-variables-have-missing-and-inconsistent-information">3. Supporting Variables Have Missing and Inconsistent Information</h3>
+<p>Although the target variable is complete, some supporting fields contain missing values, inconsistent classifications, or potential chronological issues.</p>
+<p>The data-quality review identified concerns involving case classifications, legal information, gender-related fields, and case-listing dates.</p>
+<p>In particular, the original gender variables contained special numeric codes representing unclear or unavailable information. Four cleaned gender variables were created to represent interpretable categories while preserving missing information.</p>
+<p>The dataset also contains some inconsistencies in geographic and legal-category mappings, which may affect comparisons between courts, districts, and case types.</p>
+<p><strong>Key insight:</strong> A complete resolution-duration variable does not mean every predictor is equally reliable. Variables with inconsistent or missing information require careful preprocessing and interpretation.</p>
+</section>
+<section id="data-preparation-was-important-for-preventing-information-leakage" class="level3">
+<h3 class="anchored" data-anchor-id="data-preparation-was-important-for-preventing-information-leakage">4. Data Preparation Was Important for Preventing Information Leakage</h3>
+<p>The objective of the predictive modeling stage was to estimate resolution duration using information that could be available when a case is filed.</p>
+<p>Therefore, variables that reveal the outcome or contain information generated after filing must not be used as predictors.</p>
+<p>These include the final decision date, final disposition, and subsequent case-listing information.</p>
+<p>The modeling process used selected filing-related, geographic, legal, court, and participant characteristics, with preprocessing applied according to the requirements of each recipe.</p>
+<p><strong>Key insight:</strong> Predictor availability at the intended prediction date is as important as statistical association. A variable may be strongly related to resolution duration but unsuitable for prediction if it is only known after filing.</p>
+</section>
+<section id="overall-data-quality-finding" class="level3">
+<h3 class="anchored" data-anchor-id="overall-data-quality-finding">Overall Data Quality Finding</h3>
+<p>The final analytical dataset provides a substantial foundation for studying historical case resolution durations. Its valid target values and unique case identifiers support descriptive analysis and predictive model evaluation.</p>
+<p>However, same-day resolutions, incomplete supporting information, inconsistent classifications, and the exclusion of unresolved cases remain important considerations.</p>
+<p>These findings reinforce the need for careful preprocessing, sensitivity analysis, and cautious interpretation of the model’s results.</p>
+<p>For the complete data-quality audit, missingness analysis, and data dictionary, see the <a href="./data.html">Data Preparation and Quality page</a>.</p>
+</section>
+</section>
+<section id="consolidated-exploratory-findings" class="level2">
+<h2 class="anchored" data-anchor-id="consolidated-exploratory-findings">Consolidated Exploratory Findings</h2>
+<p>The exploratory analysis examined how resolution duration differs across cases, legal proceeding types, filing years, states, and courts.</p>
+<p>The results identified several important patterns that helped guide the predictive modeling process.</p>
+<section id="resolution-durations-are-highly-right-skewed" class="level3">
+<h3 class="anchored" data-anchor-id="resolution-durations-are-highly-right-skewed">1. Resolution Durations Are Highly Right-Skewed</h3>
+<p>The median resolution duration was <strong>196 days</strong>, compared with a mean of approximately <strong>441 days</strong>.</p>
+<p>The higher mean indicates that a smaller group of long-running cases increases the overall average. Consequently, the mean alone does not represent the typical case particularly well.</p>
+<p><strong>Key insight:</strong> The median provides a more useful measure of typical historical resolution duration, while the mean and upper end of the distribution remain important for understanding prolonged proceedings.</p>
+<p>This finding also supported using a <code>log1p()</code> transformation of resolution duration during predictive modeling to reduce the influence of extreme values.</p>
+</section>
+<section id="resolution-duration-differs-substantially-by-proceeding-type" class="level3">
+<h3 class="anchored" data-anchor-id="resolution-duration-differs-substantially-by-proceeding-type">2. Resolution Duration Differs Substantially by Proceeding Type</h3>
+<p>The analysis found a large difference between Civil Suits and Bail Applications.</p>
+<p>Civil Suits had a median recorded duration of approximately <strong>528 days</strong>, compared with only <strong>9 days</strong> for Bail Applications.</p>
+<p>This difference suggests that legal proceeding type is an important characteristic when examining historical case duration.</p>
+<p>However, approximately <strong>62% of cases</strong> were grouped under Other / Unclassified, limiting the detail available for comparisons across proceeding types.</p>
+<p><strong>Key insight:</strong> A single resolution-duration benchmark is unlikely to be equally meaningful for all proceedings. Case-type-specific comparisons are more informative, provided the classifications are sufficiently complete.</p>
+</section>
+<section id="filing-year-patterns-are-influenced-by-observation-periods" class="level3">
+<h3 class="anchored" data-anchor-id="filing-year-patterns-are-influenced-by-observation-periods">3. Filing-Year Patterns Are Influenced by Observation Periods</h3>
+<p>Resolution durations differed across filing years from 2010 to 2018.</p>
+<p>Later filing-year cohorts contained a larger proportion of short-duration and same-day resolutions, while earlier cohorts contained a greater share of longer-running cases.</p>
+<p>However, these patterns must be interpreted carefully.</p>
+<p>The dataset includes only resolved cases, and cases filed in later years had less time to accumulate long resolution durations within the observed period.</p>
+<p><strong>Key insight:</strong> The apparent reduction in resolution duration for later filing years cannot be interpreted as evidence that courts became more efficient.</p>
+<p>The observed differences may partly reflect the available observation period and the exclusion of unresolved proceedings.</p>
+<p>This finding is particularly important when interpreting filing year as a predictor in the regression models.</p>
+</section>
+<section id="resolution-durations-vary-across-states" class="level3">
+<h3 class="anchored" data-anchor-id="resolution-durations-vary-across-states">4. Resolution Durations Vary Across States</h3>
+<p>The exploratory analysis identified substantial differences in median recorded resolution durations across states.</p>
+<p>These differences indicate that geographical characteristics are associated with historical resolution patterns.</p>
+<p>However, states may differ in their mix of proceeding types, filing years, legal classifications, and court characteristics.</p>
+<p><strong>Key insight:</strong> State-level differences provide useful areas for further investigation, but the observed rankings do not establish that one state’s courts are more efficient than another’s.</p>
+<p>More detailed comparisons would require accounting for differences in case composition and observation periods.</p>
+</section>
+<section id="court-level-patterns-differ-by-sampled-case-volume" class="level3">
+<h3 class="anchored" data-anchor-id="court-level-patterns-differ-by-sampled-case-volume">5. Court-Level Patterns Differ by Sampled Case Volume</h3>
+<p>The analysis also examined resolution duration across courts grouped by the number of cases represented in the analytical sample.</p>
+<p>Courts in higher sampled-volume groups generally had lower median recorded durations, while lower-volume groups showed greater variation.</p>
+<p>However, the number of cases in this dataset represents sampled resolved-case records, not the total workload handled by each court.</p>
+<p><strong>Key insight:</strong> Sampled case volume should not be interpreted as a direct measure of court workload, staffing, productivity, or efficiency.</p>
+<p>The observed relationship identifies a pattern worth investigating, rather than evidence that processing more cases causes faster resolutions.</p>
+</section>
+<section id="resolution-duration-reflects-multiple-case-characteristics" class="level3">
+<h3 class="anchored" data-anchor-id="resolution-duration-reflects-multiple-case-characteristics">6. Resolution Duration Reflects Multiple Case Characteristics</h3>
+<p>The combined analysis of filing year, state, and proceeding type showed that resolution patterns differed across combinations of these characteristics.</p>
+<p>For example, the duration patterns for a particular proceeding type were not necessarily identical across states or filing years.</p>
+<p><strong>Key insight:</strong> Resolution duration is associated with multiple characteristics, and examining only one variable at a time may overlook important differences between case groups.</p>
+<p>This provided the motivation for evaluating regression models that could combine geographical, temporal, legal, court-related, and participant characteristics.</p>
+</section>
+<section id="overall-exploratory-finding" class="level3">
+<h3 class="anchored" data-anchor-id="overall-exploratory-finding">Overall Exploratory Finding</h3>
+<p>The exploratory analysis established that court case resolution duration is not uniform across the analytical sample.</p>
+<p>The strongest descriptive findings were the highly right-skewed duration distribution, substantial differences between legal proceeding types, and variation across filing years, states, and courts.</p>
+<p>However, these relationships are descriptive associations rather than evidence of causal effects.</p>
+<p>Together, the findings supported the development of predictive models while highlighting the importance of accounting for case composition, data limitations, and differences in observation periods.</p>
+<p>For detailed charts, subgroup comparisons, and supporting calculations, see the <a href="./exploration.html">Exploratory Analysis page</a>.</p>
+</section>
+</section>
+<section id="consolidated-predictive-modeling-findings" class="level2">
+<h2 class="anchored" data-anchor-id="consolidated-predictive-modeling-findings">Consolidated Predictive Modeling Findings</h2>
+<p>The predictive modeling stage examined whether historical case characteristics could be combined to estimate resolution duration.</p>
+<p>We evaluated 16 model configurations using four preprocessing recipes (Easy, Medium, Hard, and Experimental) and four regression algorithms: Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression.</p>
+<p>The models were developed using a log-transformed target, with predictions converted back to days for final evaluation.</p>
+<section id="the-experimental-decision-tree-achieved-the-best-predictive-performance" class="level3">
+<h3 class="anchored" data-anchor-id="the-experimental-decision-tree-achieved-the-best-predictive-performance">1. The Experimental Decision Tree Achieved the Best Predictive Performance</h3>
+<p>The Experimental Decision Tree produced the lowest Mean Absolute Error among the 16 configurations evaluated.</p>
+<p>On the held-out testing dataset, the selected model achieved an MAE of <strong>313.67 days</strong>, an RMSE of <strong>525.29 days</strong>, and a traditional predictive R-squared of <strong>0.176</strong>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>View Model Performance Summary Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>model_performance_summary <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mean Absolute Error (MAE)"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Root Mean Squared Error (RMSE)"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Predictive R-squared"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Squared-Correlation R-squared"</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Value =</span> <span class="fu">c</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2f days"</span>, best_model<span class="sc">$</span>mae),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.2f days"</span>, best_model<span class="sc">$</span>rmse),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, best_model<span class="sc">$</span>r2_traditional),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, best_model<span class="sc">$</span>rsq)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(model_performance_summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-findings-model-performance" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-findings-model-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Performance of the Selected Experimental Decision Tree
+</figcaption>
+<div aria-describedby="tbl-findings-model-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mean Absolute Error (MAE)</td>
+<td style="text-align: left;">313.67 days</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Root Mean Squared Error (RMSE)</td>
+<td style="text-align: left;">525.29 days</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Predictive R-squared</td>
+<td style="text-align: left;">0.176</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Squared-Correlation R-squared</td>
+<td style="text-align: left;">0.335</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The model’s predictive R-squared indicates that it explained approximately <strong>17.6%</strong> of the variation in recorded resolution duration.</p>
+<p>Although the Decision Tree performed better than the other evaluated configurations, most of the variation remained unexplained.</p>
+<p><strong>Key insight:</strong> Nonlinear modeling provided useful predictive information, but the selected model did not achieve sufficient accuracy for reliable individual case-completion estimates.</p>
+</section>
+<section id="increasing-model-complexity-did-not-guarantee-better-predictions" class="level3">
+<h3 class="anchored" data-anchor-id="increasing-model-complexity-did-not-guarantee-better-predictions">2. Increasing Model Complexity Did Not Guarantee Better Predictions</h3>
+<p>The comparison across preprocessing recipes showed that model performance depended on both the regression algorithm and the variables included.</p>
+<p>The Experimental Recipe performed best when combined with Decision Tree Regression. However, adding more variables did not consistently improve performance across every algorithm.</p>
+<p><strong>Key insight:</strong> Including additional predictors is beneficial only when those variables contribute useful information. More complex preprocessing does not automatically produce a more accurate model.</p>
+<p>This supports evaluating model configurations using held-out performance rather than selecting the model with the largest number of predictors.</p>
+</section>
+<section id="the-model-underestimated-long-running-cases" class="level3">
+<h3 class="anchored" data-anchor-id="the-model-underestimated-long-running-cases">3. The Model Underestimated Long-Running Cases</h3>
+<p>The actual-versus-predicted and residual diagnostic plots showed that prediction errors varied across the duration distribution.</p>
+<p>The selected Decision Tree generally produced more accurate predictions for shorter-duration cases, while unusually long-running cases were frequently underestimated.</p>
+<p>This pattern is important because prolonged proceedings are among the cases for which accurate duration estimates may be most useful.</p>
+<p><strong>Key insight:</strong> A model with the lowest overall MAE may still perform poorly for particular groups of cases.</p>
+<p>The model’s average prediction error should therefore not be interpreted as an equally reliable estimate for short-, medium-, and long-duration proceedings.</p>
+</section>
+<section id="prediction-accuracy-varied-across-case-groups" class="level3">
+<h3 class="anchored" data-anchor-id="prediction-accuracy-varied-across-case-groups">4. Prediction Accuracy Varied Across Case Groups</h3>
+<p>The modeling analysis included additional robustness and sensitivity checks involving:</p>
+<ul>
+<li>Same-day resolutions.</li>
+<li>Extremely long-running cases.</li>
+<li>State-level prediction performance.</li>
+<li>Filing-year prediction patterns.</li>
+</ul>
+<p>These evaluations showed that prediction performance was not uniform across all observations.</p>
+<p>The zero-day and extreme-duration analyses helped assess the influence of different duration groups, while the state-level and filing-year analyses examined whether prediction errors varied across geographical and temporal subgroups.</p>
+<p><strong>Key insight:</strong> Overall performance metrics alone are insufficient to establish model reliability.</p>
+<p>Before practical use, prediction errors should be examined separately for the case groups most relevant to the intended decision.</p>
+</section>
+<section id="filing-year-and-case-characteristics-contributed-to-model-predictions" class="level3">
+<h3 class="anchored" data-anchor-id="filing-year-and-case-characteristics-contributed-to-model-predictions">5. Filing Year and Case Characteristics Contributed to Model Predictions</h3>
+<p>The Decision Tree visualization showed that filing year and case-type characteristics were used to separate observations into groups with different predicted durations.</p>
+<p>The variable-importance analysis further examined the relative contributions of individual predictors and their original categorical groups.</p>
+<p>Because categorical variables were converted into dummy variables, grouping their importance scores provided a clearer interpretation of their overall contribution.</p>
+<p>The filing-year removal sensitivity analysis also tested how predictive performance changed when filing year was excluded.</p>
+<p><strong>Key insight:</strong> Filing year and case characteristics contain predictive information, but their importance does not establish a causal relationship with resolution duration.</p>
+<p>In particular, filing-year effects must be interpreted alongside the shorter observation periods available to later filing cohorts.</p>
+</section>
+<section id="predictive-performance-remains-below-the-original-modeling-objective" class="level3">
+<h3 class="anchored" data-anchor-id="predictive-performance-remains-below-the-original-modeling-objective">6. Predictive Performance Remains Below the Original Modeling Objective</h3>
+<p>The initial modeling objective was to approach an R-squared of 0.80 while maintaining low prediction errors.</p>
+<p>However, the selected model achieved a traditional predictive R-squared of <strong>0.176</strong>, substantially below that objective.</p>
+<p>This suggests that the available predictors do not capture all the factors associated with case resolution duration.</p>
+<p>Additional information about case complexity, procedural events, adjournments, court resources, and pending workloads may help explain some of the remaining variation, although their predictive value would require further testing.</p>
+<p><strong>Key insight:</strong> The project established a predictive baseline, but additional data and model development are needed before the results can support dependable individual duration estimates.</p>
+</section>
+<section id="overall-predictive-modeling-finding" class="level3">
+<h3 class="anchored" data-anchor-id="overall-predictive-modeling-finding">Overall Predictive Modeling Finding</h3>
+<p>The Experimental Decision Tree was the strongest model among the 16 configurations evaluated.</p>
+<p>Its results demonstrate that recorded case characteristics can provide useful information about historical resolution duration.</p>
+<p>However, the model’s substantial prediction errors, relatively low predictive R-squared, and tendency to underestimate long-running cases limit its practical reliability.</p>
+<p>The selected model is therefore better suited to exploratory prediction and understanding broad duration patterns than to providing precise completion dates for individual cases.</p>
+<p>For the complete model comparison, diagnostic visualizations, robustness analyses, Decision Tree interpretation, and variable-importance results, see the <a href="./modelling.html">Predictive Modeling page</a>.</p>
+</section>
+</section>
+<section id="overall-recommendations" class="level2">
+<h2 class="anchored" data-anchor-id="overall-recommendations">Overall Recommendations</h2>
+<p>The combined findings from data preparation, exploratory analysis, and predictive modeling suggest several opportunities to improve how court case resolution patterns are monitored and evaluated.</p>
+<p>These recommendations focus on historical performance analysis, data quality, and case-management planning rather than using the predictive model to determine individual case outcomes.</p>
+<section id="establish-proceeding-specific-resolution-benchmarks" class="level3">
+<h3 class="anchored" data-anchor-id="establish-proceeding-specific-resolution-benchmarks">1. Establish Proceeding-Specific Resolution Benchmarks</h3>
+<p><strong>Recommended for:</strong> Court administrators and case managers.</p>
+<p><strong>Supporting evidence:</strong> Civil Suits had a median recorded resolution duration of approximately 528 days, compared with 9 days for Bail Applications.</p>
+<p><strong>Recommended action:</strong> Develop separate historical duration benchmarks for major proceeding types rather than applying one overall benchmark to all cases.</p>
+<p>For example, administrators could monitor the median duration, upper-quartile duration, and number of long-pending cases separately for Civil Suits and Bail Applications.</p>
+<p><strong>Expected benefit:</strong> More meaningful comparisons between similar proceedings and improved identification of cases requiring administrative review.</p>
+<p><strong>Measurement:</strong> Track median duration and the percentage of pending cases exceeding a clearly defined, proceeding-specific age threshold.</p>
+</section>
+<section id="monitor-long-running-cases-separately" class="level3">
+<h3 class="anchored" data-anchor-id="monitor-long-running-cases-separately">2. Monitor Long-Running Cases Separately</h3>
+<p><strong>Recommended for:</strong> Judges, case managers, and court administration teams.</p>
+<p><strong>Supporting evidence:</strong> The overall median duration was approximately 196 days, while the mean was 441 days. The predictive model also tended to underestimate unusually long-running cases.</p>
+<p><strong>Recommended action:</strong> Introduce separate monitoring for cases that have remained pending beyond defined age thresholds.</p>
+<p>Administrators could review the age distribution of pending cases and investigate whether procedural, scheduling, or administrative issues require attention.</p>
+<p>Thresholds should be established using appropriate legal requirements and validated historical comparisons, rather than relying directly on the model’s predicted completion dates.</p>
+<p><strong>Expected benefit:</strong> Greater visibility into prolonged proceedings without depending on unreliable individual predictions.</p>
+<p><strong>Measurement:</strong> Monitor the number and percentage of pending cases exceeding established age thresholds, along with changes in their age distribution.</p>
+</section>
+<section id="improve-case-type-classification-and-data-consistency" class="level3">
+<h3 class="anchored" data-anchor-id="improve-case-type-classification-and-data-consistency">3. Improve Case-Type Classification and Data Consistency</h3>
+<p><strong>Recommended for:</strong> Court registry teams and judicial data-management administrators.</p>
+<p><strong>Supporting evidence:</strong> Approximately 62% of observations were grouped as Other / Unclassified. The data-quality audit also identified inconsistencies in supporting legal and geographic classifications.</p>
+<p><strong>Recommended action:</strong> Review the original case-type labels, improve standardized category mappings, and introduce routine validation checks for incomplete or inconsistent records.</p>
+<p>Priority should be given to improving classification coverage before using detailed proceeding-type comparisons for administrative decisions.</p>
+<p><strong>Expected benefit:</strong> More reliable reporting, clearer comparisons across legal proceedings, and potentially more informative predictors for future models.</p>
+<p><strong>Measurement:</strong> Track the percentage of records classified as Other / Unclassified, missing category rates, and the number of conflicting code-to-name mappings.</p>
+</section>
+<section id="evaluate-regional-differences-using-comparable-case-groups" class="level3">
+<h3 class="anchored" data-anchor-id="evaluate-regional-differences-using-comparable-case-groups">4. Evaluate Regional Differences Using Comparable Case Groups</h3>
+<p><strong>Recommended for:</strong> State-level judicial administrators and research teams.</p>
+<p><strong>Supporting evidence:</strong> Median resolution durations differed across states, filing years, and proceeding types.</p>
+<p><strong>Recommended action:</strong> Compare courts and states using similar proceeding types and filing cohorts rather than relying on unadjusted overall averages.</p>
+<p>Where possible, future comparisons should also account for pending workload, court resources, and case complexity.</p>
+<p><strong>Expected benefit:</strong> More meaningful regional comparisons and a stronger foundation for identifying administrative processes that warrant investigation.</p>
+<p><strong>Measurement:</strong> Track median and upper-quartile duration within comparable state, filing-year, and proceeding-type groups.</p>
+<p>These comparisons should not be used as direct measures of judicial efficiency without additional evidence.</p>
+</section>
+<section id="use-predictive-modeling-as-an-exploratory-tool-not-a-completion-date-guarantee" class="level3">
+<h3 class="anchored" data-anchor-id="use-predictive-modeling-as-an-exploratory-tool-not-a-completion-date-guarantee">5. Use Predictive Modeling as an Exploratory Tool, Not a Completion-Date Guarantee</h3>
+<p><strong>Recommended for:</strong> Judicial analytics teams and decision-support system developers.</p>
+<p><strong>Supporting evidence:</strong> The Experimental Decision Tree achieved an MAE of approximately 313.67 days and a traditional predictive R-squared of 0.176.</p>
+<p>The model also showed larger prediction errors for unusually long-running cases and differences in performance across case groups.</p>
+<p><strong>Recommended action:</strong> Limit the current model to research, exploratory analysis, and internal evaluation.</p>
+<p>Before considering operational use, evaluate prediction accuracy on more recent data, examine subgroup errors, and establish minimum acceptable performance standards.</p>
+<p>The model should not be used to promise case-completion dates or automatically prioritize individual proceedings.</p>
+<p><strong>Expected benefit:</strong> Responsible use of predictive analytics while reducing the risk of decisions based on inaccurate estimates.</p>
+<p><strong>Measurement:</strong> Monitor MAE, RMSE, predictive R-squared, and prediction bias separately by proceeding type, state, filing year, and duration group.</p>
+</section>
+<section id="strengthen-future-data-collection-for-predictive-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="strengthen-future-data-collection-for-predictive-analysis">6. Strengthen Future Data Collection for Predictive Analysis</h3>
+<p><strong>Recommended for:</strong> Judicial data-management teams and researchers.</p>
+<p><strong>Supporting evidence:</strong> The selected model explained only approximately 17.6% of the variation in recorded resolution duration.</p>
+<p><strong>Recommended action:</strong> Investigate the availability of additional information that may help explain differences in case duration, including procedural events, adjournments, case complexity, court staffing, and pending caseloads.</p>
+<p>Future datasets should record when each variable becomes available so that predictive models can distinguish information known at filing from information generated later.</p>
+<p><strong>Expected benefit:</strong> A stronger analytical foundation for future models and a clearer understanding of the factors associated with prolonged proceedings.</p>
+<p><strong>Measurement:</strong> Evaluate improvements in predictor completeness, classification consistency, and held-out predictive performance after incorporating additional information.</p>
+</section>
+<section id="overall-recommendation" class="level3">
+<h3 class="anchored" data-anchor-id="overall-recommendation">Overall Recommendation</h3>
+<p>The most practical immediate use of this research is to support <strong>better historical reporting, proceeding-specific monitoring, and improved data quality</strong>.</p>
+<p>The exploratory findings provide useful evidence for understanding differences in recorded case duration, while the predictive modeling results show that substantial uncertainty remains when estimating individual outcomes.</p>
+<p>Therefore, the recommended approach is to strengthen descriptive monitoring and data collection first, while continuing to improve and validate predictive models before considering their use in operational decision-making.</p>
+</section>
+</section>
+<section id="study-limitations-and-future-improvements" class="level2">
+<h2 class="anchored" data-anchor-id="study-limitations-and-future-improvements">Study Limitations and Future Improvements</h2>
+<p>Although this study examined a large dataset and evaluated multiple regression models, several limitations affect how the findings should be interpreted.</p>
+<p>Understanding these limitations is important before applying the results to real-world judicial administration or case-management decisions.</p>
+<section id="the-dataset-includes-only-resolved-cases" class="level3">
+<h3 class="anchored" data-anchor-id="the-dataset-includes-only-resolved-cases">1. The Dataset Includes Only Resolved Cases</h3>
+<p>The analytical dataset contains cases with recorded filing and decision dates. Cases that remained unresolved were not included in the resolution-duration analysis.</p>
+<p>This creates an important limitation because long-running cases may still have been pending when the data was collected.</p>
+<p>As a result, the observed duration distribution may not represent the complete experience of all cases filed during the study period.</p>
+<p><strong>Future improvement:</strong> Include both resolved and unresolved cases in future research. Survival analysis or other time-to-event methods could account for cases that remain pending at the end of the observation period.</p>
+</section>
+<section id="filing-year-comparisons-are-affected-by-observation-windows" class="level3">
+<h3 class="anchored" data-anchor-id="filing-year-comparisons-are-affected-by-observation-windows">2. Filing-Year Comparisons Are Affected by Observation Windows</h3>
+<p>The exploratory analysis showed differences in resolution duration across filing years.</p>
+<p>However, cases filed in later years had less time to accumulate long resolution durations within the available observation period.</p>
+<p>Because the dataset includes only resolved cases, later filing cohorts may appear to have shorter resolution times even when this does not reflect improvements in court operations.</p>
+<p><strong>Future improvement:</strong> Use consistent observation windows or time-to-event methods when comparing filing cohorts. Future models should also be evaluated on later filing periods to assess how well they generalize over time.</p>
+</section>
+<section id="incomplete-and-inconsistent-supporting-information" class="level3">
+<h3 class="anchored" data-anchor-id="incomplete-and-inconsistent-supporting-information">3. Incomplete and Inconsistent Supporting Information</h3>
+<p>Although the final analytical dataset had no missing or negative resolution durations, some supporting variables contained missing values, inconsistent classifications, or potential date-quality concerns.</p>
+<p>Approximately 62% of cases were categorized as Other / Unclassified, limiting the precision of proceeding-type comparisons.</p>
+<p>The original gender fields also required cleaning to distinguish meaningful categories from special codes representing unclear or unavailable information.</p>
+<p><strong>Future improvement:</strong> Improve standardized case-type classifications, validate geographic and legal-category mappings, and strengthen data-entry checks.</p>
+<p>More consistent supporting information could improve both descriptive comparisons and future predictive modeling.</p>
+</section>
+<section id="important-predictors-may-be-missing" class="level3">
+<h3 class="anchored" data-anchor-id="important-predictors-may-be-missing">4. Important Predictors May Be Missing</h3>
+<p>The Experimental Decision Tree explained approximately <strong>17.6%</strong> of the variation in recorded resolution duration.</p>
+<p>This indicates that substantial variation remained unexplained by the available predictors.</p>
+<p>The dataset did not fully capture several potentially relevant factors, such as procedural complexity, adjournments, pending workload, staffing levels, and administrative delays.</p>
+<p><strong>Future improvement:</strong> Investigate additional variables that describe case progression and court operating conditions.</p>
+<p>However, future prediction-at-filing models must use only information available at filing. Variables collected later would require a different prediction framework.</p>
+</section>
+<section id="prediction-accuracy-was-limited-for-long-running-cases" class="level3">
+<h3 class="anchored" data-anchor-id="prediction-accuracy-was-limited-for-long-running-cases">5. Prediction Accuracy Was Limited for Long-Running Cases</h3>
+<p>The selected model achieved the lowest MAE among the evaluated configurations, but its diagnostic analysis showed that unusually long-running cases were frequently underestimated.</p>
+<p>Prediction performance also differed across duration groups, states, and filing years.</p>
+<p>These results limit the reliability of the model for estimating individual case-completion dates.</p>
+<p><strong>Future improvement:</strong> Evaluate additional modeling approaches, including Random Forests and Gradient Boosting, and investigate methods that better represent the upper end of the duration distribution.</p>
+<p>Future evaluation should report subgroup performance and prediction bias in addition to overall MAE, RMSE, and R-squared.</p>
+</section>
+<section id="model-comparisons-have-computational-and-validation-limitations" class="level3">
+<h3 class="anchored" data-anchor-id="model-comparisons-have-computational-and-validation-limitations">6. Model Comparisons Have Computational and Validation Limitations</h3>
+<p>The modeling stage compared 16 configurations using different preprocessing recipes and regression algorithms.</p>
+<p>The Experimental Recipe required additional computational resources and was trained using a smaller training sample than some other configurations.</p>
+<p>Consequently, observed differences in performance may reflect both modeling choices and differences in the available training data.</p>
+<p><strong>Future improvement:</strong> Repeat model comparisons using consistent training observations and comparable validation procedures wherever computationally feasible.</p>
+<p>Additional temporal and external validation would help establish whether the selected model performs reliably on new cases.</p>
+</section>
+<section id="observational-findings-do-not-establish-causation" class="level3">
+<h3 class="anchored" data-anchor-id="observational-findings-do-not-establish-causation">7. Observational Findings Do Not Establish Causation</h3>
+<p>The analysis identified relationships between recorded resolution duration and characteristics such as filing year, proceeding type, state, and court.</p>
+<p>However, these relationships do not establish that changing any one characteristic would directly change the time required to resolve a case.</p>
+<p>Similarly, Decision Tree variable importance indicates predictive contribution rather than causal influence.</p>
+<p><strong>Future improvement:</strong> Conduct more detailed research that accounts for case composition, court resources, procedural differences, and other potential confounding factors before drawing conclusions about the causes of judicial delays.</p>
+</section>
+<section id="overall-limitations-and-future-research-direction" class="level3">
+<h3 class="anchored" data-anchor-id="overall-limitations-and-future-research-direction">Overall Limitations and Future Research Direction</h3>
+<p>The study provides a useful foundation for understanding historical court case resolution patterns and evaluating predictive modeling approaches.</p>
+<p>However, the resolved-cases-only sample, incomplete supporting classifications, missing operational information, and limited predictive accuracy restrict its use for individual case forecasting.</p>
+<p>Future research should prioritize more complete case histories, consistent data collection, stronger validation methods, and additional predictive approaches.</p>
+<p>These improvements could support more reliable estimates and a better understanding of the factors associated with prolonged court proceedings.</p>
+</section>
+</section>
+<section id="final-research-conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="final-research-conclusion">Final Research Conclusion</h2>
+<p>This research examined historical court case resolution durations using 899,987 resolved Indian district court cases. Through data preparation, exploratory analysis, and the evaluation of 16 regression model configurations, the study identified important patterns in case duration and assessed the potential of predictive analytics.</p>
+<p>The findings showed substantial differences in resolution duration across proceeding types, filing years, states, and courts. These patterns demonstrate the importance of considering case characteristics rather than relying on a single overall measure of resolution time.</p>
+<p>The Experimental Decision Tree achieved the lowest Mean Absolute Error among the evaluated models. However, its limited explanatory power and tendency to underestimate long-running cases indicate that the available information is insufficient for reliable individual case-completion predictions.</p>
+<p>The research therefore supports three practical priorities: establishing proceeding-specific monitoring, improving the quality and consistency of judicial records, and strengthening future predictive models through additional data and validation.</p>
+<p><strong>Overall, the main contribution of this study is an evidence-based foundation for understanding historical court case resolution patterns and identifying opportunities for improved judicial data analysis.</strong></p>
+<p>While predictive modeling shows potential, further research is necessary before these methods can reliably support operational case-management decisions.</p>
+<section id="closing-statement" class="level3">
+<h3 class="anchored" data-anchor-id="closing-statement">Closing Statement</h3>
+<p>Overall, this research demonstrates both the potential and the limitations of using historical court records to understand case resolution duration.</p>
+<p>While the available data reveals meaningful differences across cases and supports the development of predictive models, substantial uncertainty remains.</p>
+<p><strong>The main contribution of this project is establishing an evidence-based foundation for monitoring historical resolution patterns, identifying data-quality priorities, and guiding future predictive research.</strong></p>
+<p>Further improvements in data collection, case classification, and model validation will be necessary before these approaches can support reliable operational decision-making.</p>
 
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

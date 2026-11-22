@@ -139,6 +139,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#understanding-the-problem" id="toc-understanding-the-problem" class="nav-link active" data-scroll-target="#understanding-the-problem">Understanding the Problem</a></li>
   <li><a href="#how-does-a-court-case-move-through-the-data" id="toc-how-does-a-court-case-move-through-the-data" class="nav-link" data-scroll-target="#how-does-a-court-case-move-through-the-data">How Does a Court Case Move Through the Data?</a></li>
   <li><a href="#the-data-at-a-glance" id="toc-the-data-at-a-glance" class="nav-link" data-scroll-target="#the-data-at-a-glance">The Data at a Glance</a></li>
+  <li><a href="#what-have-we-discovered-so-far" id="toc-what-have-we-discovered-so-far" class="nav-link" data-scroll-target="#what-have-we-discovered-so-far">What Have We Discovered So Far?</a></li>
   <li><a href="#from-raw-data-to-prediction" id="toc-from-raw-data-to-prediction" class="nav-link" data-scroll-target="#from-raw-data-to-prediction">From Raw Data to Prediction</a></li>
   </ul>
 </nav>
@@ -186,7 +187,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="understanding-the-problem">Understanding the Problem</h2>
 <p>Court cases can differ substantially in the amount of time they take to reach a recorded decision. Some cases are resolved relatively quickly, while others remain in the judicial system for months or even years. This uncertainty can affect litigants, legal professionals, and judicial planning.</p>
 <p>This project examines case records from Indian district courts to understand how resolution time varies across cases and whether information available at the time of filing can help predict how long a case will take to reach a recorded decision.</p>
-<p>By identifying patterns in historical case durations and evaluating predictive models against a simple baseline, the project explores whether data-driven approaches can provide more informative estimates of case resolution time.</p>
+<p>By identifying patterns in historical case durations, the project establishes a foundation for evaluating predictive models against a simple baseline in the next stage.</p>
 <p>The project combines data preparation, exploratory data analysis, visualization, feature engineering, and predictive modeling to develop an end-to-end analytical view of case resolution time.</p>
 </section>
 <section id="how-does-a-court-case-move-through-the-data" class="level2 case-journey-section">
@@ -272,7 +273,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="metric-card">
 <div class="metric-number">
-<p>35</p>
+<p>39</p>
 </div>
 <div class="metric-label">
 <p>Variables</p>
@@ -290,9 +291,15 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </section>
+<section id="what-have-we-discovered-so-far" class="level2 home-findings">
+<h2 class="anchored" data-anchor-id="what-have-we-discovered-so-far">What Have We Discovered So Far?</h2>
+<p>Our analysis of 899,987 resolved Indian district court cases reveals an overall median resolution duration of <strong>196 days</strong>.</p>
+<p>However, resolution times vary considerably by legal proceeding type, with Civil Suits taking a median of <strong>528 days</strong>, compared with just <strong>9 days</strong> for Bail Applications.</p>
+<p>These findings highlight differences in case resolution timelines and raise an important question: <strong>Can we predict how long a case might take using information available when it is filed?</strong></p>
+</section>
 <section id="from-raw-data-to-prediction" class="level2 workflow-section">
 <h2 class="anchored" data-anchor-id="from-raw-data-to-prediction">From Raw Data to Prediction</h2>
-<p>How do millions of raw court records become a prediction? Follow the analytical journey from data preparation and exploration to identifying filing-time predictors and evaluating a baseline predictive model.</p>
+<p>How do millions of raw court records become a prediction? Follow the analytical journey from preparing and exploring court records to identifying filing-time predictors and, in the next stage, evaluating predictive models.</p>
 <div class="workflow-accordion">
 <details class="workflow-step">
 <summary>

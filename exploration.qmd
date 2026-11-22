@@ -2,6 +2,85 @@
 title: "Exploratory Analysis"
 ---
 
+```{r}
+#| label: setup-exploration
+#| include: false
+
+library(ggplot2)
+library(dplyr)
+library(scales)
+
+analysis_ready <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
+
+
+cat(
+  "The analytical dataset contains **",
+  scales::comma(nrow(analysis_ready)),
+  " resolved cases**, covering filing years **",
+  min(analysis_ready$year, na.rm = TRUE),
+  "–",
+  max(analysis_ready$year, na.rm = TRUE),
+  "**.",
+  sep = ""
+)
+
+
+stopifnot(
+  "duration_days" %in% names(analysis_ready),
+  is.numeric(analysis_ready$duration_days),
+  all(!is.na(analysis_ready$duration_days)),
+  all(analysis_ready$duration_days >= 0)
+)
+
+duration_summary <- analysis_ready |>
+  summarise(
+    cases = n(),
+    mean_days = mean(duration_days),
+    median_days = median(duration_days),
+    maximum_days = max(duration_days)
+  )
+
+portfolio_colors <- c(
+  primary = "#168A80",
+  secondary = "#17365D",
+  accent = "#C65D3B",
+  text = "#536477",
+  grid = "#E5E7EB",
+  background = "#FFFFFF"
+)
+
+# Reusable visual theme shared by all exploratory charts
+portfolio_theme <- theme_minimal(base_size = 12) +
+  theme(
+    plot.title = element_text(
+      face = "bold", color = unname(portfolio_colors["secondary"]), size = 15
+    ),
+    plot.subtitle = element_text(
+      color = unname(portfolio_colors["text"]), size = 11
+    ),
+    plot.title.position = "plot",
+    axis.title.x = element_text(
+      size = 11, face = "bold", color = "#333333", margin = margin(t = 12)
+    ),
+    axis.title.y = element_text(
+      size = 11, face = "bold", color = "#333333", margin = margin(r = 12)
+    ),
+    axis.text.x = element_text(
+      size = 10, color = unname(portfolio_colors["text"])
+    ),
+    axis.text.y = element_text(
+      size = 10, color = unname(portfolio_colors["text"])
+    ),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.direction = "horizontal",
+    legend.text = element_text(size = 10),
+    plot.margin = margin(15, 20, 15, 15)
+  )
+```
+
 ## Data Manipulation
 
 Before visualizing case resolution patterns, we use `dplyr` and `tidyr` to prepare the analytical data for comparison.
@@ -9,6 +88,60 @@ Before visualizing case resolution patterns, we use `dplyr` and `tidyr` to prepa
 The main operations include selecting relevant variables, filtering records, grouping cases by filing year and geographical location, and calculating summary statistics. We also use a case-type dictionary to create broader legal proceeding categories.
 
 These transformations help identify patterns that may be useful for predictive modeling.
+
+
+### Overall Descriptive Statistics of Case Resolution Duration
+
+Before examining differences across filing years, we summarize the overall resolution duration for all cases in the analytical dataset.
+
+
+```{r}
+#| label: tbl-overall-duration-summary
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Overall Summary Code"
+#| tbl-cap: "Overall Descriptive Statistics of Case Resolution Duration"
+
+library(dplyr)
+
+analysis_ready <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
+
+overall_duration_summary <- analysis_ready |>
+  summarise(
+    `Total No of Cases` = sum(!is.na(duration_days)),
+    Mean = mean(duration_days, na.rm = TRUE),
+    Median = median(duration_days, na.rm = TRUE),
+    SD = sd(duration_days, na.rm = TRUE),
+    Minimum = min(duration_days, na.rm = TRUE),
+    `Minimum Positive` = if (any(duration_days > 0, na.rm = TRUE)) {
+      min(duration_days[duration_days > 0], na.rm = TRUE)
+    } else {
+      NA_real_
+    },
+    Q1 = quantile(duration_days, 0.25, na.rm = TRUE),
+    Q3 = quantile(duration_days, 0.75, na.rm = TRUE),
+    Maximum = max(duration_days, na.rm = TRUE),
+    `Same Day Cases` = sum(duration_days == 0, na.rm = TRUE)
+  ) |>
+  mutate(
+    across(
+      c(Mean, Median, SD, Minimum, `Minimum Positive`,
+        Q1, Q3, Maximum),
+      ~ round(.x, 1)
+    ),
+    `Total No of Cases` = scales::comma(`Total No of Cases`),
+    `Same Day Cases` = scales::comma(`Same Day Cases`)
+  )
+
+knitr::kable(
+  overall_duration_summary,
+  align = "c"
+)
+```
+
+
 
 ### Descriptive Statistics by Filing Year
 
@@ -21,12 +154,9 @@ The following table summarizes the number of resolved cases and their resolution
 #| tbl-cap: "Descriptive Statistics of Case Resolution Duration by Filing Year"
 
 
-
 library(dplyr)
-
-
 analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
+  "data/processed/court_cases_gender_cleaned.rds"
 )
 
 
@@ -42,6 +172,7 @@ filing_year_summary <- analysis_ready |>
     Mean = mean(duration_days),
     Median = median(duration_days),
     SD = sd(duration_days),
+    Minimum = min(duration_days),
     `Minimum Positive` = if (any(duration_days > 0)) {
       min(duration_days[duration_days > 0])
     } else {
@@ -56,7 +187,7 @@ filing_year_summary <- analysis_ready |>
   arrange(year) |>
   mutate(
     across(
-      c(Mean, Median, SD, `Minimum Positive`, Q1, Q3, Maximum),
+      c(Mean, Median, SD, Minimum , `Minimum Positive`, Q1, Q3, Maximum),
       ~round(., 1)
     ),
     `Total No of Cases` = scales::comma(`Total No of Cases`),
@@ -68,16 +199,182 @@ knitr::kable(
   align = "c"
 )
 ```
-The descriptive statistics reveal considerable variation in case resolution durations across filing years.
 
-- **Declining resolution durations:** The median decreases from 921 days in 2010 to 15 days in 2018, while the mean falls from 1,090.2 to 78.2 days. However, this decline should not be interpreted as improved court efficiency because the dataset includes only resolved cases. Longer-running cases filed in recent years may still have been pending.The mean exceeds the median in every filing year, indicating that longer-running cases increase the average resolution time.
-- **Substantial variability:** Standard deviations are relatively high, and maximum durations vary considerably, reaching 10,944 days for cases filed in 2015.
-- **Same-day resolutions:** Cases recorded as resolved on the filing date increase from 2,105 in 2010 to 27,586 in 2018. These observations may influence the distribution of resolution durations.
+```{r}
+#| label: case-type-data-preparation
+#| include: false
 
-**Note:** Minimum Positive represents the shortest resolution duration greater than zero days. All other duration statistics include same-day cases.
+library(dplyr)
+library(readr)
 
-Overall, these findings highlight the uneven distribution of case resolution durations and suggest that filing year may be informative for predictive modeling. However, the exclusion of unresolved cases introduces selection bias that must be considered when interpreting these patterns.
+# Load analytical dataset
+analysis_ready <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
 
+# Load case-type dictionary
+case_type_dictionary <- read_csv(
+  "data/processed/case_type_dictionary_final.csv",
+  show_col_types = FALSE
+)
+
+# Join case-type categories to analytical dataset
+case_type_analysis <- analysis_ready |>
+  left_join(
+    case_type_dictionary |>
+      select(
+        state_name,
+        type_name_s,
+        case_type_group = proposed_bucket,
+        verification_status
+      ),
+    by = c("state_name", "type_name_s"),
+    relationship = "many-to-one"
+  ) |>
+  mutate(
+    case_type_group = coalesce(
+      case_type_group,
+      "Other / Unclassified"
+    )
+  )
+
+# Confirm no records were lost or duplicated
+stopifnot(
+  nrow(case_type_analysis) == nrow(analysis_ready)
+)
+
+# Prepare summary statistics for Chart 5
+case_type_summary <- case_type_analysis |>
+  group_by(case_type_group) |>
+  summarise(
+    cases = n(),
+    median_days = median(duration_days, na.rm = TRUE),
+    mean_days = mean(duration_days, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(desc(median_days))
+```
+
+
+### Descriptive Statistics by Case Type
+
+The following table summarizes resolution duration across the legal proceeding categories identified using the case-type dictionary.
+
+```{r}
+#| label: tbl-case-type-descriptive-statistics
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Case Type Statistics Code"
+#| tbl-cap: "Descriptive Statistics of Case Resolution Duration by Case Type"
+
+case_type_statistics <- case_type_analysis |>
+  group_by(case_type_group) |>
+  summarise(
+    `Total No of Cases` = sum(!is.na(duration_days)),
+    Mean = mean(duration_days, na.rm = TRUE),
+    Median = median(duration_days, na.rm = TRUE),
+    SD = sd(duration_days, na.rm = TRUE),
+    Minimum = min(duration_days, na.rm = TRUE),
+    `Minimum Positive` = if (any(duration_days > 0, na.rm = TRUE)) {
+      min(duration_days[duration_days > 0], na.rm = TRUE)
+    } else {
+      NA_real_
+    },
+    Q1 = quantile(duration_days, 0.25, na.rm = TRUE),
+    Q3 = quantile(duration_days, 0.75, na.rm = TRUE),
+    Maximum = max(duration_days, na.rm = TRUE),
+    `Same Day Cases` = sum(duration_days == 0, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(desc(Median)) |>
+  mutate(
+    across(
+      c(Mean, Median, SD, Minimum, `Minimum Positive`,
+        Q1, Q3, Maximum),
+      ~ round(.x, 1)
+    ),
+    `Total No of Cases` = scales::comma(`Total No of Cases`),
+    `Same Day Cases` = scales::comma(`Same Day Cases`)
+  )
+
+knitr::kable(
+  case_type_statistics,
+  align = "c"
+)
+```
+
+
+### Descriptive Statistics by State
+
+The following table summarizes case resolution durations across all states and geographical categories represented in the analytical dataset.
+
+```{r}
+#| label: tbl-state-descriptive-statistics
+#| echo: true
+#| code-fold: true
+#| code-summary: "View State Statistics Code"
+#| tbl-cap: "Descriptive Statistics of Case Resolution Duration by State"
+
+state_statistics <- analysis_ready |>
+  filter(!is.na(state_name), state_name != "") |>
+  group_by(state_name) |>
+  summarise(
+    `Total No of Cases` = sum(!is.na(duration_days)),
+    Mean = mean(duration_days, na.rm = TRUE),
+    Median = median(duration_days, na.rm = TRUE),
+    SD = sd(duration_days, na.rm = TRUE),
+    Minimum = min(duration_days, na.rm = TRUE),
+    `Minimum Positive` = if (any(duration_days > 0, na.rm = TRUE)) {
+      min(duration_days[duration_days > 0], na.rm = TRUE)
+    } else {
+      NA_real_
+    },
+    Q1 = quantile(duration_days, 0.25, na.rm = TRUE),
+    Q3 = quantile(duration_days, 0.75, na.rm = TRUE),
+    Maximum = max(duration_days, na.rm = TRUE),
+    `Same Day Cases` = sum(duration_days == 0, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(desc(Median)) |>
+  mutate(
+    across(
+      c(Mean, Median, SD, Minimum, `Minimum Positive`,
+        Q1, Q3, Maximum),
+      ~ round(.x, 1)
+    ),
+    `Total No of Cases` = scales::comma(`Total No of Cases`),
+    `Same Day Cases` = scales::comma(`Same Day Cases`)
+  ) |>
+  rename(State = state_name)
+
+knitr::kable(
+  state_statistics,
+  align = "c"
+)
+```
+
+
+
+The descriptive statistics highlight the following findings:
+
+**Overall resolution duration:** Across `r scales::comma(nrow(analysis_ready))` cases, the mean is `r round(mean(analysis_ready$duration_days), 1)` days and the median is `r round(median(analysis_ready$duration_days), 1)` days, indicating a right-skewed distribution with substantial variability (SD: `r round(sd(analysis_ready$duration_days), 1)` days).
+
+**Declining durations by filing year:** The median decreases from `r round(median(analysis_ready$duration_days[analysis_ready$year == 2010]), 0)` days in 2010 to `r round(median(analysis_ready$duration_days[analysis_ready$year == 2018]), 0)` days in 2018, while the mean falls from `r round(mean(analysis_ready$duration_days[analysis_ready$year == 2010]), 1)` to `r round(mean(analysis_ready$duration_days[analysis_ready$year == 2018]), 1)` days. This should not be interpreted as improved court efficiency due to the dataset limitations.
+
+**Differences by case type:** Civil Suits have a median duration of `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"]), 0)` days, compared with `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"]), 0)` days for Bail Applications, showing considerable differences in typical resolution duration.
+
+**Geographical variation:** The state with the highest median resolution duration is `r as.character(state_statistics$State[which.max(state_statistics$Median)])` (`r state_statistics$Median[which.max(state_statistics$Median)]` days), while the lowest is `r as.character(state_statistics$State[which.min(state_statistics$Median)])` (`r state_statistics$Median[which.min(state_statistics$Median)]` days). Differences in sample sizes and case characteristics should be considered when comparing states.
+
+**Same-day resolutions:** The number of cases recorded as resolved on the filing date increases from `r scales::comma(sum(analysis_ready$duration_days == 0 & analysis_ready$year == 2010))` in 2010 to `r scales::comma(sum(analysis_ready$duration_days == 0 & analysis_ready$year == 2018))` in 2018. Overall, `r scales::comma(sum(analysis_ready$duration_days == 0))` cases have zero-day durations, which may influence the distribution.
+
+Overall, filing year, case type, and state may be useful predictors of case resolution duration, but the observed differences do not establish improvements in court efficiency.
+
+
+::: {.callout-note title="Understanding Minimum Positive" collapse="true"}
+
+**Minimum Positive** represents the shortest recorded resolution duration greater than zero days. All other duration statistics include same-day cases.
+
+:::
 
 ### Categorizing Case Resolution Durations
 
@@ -144,60 +441,7 @@ knitr::kable(
 
 To understand the composition of the analytical dataset, we group cases into broader legal proceeding categories using the case-type dictionary. We then calculate the number and percentage of cases in each category.
 
-```{r}
-#| label: case-type-data-preparation
-#| include: false
 
-library(dplyr)
-library(readr)
-
-# Load analytical dataset
-analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
-)
-
-# Load case-type dictionary
-case_type_dictionary <- read_csv(
-  "data/processed/case_type_dictionary_final.csv",
-  show_col_types = FALSE
-)
-
-# Join case-type categories to analytical dataset
-case_type_analysis <- analysis_ready |>
-  left_join(
-    case_type_dictionary |>
-      select(
-        state_name,
-        type_name_s,
-        case_type_group = proposed_bucket,
-        verification_status
-      ),
-    by = c("state_name", "type_name_s"),
-    relationship = "many-to-one"
-  ) |>
-  mutate(
-    case_type_group = coalesce(
-      case_type_group,
-      "Other / Unclassified"
-    )
-  )
-
-# Confirm no records were lost or duplicated
-stopifnot(
-  nrow(case_type_analysis) == nrow(analysis_ready)
-)
-
-# Prepare summary statistics for Chart 5
-case_type_summary <- case_type_analysis |>
-  group_by(case_type_group) |>
-  summarise(
-    cases = n(),
-    median_days = median(duration_days, na.rm = TRUE),
-    mean_days = mean(duration_days, na.rm = TRUE),
-    .groups = "drop"
-  ) |>
-  arrange(desc(median_days))
-```
 
 ```{r}
 #| label: tbl-case-type-distribution
@@ -236,7 +480,88 @@ knitr::kable(
 
 The table shows how cases are distributed across legal proceeding categories. A substantial proportion of cases remain classified as **Other / Unclassified**, highlighting limitations in the available case-type information.
 
+Since resolution times differ across legal proceeding types, we also examine how much the durations vary within each category.
+
+### Civil Suits Show Longer and More Variable Resolution Times Than Bail Applications
+
+To compare the spread of resolution durations across legal proceeding categories, we use a boxplot. The displayed range is limited to 0–2,000 days for readability, while the boxplot statistics are calculated using all available cases.
+
+```{r}
+#| label: fig-case-type-duration-boxplot
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Boxplot Code"
+#| warning: false
+#| message: false
+#| fig-width: 12
+#| fig-height: 8
+#| out-width: "100%"
+#| fig-cap: "Resolution duration by case type, displayed from 0 to 2,000 days. Boxplot statistics use the full dataset."
+
+library(ggplot2)
+library(dplyr)
+
+display_limit <- 2000
+
+# Count observations beyond the displayed range
+cases_beyond_limit <- sum(
+  case_type_analysis$duration_days > display_limit,
+  na.rm = TRUE
+)
+
+total_valid_cases <- sum(
+  !is.na(case_type_analysis$duration_days)
+)
+
+percent_beyond_limit <- round(
+  100 * cases_beyond_limit / total_valid_cases,
+  2
+)
+
+# Create boxplot
+ggplot(
+  case_type_analysis,
+  aes(
+    x = duration_days,
+    y = reorder(case_type_group, duration_days, FUN = median)
+  )
+) +
+  geom_boxplot(
+    fill = "#56B4E9",
+    color = "#17365D",
+    outlier.shape = NA,
+    width = 0.65
+  ) +
+  coord_cartesian(
+    xlim = c(0, display_limit)
+  ) +
+  scale_x_continuous(
+    breaks = seq(0, display_limit, by = 250),
+    labels = scales::comma
+  ) +
+  labs(
+    title = "Civil Suits Show Longer and More Variable Resolution Times Than Bail Applications",
+    x = "Resolution Duration (Days)",
+    y = "Legal Proceeding Type"
+  ) +
+  portfolio_theme +
+  theme(
+    panel.grid.major.y = element_blank(),
+    legend.position = "none"
+  )
+```
+
+**Cases beyond the displayed range:** `r scales::comma(cases_beyond_limit)` cases (`r percent_beyond_limit`%) have resolution durations exceeding 2,000 days. These cases remain included in the boxplot calculations but are outside the displayed range.
+
+
+Resolution durations vary considerably across case types. Civil Suits have a median duration of `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"]))` days, with the middle 50% of cases ranging from `r round(quantile(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"], 0.25))` to `r scales::comma(round(quantile(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"], 0.75)))` days.
+
+In comparison, Bail Applications have a median duration of `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"]))` days, with the middle 50% ranging from `r round(quantile(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"], 0.25))` to `r round(quantile(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"], 0.75))` days.
+
+This indicates that both typical resolution times and their variability differ across legal proceedings.
+
 ## Exploring Court Case Resolution Patterns
+
 ### How does case resolution time vary, and which filing-time characteristics may help predict it?
 
 This exploratory analysis examines patterns in case resolution duration across filing years, geographical locations, and legal proceeding types. Using the cleaned analytical dataset, we investigate how these characteristics relate to resolution time and identify potential predictors for regression modeling.
@@ -257,57 +582,9 @@ Observed differences represent **associations, not causal effects or measures of
 :::
 
 
-```{r}
-#| label: setup-exploration
-#| include: false
-
-library(ggplot2)
-library(dplyr)
-library(scales)
-
-analysis_ready <- readRDS(
-  "data/processed/court_cases_analysis_ready.rds"
-)
 
 
-cat(
-  "The analytical dataset contains **",
-  scales::comma(nrow(analysis_ready)),
-  " resolved cases**, covering filing years **",
-  min(analysis_ready$year, na.rm = TRUE),
-  "–",
-  max(analysis_ready$year, na.rm = TRUE),
-  "**.",
-  sep = ""
-)
-
-
-stopifnot(
-  "duration_days" %in% names(analysis_ready),
-  is.numeric(analysis_ready$duration_days),
-  all(!is.na(analysis_ready$duration_days)),
-  all(analysis_ready$duration_days >= 0)
-)
-
-duration_summary <- analysis_ready |>
-  summarise(
-    cases = n(),
-    mean_days = mean(duration_days),
-    median_days = median(duration_days),
-    maximum_days = max(duration_days)
-  )
-
-portfolio_colors <- c(
-  primary = "#168A80",
-  secondary = "#17365D",
-  accent = "#C65D3B",
-  text = "#536477",
-  grid = "#E5E7EB",
-  background = "#FFFFFF"
-)
-```
-
-## Chart 1: How Are Case Resolution Durations Distributed?
+## Most Cases Resolve Within a Shorter Period, but Long-Running Cases Raise the Average
 
 Before investigating differences across filing years, geographical regions, or case types, we first examine the distribution of our prediction target, `duration_days`.
 
@@ -358,7 +635,7 @@ reference_colors <- c(
 )
 
 # ------------------------------------------------------------
-# 3. Create Chart 1
+# 3. Create duration histogram
 # ------------------------------------------------------------
 
 ggplot(
@@ -401,7 +678,7 @@ ggplot(
   annotate(
     "label",
     x = 35,
-    y = 265000,
+    y = Inf,
     label = paste0(
       comma(zero_day_cases),
       "\n0-day cases"
@@ -410,7 +687,8 @@ ggplot(
     fill = "white",
     label.size = 0,
     size = 3.2,
-    hjust = 0.5
+    hjust = 0.5,
+    vjust = 1.2
   ) +
 
   # Median annotation
@@ -487,7 +765,7 @@ ggplot(
   # ----------------------------------------------------------
 
   labs(
-    title = "Distribution of Case Resolution Duration",
+    title = "Most Cases Resolve Within a Shorter Period, but Long-Running Cases Raise the Average",
     x = "Resolution Duration (Days)",
     y = "Number of Cases"
   ) +
@@ -496,72 +774,22 @@ ggplot(
   # 6. Professional chart theme
   # ----------------------------------------------------------
 
-  theme_minimal(base_size = 12) +
-
+  portfolio_theme +
   theme(
-
-    # Title - consistent with Chart 5
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-
-    # Subtitle
-    plot.subtitle = element_text(
-      color = unname(portfolio_colors["text"]),
-      size = 11
-    ),
-
-    # Left-aligned chart title
-    plot.title.position = "plot",
-
-    # X-axis title
-    axis.title.x = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(t = 12)
-    ),
-
-    # Y-axis title
-    axis.title.y = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(r = 12)
-    ),
-
-    # X-axis tick labels
-    axis.text.x = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    # Y-axis tick labels
-    axis.text.y = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    # Gridlines
-    panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank(),
-
-    # Remove legend completely
-    legend.position = "none",
-
-    # Chart margins
-    plot.margin = margin(15, 20, 15, 15)
+    legend.position = "none"
   )
 ```
 
-The distribution is uneven: many cases finish relatively quickly, while some take much longer. The **median is 196 days**, compared with a **mean of 441 days**, because long-running cases raise the average.
+The histogram displays resolution durations up to 2,000 days for readability. However, `r scales::comma(cases_beyond_limit)` cases (`r percent_beyond_limit`%) have durations exceeding this limit. These observations remain included in the summary statistics.
 
-The chart also includes **105,334 cases recorded as taking 0 days** (filing and decision on the same date). Their exact circumstances cannot be determined from these records. Durations beyond 2,000 days are excluded from the *display*, not from the calculations.
+The distribution is right-skewed: many cases have relatively short resolution durations, while some take considerably longer. The **median is `r round(median_duration)` days**, compared with a **mean of `r round(mean_duration)` days**. The higher mean reflects the influence of long-running cases.
 
+The chart also includes **`r scales::comma(zero_day_cases)` cases recorded as taking 0 days** (filing and decision on the same date). Their exact circumstances cannot be determined from these records.
 
-## Chart 2: Zero-Day Cases by Filing Year? 
+Since the distribution includes many cases resolved on the filing date, we next examine how the proportion of same-day resolutions changes across filing years.
+
+## Same-Day Resolutions Are More Common in Later Filing Years
 
 ```{r}
 #| label: fig-zero-day-by-year
@@ -593,34 +821,35 @@ ggplot(zero_day_by_year,
     size = 3.5
   ) +
   scale_y_continuous(
-    limits = c(0, 30),
-    breaks = seq(0, 30, 5),
-    expand = expansion(mult = c(0, 0))
+  limits = c(
+    0,
+    max(30, ceiling(max(zero_day_by_year$zero_day_pct) / 5) * 5 + 5)
+  ),
+  breaks = scales::breaks_width(5),
+  expand = expansion(mult = c(0, 0))
   ) +
   labs(
-    title = "Same-Day Resolutions Become More Common in Later Filing Years",
+    title = "Same-Day Resolutions Are More Common in Later Filing Years",
     x = "Filing Year",
     y = "Zero-Day Cases (%)"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    panel.grid.major.x = element_blank()
-  )
+  portfolio_theme +
+  theme(panel.grid.major.x = element_blank(), legend.position = "none")
 ```
 
 Of the `r format(sum(analysis_ready$duration_days == 0), big.mark = ",")`
 zero-day cases (`r round(mean(analysis_ready$duration_days == 0) * 100, 2)`%
 of the sample), all have matching filing and decision dates.
 
-The chart shows an increasing proportion of same-day resolutions across filing
-years. Geographic differences are also evident, while common dispositions
-include convictions, fines, guilty pleas, and bail approvals.
+The chart shows an increasing proportion of same-day resolutions across filing years in the resolved-case sample. This pattern should not be interpreted as improved court efficiency because later filing cohorts have shorter observation periods.
 
 Although some same-day resolutions may be legitimate, their accuracy cannot
 be independently verified. **We retain these cases and will assess their
 impact through sensitivity analysis during modeling.**
 
-## Chart 3: Resolution Duration Categories by Filing Year.
+Beyond same-day resolutions, we examine how the overall mix of short- and long-duration cases differs across filing years.
+
+## Short-Duration Cases Make Up a Larger Share of Later Filing-Year Cohorts
 
 ```{r}
 #| label: fig-duration-categories-by-year
@@ -660,27 +889,22 @@ ggplot(
     direction = -1
   ) +
   labs(
-    title = "Resolution Duration Composition by Filing Year",
+    title = "Short-Duration Cases Make Up a Larger Share of Later Filing-Year Cohorts",
     x = "Filing Year",
     y = "Percentage of Cases",
     fill = "Resolution Duration"
   ) +
-  theme_minimal(base_size = 12) +
-  theme(
-    legend.position = "bottom",
-    panel.grid.major.x = element_blank()
-  ) +
-  guides(
-    fill = guide_legend(nrow = 2, byrow = TRUE)
-  )
+  portfolio_theme +
+  theme(panel.grid.major.x = element_blank()) +
+  guides(fill = guide_legend(nrow = 2, byrow = TRUE))
 ```
 The distribution of resolution durations shifts toward shorter intervals in later filing years. Cases filed in earlier years have a larger share of resolutions exceeding one year, while recent cohorts contain more same-day and short-duration cases.
 
 However, because the dataset includes only resolved cases, later cohorts have had less time to accumulate long-duration outcomes. **These differences should not be interpreted as improvements in court efficiency.**
 
-## Chart 4: How Does Resolution Time Vary Across States?
+After examining filing-year patterns, we explore whether resolution durations also differ across states.
 
-We have seen that case resolution times differ across filing years. But could the location where a case is filed also be associated with how long it takes to reach a decision?
+## Median Resolution Durations Vary Substantially Across States
 
 To investigate, we compare the median resolution duration across states using a horizontal ranking chart.
 
@@ -726,7 +950,7 @@ bar_color <- "#0072B2"
 label_color <- "#17365D"
 
 # ------------------------------------------------------------
-# 3. Create Chart 3
+# 3. Create state median ranking
 # ------------------------------------------------------------
 
 ggplot(
@@ -772,7 +996,7 @@ ggplot(
   # ----------------------------------------------------------
 
   labs(
-    title = "How Does Resolution Time Vary Across States?",
+    title = "Median Resolution Durations Vary Substantially Across States",
     x = "Median Resolution Duration (Days)",
     y = NULL
   ) +
@@ -781,82 +1005,39 @@ ggplot(
   # 6. Professional chart theme
   # ----------------------------------------------------------
 
-  theme_minimal(base_size = 12) +
-
+  portfolio_theme +
   theme(
-
-    # Title - consistent with Charts 1, 2, and 5
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-
-    # Subtitle
-    plot.subtitle = element_text(
-      color = unname(portfolio_colors["text"]),
-      size = 11
-    ),
-
-    # Left-align title and subtitle
-    plot.title.position = "plot",
-
-    # X-axis title
-    axis.title.x = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(t = 12)
-    ),
-
-    # X-axis tick labels
-    axis.text.x = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    # State labels
-    axis.text.y = element_text(
-      size = 10,
-      color = unname(portfolio_colors["secondary"])
-    ),
-
-    # Gridlines
+    axis.text.y = element_text(size = 10, color = unname(portfolio_colors["secondary"])),
     panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank(),
-
-    panel.grid.major.x = element_line(
-      color = "#E5E7EB"
-    ),
-
-    # No legend required
+    panel.grid.major.x = element_line(color = unname(portfolio_colors["grid"])),
     legend.position = "none",
-
-    # Caption
     plot.caption = element_text(
-      hjust = 0,
-      color = unname(portfolio_colors["text"]),
-      size = 9,
-      margin = margin(t = 12)
+      hjust = 0, color = unname(portfolio_colors["text"]),
+      size = 9, margin = margin(t = 12)
     ),
-
-    # Chart margins
     plot.margin = margin(15, 25, 15, 15)
   )
 ```
 
-Typical resolution times differ across states. Among states with at least 1,000 sampled cases, **Orissa has the highest median (507 days)** and **Manipur the lowest (28 days)**. Location may therefore help distinguish case durations, although the ranking does not measure court efficiency.
+
+Typical resolution times differ across states. Among states with at least 1,000 sampled cases, **`r state_summary$state_name[which.max(state_summary$median_days)]` has the highest median (`r round(max(state_summary$median_days))` days)**, while **`r state_summary$state_name[which.min(state_summary$median_days)]` has the lowest median (`r round(min(state_summary$median_days))` days)**.
+
+Location may therefore help distinguish case durations, although these differences do not measure court efficiency. The ranking is based on resolved cases in the analytical sample and does not account for differences in case complexity or composition.
+
 
 ::: {.callout-note collapse="true"}
 ## Why are some states and union territories missing?
 
-Six geographical categories—Ladakh, Mizoram, DNH at Silvasa, Diu and Daman, Sikkim, and Meghalaya—have fewer than 1,000 cases in our analytical sample.
+
+`r sum(state_statistics$State %in% setdiff(state_statistics$State, state_summary$state_name))` geographical categories—`r paste(setdiff(state_statistics$State, state_summary$state_name), collapse = ", ")`—have fewer than 1,000 cases in our analytical sample.
+
 
 To make the ranking more meaningful, we included only geographical categories with at least 1,000 cases. The excluded records remain in our dataset.
 :::
 
+Along with geographical differences, the type of legal proceeding may also help explain variations in resolution duration.
 
-## Chart 5: Does the Type of Case Matter?
+## Civil Suits Take Much Longer to Resolve Than Bail Applications
 
 We compare median resolution times across different types of legal proceedings to understand whether case type is associated with how long a case takes.
 
@@ -963,7 +1144,7 @@ legend_labels <- c(
 )
 
 # ------------------------------------------------------------
-# 3. Create Chart 5
+# 3. Create case-type median comparison
 # ------------------------------------------------------------
 
 ggplot(
@@ -1020,10 +1201,13 @@ ggplot(
 
   # X-axis
   scale_x_continuous(
-    breaks = seq(0, 600, 100),
-    labels = comma,
-    limits = c(0, 650),
-    expand = expansion(mult = c(0, 0))
+  breaks = scales::breaks_width(100),
+  labels = scales::comma,
+  limits = c(
+    0,
+    ceiling((max(chart5_data$median_days, na.rm = TRUE) + 50) / 100) * 100
+  ),
+  expand = expansion(mult = c(0, 0))
   ) +
 
   # ----------------------------------------------------------
@@ -1031,7 +1215,7 @@ ggplot(
   # ----------------------------------------------------------
 
   labs(
-    title = "Does the Type of Case Matter?",
+    title = "Civil Suits Take Much Longer to Resolve Than Bail Applications",
     x = "Median Case Resolution Time (Days)",
     y = "Case Type"
   ) +
@@ -1040,114 +1224,33 @@ ggplot(
   # 5. Theme and alignment
   # ----------------------------------------------------------
 
-  theme_minimal(base_size = 12) +
-
+  portfolio_theme +
   theme(
-
-    # Chart title - same as Charts 1-4
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-
-    # Chart subtitle - same as Charts 1-4
-    plot.subtitle = element_text(
-      color = unname(portfolio_colors["text"]),
-      size = 11
-    ),
-
-    # Left-align title and subtitle
-    plot.title.position = "plot",
-
-    # X-axis title
-    axis.title.x = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(t = 12)
-    ),
-
-    # Y-axis title
-    axis.title.y = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(r = 12)
-    ),
-
-    # Axis tick labels
-    axis.text.x = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    axis.text.y = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    # Gridlines
     panel.grid.major.y = element_blank(),
-    panel.grid.minor = element_blank(),
-
-    panel.grid.major.x = element_line(
-      color = "#E5E7EB"
-    ),
-
-    # Legend position and alignment
-    legend.position = "bottom",
-    legend.direction = "horizontal",
+    panel.grid.major.x = element_line(color = unname(portfolio_colors["grid"])),
     legend.justification = "left",
     legend.box.just = "left",
-
-    # Legend title
-    legend.title = element_text(
-      face = "bold",
-      size = 10,
-      color = "#333333"
-    ),
-
-    # Legend labels
-    legend.text = element_text(
-      size = 10,
-      color = "#333333"
-    ),
-
-    # Legend spacing
+    legend.title = element_text(face = "bold", size = 10, color = "#333333"),
+    legend.text = element_text(size = 10, color = "#333333"),
     legend.key.size = grid::unit(0.4, "cm"),
     legend.spacing.x = grid::unit(0.2, "cm"),
     legend.box.margin = margin(t = 8),
-
-    # Figure caption styling
-    plot.caption = element_text(
-      hjust = 0,
-      color = unname(portfolio_colors["text"])
-    ),
-
-    # Chart margins
-    plot.margin = margin(15, 20, 15, 15)
+    plot.caption = element_text(hjust = 0, color = unname(portfolio_colors["text"]))
   ) +
-
-  # ----------------------------------------------------------
-  # 6. Single-row legend
-  # ----------------------------------------------------------
-
   guides(
-    fill = guide_legend(
-      title.position = "top",
-      nrow = 1,
-      byrow = TRUE
-    )
+    fill = guide_legend(title.position = "top", nrow = 1, byrow = TRUE)
   )
 ```
 
-Resolution times differ by type of proceeding. **Civil Suits have the longest median (528 days)**, followed by Motor Accident Claims (490 days) and Criminal Complaints (476 days). **Bail Applications have the shortest median (9 days)**.
 
-About **62% of cases are Other / Unclassified** (median: 197 days), so these case-type comparisons cover a limited and partly provisional classification.
+Resolution times differ by type of proceeding. **`r case_type_summary$case_type_group[which.max(case_type_summary$median_days)]` has the longest median (`r round(max(case_type_summary$median_days))` days)**, while **`r case_type_summary$case_type_group[which.min(case_type_summary$median_days)]` has the shortest median (`r round(min(case_type_summary$median_days))` days)**.
+
+The **Other / Unclassified** category accounts for approximately **`r round(100 * sum(case_type_analysis$case_type_group == "Other / Unclassified") / nrow(case_type_analysis), 1)`%** of cases, with a median resolution duration of **`r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Other / Unclassified"]))` days**. This substantial unclassified group limits how confidently we can compare resolution durations across legal proceeding types.
 
 
-## Chart 6: Does Court-Level Case Volume Relate to Resolution Time?
+We next examine whether courts with different sampled case volumes also show differences in typical resolution times.
+
+## Court-Level Resolution Durations Differ Across Sampled Case-Volume Groups
 
 Courts differ in the number of cases represented in our analytical dataset. This raises an important question: do courts with more sampled resolved cases also tend to have longer resolution durations?
 
@@ -1231,21 +1334,14 @@ ggplot(
     labels = scales::comma
   ) +
   labs(
-    title = "How Does Resolution Time Vary by Sampled Court Volume?",
+    title = "Court-Level Resolution Durations Differ Across Sampled Case-Volume Groups",
     x = "Sampled Court Case Volume",
     y = "Court-Level Median Resolution Duration (Days)"
   ) +
-  theme_minimal(base_size = 12) +
+  portfolio_theme +
   theme(
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-    axis.title = element_text(face = "bold"),
     legend.position = "none",
-    panel.grid.major.x = element_blank(),
-    panel.grid.minor = element_blank()
+    panel.grid.major.x = element_blank()
   )
 ```
 
@@ -1254,8 +1350,60 @@ Court-level median resolution durations differ across sampled case-volume groups
 
 However, sampled case counts do not represent actual court workload. These patterns are descriptive and do not establish that higher-volume courts resolve cases more efficiently.
 
+### Sampled Court Case Volume and Median Resolution Duration
 
-## Chart 7: Evolution of Case Resolution Time (2010–2018)
+The violin plot compares courts across three volume groups. To examine the relationship more directly, we plot each court's sampled case count against its median resolution duration.
+
+```{r}
+#| label: fig-court-volume-scatter
+#| echo: true
+#| code-fold: true
+#| code-summary: "View Visualization Code"
+#| warning: false
+#| message: false
+#| fig-width: 11
+#| fig-height: 6.5
+#| fig-cap: "Relationship between sampled court case volume and median resolution duration for courts with at least 30 sampled resolved cases."
+
+ggplot(
+  court_volume_summary,
+  aes(x = cases, y = median_days)
+) +
+  geom_point(
+    color = "#0072B2",
+    alpha = 0.25,
+    size = 1.2
+  ) +
+  geom_smooth(
+    method = "loess",
+    formula = y ~ x,
+    se = FALSE,
+    color = "#D55E00",
+    linewidth = 1
+  ) +
+  scale_x_log10(
+    breaks = c(30, 50, 100, 250, 500, 1000, 2500, 5000, 10000),
+    labels = scales::comma
+  ) +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0.02, 0.05))
+  ) +
+  coord_cartesian(ylim = c(0, NA)) +
+  labs(
+    title = "Median Resolution Durations Generally Decrease as Sampled Court Volume Increases",
+    x = "Number of Sampled Resolved Cases per Court (Logarithmic Scale)",
+    y = "Court-Level Median Resolution Duration (Days)"
+  ) +
+  portfolio_theme +
+  theme(legend.position = "none")
+```
+The scatterplot shows a general downward relationship between sampled court case volume and median resolution duration. Courts with fewer sampled cases show greater variation in resolution times, while courts with higher sampled volumes generally have shorter median durations.
+However, the trend becomes less reliable at very high case volumes because fewer courts are represented. Since the case counts come from our analytical sample rather than actual court workloads, this relationship does not necessarily mean that courts handling more cases resolve them faster.
+
+After comparing courts by sampled case volume, we return to filing-year trends to examine changes in both mean and median durations.
+
+## Mean and Median Durations Decline Across Filing-Year Cohorts
 
 Resolution times may differ depending on when a case was filed. To understand these changes, we examine the annual mean and median resolution durations for cases filed between 2010 and 2018.
 
@@ -1338,60 +1486,24 @@ ggplot(
     expand = expansion(mult = c(0.06, 0.12))
   ) +
   labs(
-    title = "Evolution of Case Resolution Time (2010–2018)",
+    title = "Mean and Median Durations Decline Across Filing-Year Cohorts",
     x = "Filing Year",
     y = "Resolution Duration (Days)",
     color = NULL
   ) +
-  theme_minimal(base_size = 12) +
+  portfolio_theme +
   theme(
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-    plot.subtitle = element_text(
-      color = unname(portfolio_colors["text"]),
-      size = 11
-    ),
-    plot.title.position = "plot",
-    axis.title.x = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(t = 12)
-    ),
-    axis.title.y = element_text(
-      size = 11,
-      face = "bold",
-      color = "#333333",
-      margin = margin(r = 12)
-    ),
-    axis.text.x = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-    axis.text.y = element_text(
-      size = 10,
-      color = unname(portfolio_colors["text"])
-    ),
-    legend.position = "bottom",
-    legend.direction = "horizontal",
-    legend.text = element_text(size = 10),
-    panel.grid.minor = element_blank(),
-    panel.grid.major = element_line(color = "#E5E7EB"),
-    plot.margin = margin(15, 20, 15, 15)
+    panel.grid.major = element_line(color = unname(portfolio_colors["grid"]))
   )
 ```
 
+Both the mean and median resolution durations decline across filing years in the resolved-case sample. The median decreases from `r round(yearly_evolution$median_days[yearly_evolution$year == 2010])` days in 2010 to `r round(yearly_evolution$median_days[yearly_evolution$year == 2018])` days in 2018, while the mean falls from approximately `r scales::comma(round(yearly_evolution$mean_days[yearly_evolution$year == 2010]))` to `r round(yearly_evolution$mean_days[yearly_evolution$year == 2018])` days.
 
-Both the mean and median resolution times decline across filing years. The median decreases from 921 days in 2010 to 15 days in 2018, while the mean falls from approximately 1,090 to 78 days.
+These declines should not be interpreted as evidence of improved court efficiency. Because the dataset contains only resolved cases, later filing cohorts have shorter observation periods, and longer-running cases from those cohorts may remain unresolved and therefore be excluded.
 
-The mean remains higher than the median throughout, indicating that longer-running cases influence the average. This trend reflects the resolved-case sample and does not necessarily indicate improved court efficiency.
+Finally, we examine filing year, state, and case type together to identify patterns that may be useful for predictive modeling.
 
-## Chart 8: How Do Filing Year, Location, and Case Type Relate to Resolution Time?
-
-The previous charts examined filing year, geography, and case type separately. We now explore how resolution durations differ when these characteristics are considered together.
+## Resolution Patterns Differ Across Filing Years, States, and Case Types
 
 By comparing case-type trends across selected states, we can identify patterns that may help guide the selection of predictors for our models.
 ```{r}
@@ -1519,7 +1631,7 @@ ggplot(
 ) +
   geom_line(
     data = chart8_lines,
-    aes(group = segment),
+    aes(group = interaction(state_name, case_type_group, segment)),
     color = "#0072B2",
     linewidth = 0.8
   ) +
@@ -1541,57 +1653,38 @@ ggplot(
     expand = expansion(mult = c(0.03, 0.08))
   ) +
   labs(
-    title = "Resolution Duration by Filing Year, State, and Case Type",
+    title = "Resolution Patterns Differ Across Filing Years, States, and Case Types",
     x = "Filing Year",
     y = "Median Resolution Duration (Days)"
   ) +
-  theme_minimal(base_size = 11) +
+  portfolio_theme +
   theme(
-    plot.title = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 15
-    ),
-    plot.title.position = "plot",
     strip.text = element_text(
-      face = "bold",
-      color = unname(portfolio_colors["secondary"]),
-      size = 10
+      face = "bold", color = unname(portfolio_colors["secondary"]), size = 10
     ),
-    strip.background = element_rect(
-      fill = "#F1F5F9",
-      color = NA
-    ),
-    axis.text.x = element_text(
-      angle = 45,
-      hjust = 1,
-      size = 8
-    ),
-    axis.title = element_text(
-      face = "bold",
-      color = "#333333"
-    ),
-    panel.grid.minor = element_blank(),
-    plot.margin = margin(15, 20, 15, 15)
+    strip.background = element_rect(fill = "#F1F5F9", color = NA),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+    legend.position = "none"
   )
 ```
 Resolution durations vary across filing years, states, and legal proceeding types. Civil suits generally show longer median durations, while bail applications tend to have shorter durations. The differences between states suggest that geography and proceeding type may jointly contribute to variation in resolution time.
 
 Only state–year–case-type combinations with at least 30 sampled resolved cases are displayed. Missing observations and the shorter follow-up periods for recent filing cohorts limit comparisons across years.
 
+
 ## Key Findings
 
-The exploratory analysis of **899,987 resolved Indian district court cases** reveals seven key findings:
+The exploratory analysis of **`r scales::comma(nrow(analysis_ready))` resolved Indian district court cases** reveals seven key findings:
 
-1. **Resolution times are highly skewed.** The median duration is 196 days, compared with a mean of approximately 441 days, reflecting the influence of longer-running cases.
+1. **Resolution times are highly skewed.** The median duration is `r round(median(analysis_ready$duration_days))` days, compared with a mean of approximately `r round(mean(analysis_ready$duration_days))` days, reflecting the influence of longer-running cases.
 
-2. **Same-day resolutions are substantial.** Approximately 11.7% of cases have identical filing and decision dates. Their prevalence varies across filing years and states. Certain dispositions suggest that some may be legitimate, but date accuracy cannot be independently verified.
+2. **Same-day resolutions are substantial.** Approximately `r round(100 * mean(analysis_ready$duration_days == 0), 1)`% of cases have identical filing and decision dates. Their prevalence varies across filing years and states. These records may represent legitimate same-day resolutions or recording inconsistencies, but their accuracy cannot be independently verified.
 
 3. **Filing year is associated with duration.** Both typical resolution times and duration-category distributions differ across filing years. Apparent declines in later years are affected by the shorter observation periods available to recent cohorts and the exclusion of unresolved cases.
 
 4. **Geographical differences are substantial.** Median resolution durations vary across states, although differences in case composition and filing years limit direct comparisons.
 
-5. **Case type matters.** Civil Suits have a median duration of 528 days, compared with 9 days for Bail Applications. However, approximately 62% of cases belong to the Other / Unclassified category.
+5. **Case type matters.** Civil Suits have a median duration of `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"]))` days, compared with `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"]))` days for Bail Applications. However, approximately `r round(100 * mean(case_type_analysis$case_type_group == "Other / Unclassified"), 1)`% of cases belong to the Other / Unclassified category, limiting the completeness of case-type comparisons.
 
 6. **Court-level patterns vary by sampled case volume.** Courts in higher sampled-volume groups generally show lower median durations, while lower-volume groups exhibit greater variability. Sampled case counts do not represent actual court workloads.
 
@@ -1617,8 +1710,72 @@ The exploratory findings provide a foundation for regression modeling in Milesto
 
 These considerations will guide the development and evaluation of regression models in Milestone 2.
 
-### What's Next?
+## From Findings to Decisions: Implications for the Judicial System
 
-Our exploration shows that case resolution times vary across filing years, states, legal proceeding types, and courts. But how much of this variation can we predict?
+The exploratory analysis of `r scales::comma(nrow(analysis_ready))` resolved Indian district court cases reveals substantial differences in resolution duration across filing years, states, courts, and legal proceeding types. These patterns can inform how different stakeholders monitor cases, evaluate administrative processes, and identify areas for further investigation.
 
-In the next stage, we move from **exploring patterns to testing predictions**, using regression models to assess whether combining these characteristics improves estimates of case resolution duration.
+### 1. Judges and Case Managers: Identifying Long-Pending Proceedings
+
+**Finding:** Civil Suits have a median resolution duration of `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Civil Suits"], na.rm = TRUE))` days, compared with `r round(median(case_type_analysis$duration_days[case_type_analysis$case_type_group == "Bail Applications"], na.rm = TRUE))` days for Bail Applications.
+
+**Potential decision:** At the next case-management review, judges and case managers could examine the age distribution of pending Civil Suits, identify cases requiring procedural or scheduling attention, and consider appropriate next steps within applicable legal requirements.
+
+**Why it matters:** The substantial difference between proceeding types suggests that case-management approaches should account for the nature of the proceedings rather than applying a single duration benchmark to every case.
+
+### 2. Court Administrators: Monitoring Delays Beyond the Average
+
+
+**Finding:** The overall median resolution duration is `r round(median(analysis_ready$duration_days, na.rm = TRUE))` days, while the mean is approximately `r round(mean(analysis_ready$duration_days, na.rm = TRUE))` days.
+
+
+**Potential decision:** Court administrators could introduce separate monitoring measures for typical case durations and long-running proceedings. Reviewing both measures would help identify whether a relatively small group of lengthy cases is influencing the overall average.
+
+**Why it matters:** The median describes a typical resolved case more effectively in this right-skewed distribution, while the mean highlights the influence of longer-running cases.
+
+### 3. Registry Staff: Improving Data Quality
+
+
+**Finding:** Approximately `r round(100 * mean(analysis_ready$duration_days == 0, na.rm = TRUE), 1)`% of cases have identical filing and decision dates, representing `r scales::comma(sum(analysis_ready$duration_days == 0, na.rm = TRUE))` same-day resolutions in the analytical sample.
+
+**Potential decision:** Registry staff could conduct a targeted review of same-day records, checking whether these entries represent legitimate same-day resolutions or possible recording inconsistencies.
+
+**Why it matters:** Accurate filing and decision dates are essential for reliable reporting, case monitoring, and future predictive modeling. Same-day records should not automatically be treated as errors.
+
+### 4. Judicial Planners: Evaluating Regional and Court-Level Differences
+
+**Finding:** Median resolution durations differ across states and courts. Courts with higher sampled case volumes generally show shorter median durations, although sampled counts do not represent actual workloads.
+
+**Potential decision:** Judicial planners could compare similar proceeding types and filing cohorts across courts before investigating whether differences in staffing, scheduling, or administrative resources warrant further review.
+
+**Why it matters:** Comparisons that account for case characteristics can provide a more meaningful starting point than rankings based only on overall average duration.
+
+### 5. Litigants and Legal Representatives: Understanding Historical Timelines
+
+**Finding:** Resolution duration differs substantially by proceeding type, filing year, and location.
+
+**Potential decision:** Litigants and legal representatives could use these historical patterns to develop a general understanding of how resolution timelines vary, while avoiding assumptions that the observed median represents the expected duration of a specific case.
+
+**Why it matters:** Historical statistics can improve understanding of the judicial process, but individual outcomes depend on legal, procedural, and case-specific circumstances.
+
+### 6. Researchers and Analysts: Preparing for Predictive Modeling
+
+**Finding:** Filing year, state, case type, and court characteristics are associated with differences in resolution duration.
+
+**Potential decision:** In Milestone 2, these characteristics can be evaluated as potential predictors in regression models to determine whether combining them improves predictions of case resolution duration.
+
+**Why it matters:** Descriptive relationships provide a starting point for model development, but their predictive usefulness must be established through validation.
+
+### Overall Implication
+
+The findings suggest that case resolution duration should not be evaluated using a single benchmark across the entire judicial system. Different stakeholders can use the evidence for different purposes, including case-management reviews, administrative monitoring, data-quality checks, resource-planning investigations, and research.
+
+
+These recommendations are exploratory rather than prescriptive. The dataset includes only resolved cases, and approximately `r round(100 * mean(case_type_analysis$case_type_group == "Other / Unclassified"), 1)`% of cases fall into the Other / Unclassified proceeding-type category. Consequently, the results should not be interpreted as direct measures of current backlog, judicial performance, or the effectiveness of specific courts.
+
+The next stage of the project will examine whether the identified characteristics can help predict resolution duration through regression modeling.
+
+## Continue to Predictive Modeling
+
+Our exploratory findings provide the foundation for the next stage: evaluating how well case characteristics can predict resolution duration.
+
+[Explore Predictive Modeling](modelling.qmd){.btn .btn-primary}

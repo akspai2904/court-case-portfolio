@@ -7,20 +7,45 @@ title: "About"
 
 ### Project Overview
 
-**Predicting Case Resolution Time in Indian District Courts** is a data analytics portfolio exploring how long court cases take to reach a recorded decision and whether case characteristics can help predict their resolution duration.
+**Predicting Case Resolution Time in Indian District Courts** is a machine learning and data analytics portfolio project examining historical court case resolution durations and evaluating whether case characteristics available at filing can help predict the time required to reach a recorded decision.
 
-Using **899,987 resolved cases filed between 2010 and 2018**, the project examines differences across filing years, geographical locations, courts, and case types.
+The project analyzes **899,987 resolved court cases filed between 2010 and 2018**, examining differences across legal proceeding types, filing years, states, and courts.
+
+The research combines data preparation, exploratory data analysis, and predictive modeling to identify meaningful patterns, evaluate prediction accuracy, and develop evidence-based recommendations.
+
+### Research Approach
+
+The project was completed through four main stages:
+
+1. **Data Preparation:** Cleaned and validated the analytical dataset, examined missing and inconsistent information, and prepared variables for analysis.
+
+2. **Exploratory Data Analysis:** Investigated resolution-duration distributions, proceeding-type differences, geographical patterns, and filing-year trends.
+
+3. **Predictive Modeling:** Evaluated 16 model configurations using four preprocessing recipes and four regression algorithms: Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression.
+
+4. **Findings and Recommendations:** Consolidated the research findings, evaluated model limitations, and developed recommendations for improved judicial data monitoring and future predictive research.
+
+### Key Research Outcome
+
+The **Experimental Decision Tree** achieved the lowest Mean Absolute Error among the evaluated models, with an MAE of approximately **314 days** and a traditional predictive R-squared of **0.176**.
+
+Although the analysis identified meaningful relationships between case characteristics and resolution duration, the selected model's prediction errors limit its reliability for estimating individual case-completion dates.
+
+The project therefore emphasizes the value of historical analysis, improved data quality, and further model development rather than presenting the current model as a ready-to-deploy decision-support system.
 
 ### Portfolio Navigation
 
-- **Data:** Understand the dataset, preparation process, and data-quality considerations.
-- **Exploration:** Discover key patterns through visualizations and statistical analysis.
-- **Modeling:** Explore regression methods, prediction accuracy, and model evaluation in Milestone 2.
-- **Findings:** Review the project's overall findings and conclusions as the analysis progresses.
+- **[Data Preparation](data.qmd):** Explore the analytical dataset, data-quality checks, missingness analysis, and variable definitions.
+
+- **[Exploratory Analysis](exploration.qmd):** Examine resolution-duration distributions, proceeding-type comparisons, and geographical and temporal patterns.
+
+- **[Predictive Modeling](modelling.qmd):** Review preprocessing recipes, regression algorithms, model comparisons, and diagnostic evaluations.
+
+- **[Findings and Recommendations](findings.qmd):** Read the consolidated findings, practical recommendations, study limitations, and final research conclusions.
 
 ### Tools and Technologies
 
-The analysis uses **R, RStudio, Quarto, tidyverse, and ggplot2** for reproducible data preparation, statistical analysis, and visualization. Predictive modeling will be developed using **tidymodels**.
+The project uses **R and RStudio** for data analysis, **tidyverse and ggplot2** for data preparation and visualization, **tidymodels** for predictive modeling, and **Quarto** for developing a reproducible research website.
 
 ## About the Author
 
@@ -30,4 +55,5 @@ The analysis uses **R, RStudio, Quarto, tidyverse, and ggplot2** for reproducibl
 **Semester:** Fall 2026
 
 ### Connect With Me
+
 - **Email:** [z2069546@students.niu.edu](mailto:z2069546@students.niu.edu)

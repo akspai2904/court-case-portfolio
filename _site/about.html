@@ -139,6 +139,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#about-this-project" id="toc-about-this-project" class="nav-link active" data-scroll-target="#about-this-project">About This Project</a>
   <ul class="collapse">
   <li><a href="#project-overview" id="toc-project-overview" class="nav-link" data-scroll-target="#project-overview">Project Overview</a></li>
+  <li><a href="#research-approach" id="toc-research-approach" class="nav-link" data-scroll-target="#research-approach">Research Approach</a></li>
+  <li><a href="#key-research-outcome" id="toc-key-research-outcome" class="nav-link" data-scroll-target="#key-research-outcome">Key Research Outcome</a></li>
   <li><a href="#portfolio-navigation" id="toc-portfolio-navigation" class="nav-link" data-scroll-target="#portfolio-navigation">Portfolio Navigation</a></li>
   <li><a href="#tools-and-technologies" id="toc-tools-and-technologies" class="nav-link" data-scroll-target="#tools-and-technologies">Tools and Technologies</a></li>
   </ul></li>
@@ -175,21 +177,38 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="about-this-project">About This Project</h2>
 <section id="project-overview" class="level3">
 <h3 class="anchored" data-anchor-id="project-overview">Project Overview</h3>
-<p><strong>Predicting Case Resolution Time in Indian District Courts</strong> is a data analytics portfolio exploring how long court cases take to reach a recorded decision and whether case characteristics can help predict their resolution duration.</p>
-<p>Using <strong>899,987 resolved cases filed between 2010 and 2018</strong>, the project examines differences across filing years, geographical locations, courts, and case types.</p>
+<p><strong>Predicting Case Resolution Time in Indian District Courts</strong> is a machine learning and data analytics portfolio project examining historical court case resolution durations and evaluating whether case characteristics available at filing can help predict the time required to reach a recorded decision.</p>
+<p>The project analyzes <strong>899,987 resolved court cases filed between 2010 and 2018</strong>, examining differences across legal proceeding types, filing years, states, and courts.</p>
+<p>The research combines data preparation, exploratory data analysis, and predictive modeling to identify meaningful patterns, evaluate prediction accuracy, and develop evidence-based recommendations.</p>
+</section>
+<section id="research-approach" class="level3">
+<h3 class="anchored" data-anchor-id="research-approach">Research Approach</h3>
+<p>The project was completed through four main stages:</p>
+<ol type="1">
+<li><p><strong>Data Preparation:</strong> Cleaned and validated the analytical dataset, examined missing and inconsistent information, and prepared variables for analysis.</p></li>
+<li><p><strong>Exploratory Data Analysis:</strong> Investigated resolution-duration distributions, proceeding-type differences, geographical patterns, and filing-year trends.</p></li>
+<li><p><strong>Predictive Modeling:</strong> Evaluated 16 model configurations using four preprocessing recipes and four regression algorithms: Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression.</p></li>
+<li><p><strong>Findings and Recommendations:</strong> Consolidated the research findings, evaluated model limitations, and developed recommendations for improved judicial data monitoring and future predictive research.</p></li>
+</ol>
+</section>
+<section id="key-research-outcome" class="level3">
+<h3 class="anchored" data-anchor-id="key-research-outcome">Key Research Outcome</h3>
+<p>The <strong>Experimental Decision Tree</strong> achieved the lowest Mean Absolute Error among the evaluated models, with an MAE of approximately <strong>314 days</strong> and a traditional predictive R-squared of <strong>0.176</strong>.</p>
+<p>Although the analysis identified meaningful relationships between case characteristics and resolution duration, the selected model’s prediction errors limit its reliability for estimating individual case-completion dates.</p>
+<p>The project therefore emphasizes the value of historical analysis, improved data quality, and further model development rather than presenting the current model as a ready-to-deploy decision-support system.</p>
 </section>
 <section id="portfolio-navigation" class="level3">
 <h3 class="anchored" data-anchor-id="portfolio-navigation">Portfolio Navigation</h3>
 <ul>
-<li><strong>Data:</strong> Understand the dataset, preparation process, and data-quality considerations.</li>
-<li><strong>Exploration:</strong> Discover key patterns through visualizations and statistical analysis.</li>
-<li><strong>Modeling:</strong> Explore regression methods, prediction accuracy, and model evaluation in Milestone 2.</li>
-<li><strong>Findings:</strong> Review the project’s overall findings and conclusions as the analysis progresses.</li>
+<li><p><strong><a href="./data.html">Data Preparation</a>:</strong> Explore the analytical dataset, data-quality checks, missingness analysis, and variable definitions.</p></li>
+<li><p><strong><a href="./exploration.html">Exploratory Analysis</a>:</strong> Examine resolution-duration distributions, proceeding-type comparisons, and geographical and temporal patterns.</p></li>
+<li><p><strong><a href="./modelling.html">Predictive Modeling</a>:</strong> Review preprocessing recipes, regression algorithms, model comparisons, and diagnostic evaluations.</p></li>
+<li><p><strong><a href="./findings.html">Findings and Recommendations</a>:</strong> Read the consolidated findings, practical recommendations, study limitations, and final research conclusions.</p></li>
 </ul>
 </section>
 <section id="tools-and-technologies" class="level3">
 <h3 class="anchored" data-anchor-id="tools-and-technologies">Tools and Technologies</h3>
-<p>The analysis uses <strong>R, RStudio, Quarto, tidyverse, and ggplot2</strong> for reproducible data preparation, statistical analysis, and visualization. Predictive modeling will be developed using <strong>tidymodels</strong>.</p>
+<p>The project uses <strong>R and RStudio</strong> for data analysis, <strong>tidyverse and ggplot2</strong> for data preparation and visualization, <strong>tidymodels</strong> for predictive modeling, and <strong>Quarto</strong> for developing a reproducible research website.</p>
 </section>
 </section>
 <section id="about-the-author" class="level2">
