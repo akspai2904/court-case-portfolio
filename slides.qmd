@@ -1,0 +1,1763 @@
+---
+title: "Predicting Case Resolution Time 
+        in Indian District Courts"
+subtitle: "OMIS 681 | Machine Learning for Business"
+author: "Akshata Pai"
+format:
+  revealjs:
+    slide-level: 2
+    theme: default
+    css: slides.css
+    title-slide-attributes:
+      data-background-color: "#17354a"
+    slide-number: true
+    incremental: false
+    width: 1280
+    height: 720
+    transition: fade
+    center: false
+    progress: true
+    controls: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)
+library(tidymodels)
+library(scales)
+library(knitr)
+
+# Load the cleaned analytical dataset
+court_data <- readRDS(
+  "data/processed/court_cases_gender_cleaned.rds"
+)
+
+# Calculate dataset statistics
+n_cases <- nrow(court_data)
+n_variables <- ncol(court_data)
+
+# Identify filing year range
+filing_years <- paste0(
+  min(court_data$year, na.rm = TRUE),
+  "–",
+  max(court_data$year, na.rm = TRUE)
+)
+
+# Median resolution time by filing year
+
+slide_year_summary <- court_data |>
+  group_by(year) |>
+  summarise(
+    median_days = median(duration_days, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  arrange(year)
+
+# Median resolution time by state
+
+slide_state_summary <- court_data |>
+  filter(!is.na(state_name)) |>
+  group_by(state_name) |>
+  summarise(
+    total_cases = n(),
+    median_days = median(duration_days, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  filter(total_cases >= 1000) |>
+  arrange(median_days)
+
+# Earliest and latest filing-year medians
+
+first_year_median <- first(slide_year_summary$median_days)
+last_year_median <- last(slide_year_summary$median_days)
+
+# Lowest and highest state medians
+
+lowest_state <- slice_head(slide_state_summary, n = 1)
+highest_state <- slice_tail(slide_state_summary, n = 1)
+
+# =====================================================
+# SLIDE 5 - MODEL COMPARISON
+# =====================================================
+
+# Load saved model comparison results
+
+slide_model_results <- readRDS(
+  "data/checkpoints/model_comparison_16_final.rds"
+)
+
+# Verify all 16 configurations are available
+
+stopifnot(nrow(slide_model_results) == 16)
+
+# Identify best-performing configuration
+
+slide_best_model <- slide_model_results |>
+  arrange(mae, rmse) |>
+  slice(1)
+
+# Select best recipe for each prediction method
+
+slide_top_5 <- slide_model_results |>
+  arrange(mae, rmse) |>
+  slice_head(n = 5) |>
+  mutate(rank = as.character(row_number()))
+
+# Load original training and testing split
+
+slide_case_split <- readRDS(
+  "data/checkpoints/case_split.rds"
+)
+
+slide_train <- training(slide_case_split)
+slide_test <- testing(slide_case_split)
+
+# Calculate median baseline using training data
+
+slide_baseline_median <- median(
+  slide_train$duration_days,
+  na.rm = TRUE
+)
+
+# Calculate baseline performance on testing data
+
+slide_baseline <- tibble(
+  model = "Median Baseline",
+  recipe = "None",
+  mae = mean(
+    abs(slide_test$duration_days - slide_baseline_median)
+  ),
+  rmse = sqrt(
+    mean(
+      (slide_test$duration_days - slide_baseline_median)^2
+    )
+  ),
+  r2_traditional = 1 -
+    sum(
+      (slide_test$duration_days - slide_baseline_median)^2
+    ) /
+    sum(
+      (slide_test$duration_days -
+         mean(slide_test$duration_days))^2
+    )
+)
+
+# Combine baseline and top 5 configurations
+
+slide_comparison_table <- bind_rows(
+  slide_baseline |>
+    mutate(rank = "—"),
+  slide_top_5
+) |>
+  select(
+    rank,
+    model,
+    recipe,
+    mae,
+    rmse,
+    r2_traditional
+  )
+
+# Calculate improvement over baseline
+
+slide_mae_improvement <-
+  slide_baseline$mae - slide_best_model$mae
+
+slide_mae_improvement_pct <-
+  100 * slide_mae_improvement / slide_baseline$mae
+
+# Slide 7: Model interpretation
+
+slide_tree_fit <- readRDS(
+  "data/checkpoints/fitted_tree_experimental.rds"
+)
+
+slide_tree_engine <- workflows::extract_fit_engine(
+  slide_tree_fit
+)
+
+# Extract variable importance
+
+slide_tree_importance <- tibble(
+  predictor = names(slide_tree_engine$variable.importance),
+  importance = as.numeric(
+    slide_tree_engine$variable.importance
+  )
+)
+
+# Original predictor names
+
+slide_original_predictors <- c(
+  "year",
+  "type_name_s",
+  "act_name_clean",
+  "case_type_group",
+  "state_district",
+  "gender_adv_pet",
+  "judge_position",
+  "section_format",
+  "criminal",
+  "gender_petitioner",
+  "gender_defendant",
+  "bailable_ipc",
+  "court_name",
+  "gender_adv_def",
+  "number_sections_ipc",
+  "filing_month",
+  "filing_weekday"
+)
+
+# Group dummy variables by original predictor
+
+slide_grouped_importance <- slide_tree_importance |>
+  mutate(
+    original_predictor = vapply(
+      predictor,
+      function(x) {
+        matches <- slide_original_predictors[
+          x == slide_original_predictors |
+          startsWith(
+            x,
+            paste0(slide_original_predictors, "_")
+          )
+        ]
+
+        if (length(matches) > 0) {
+          matches[which.max(nchar(matches))]
+        } else {
+          x
+        }
+      },
+      character(1)
+    )
+  ) |>
+  group_by(original_predictor) |>
+  summarise(
+    importance = sum(importance),
+    .groups = "drop"
+  ) |>
+  mutate(
+    importance_pct = 100 * importance / sum(importance)
+  ) |>
+  arrange(desc(importance_pct))
+
+# Select top five predictors
+
+slide_top_predictors <- slide_grouped_importance |>
+  slice_head(n = 5) |>
+  mutate(
+    predictor_label = recode(
+      original_predictor,
+      "year" = "Filing year",
+      "type_name_s" = "Detailed case type",
+      "act_name_clean" = "Applicable law",
+      "case_type_group" = "Case category",
+      "state_district" = "State and district"
+    )
+  )
+
+# Combined importance
+
+slide_top3_importance <- sum(
+  head(slide_grouped_importance$importance_pct, 3)
+)
+
+slide_top5_importance <- sum(
+  slide_top_predictors$importance_pct
+)
+
+# Extract tree node estimates in days
+
+slide_tree_nodes <- slide_tree_engine$frame |>
+  tibble::rownames_to_column("node") |>
+  mutate(
+    node = as.integer(node),
+    predicted_days = expm1(yval)
+  )
+
+# Extract selected tree node estimates
+
+slide_node_days <- function(node_id) {
+  slide_tree_nodes$predicted_days[
+    slide_tree_nodes$node == node_id
+  ]
+}
+
+# Filing-year comparison
+
+slide_later_year_days <- slide_node_days(2)
+slide_earlier_year_days <- slide_node_days(3)
+
+slide_year_difference <-
+  slide_earlier_year_days - slide_later_year_days
+
+# Bail application comparison
+
+slide_bail_days <- slide_node_days(14)
+slide_other_case_days <- slide_node_days(15)
+
+slide_bail_difference <-
+  slide_other_case_days - slide_bail_days
+
+# Combined importance of legal characteristics
+
+slide_legal_importance <- slide_grouped_importance |>
+  filter(
+    original_predictor %in% c(
+      "type_name_s",
+      "act_name_clean",
+      "case_type_group"
+    )
+  ) |>
+  summarise(total = sum(importance_pct)) |>
+  pull(total)
+
+
+# Slide 9: The model at work
+
+# Retrieve original recipe
+
+slide_original_recipe <- workflows::extract_recipe(
+  slide_tree_fit,
+  estimated = FALSE
+)
+
+slide_required_predictors <- summary(
+  slide_original_recipe
+) |>
+  filter(role == "predictor") |>
+  pull(variable)
+
+stopifnot(length(slide_required_predictors) == 17)
+
+stopifnot(
+  all(slide_required_predictors %in% names(slide_test))
+)
+
+# Select a reproducible held-out Civil Suit
+
+set.seed(681)
+
+slide_example_case <- slide_test |>
+  filter(case_type_group == "Civil Suits") |>
+  slice_sample(n = 1)
+
+# Retain only filing-time predictors
+
+slide_example_inputs <- slide_example_case |>
+  select(all_of(slide_required_predictors))
+
+# Generate prediction using saved model
+
+slide_example_prediction <- predict(
+  slide_tree_fit,
+  new_data = slide_example_inputs
+) |>
+  mutate(predicted_days = expm1(.pred))
+
+# Extract prediction and actual duration
+
+slide_example_predicted <-
+  slide_example_prediction$predicted_days
+
+slide_example_actual <-
+  slide_example_case$duration_days
+
+slide_example_error <- abs(
+  slide_example_actual -
+  slide_example_predicted
+)
+
+# Prepare selected case details for display
+
+slide_example_details <- tibble(
+  Characteristic = c(
+    "Case category",
+    "Filing year",
+    "Filing month",
+    "Filing weekday",
+    "State and district",
+    "Court",
+    "Judge designation",
+    "Applicable law"
+  ),
+  Details = c(
+    as.character(slide_example_case$case_type_group),
+    as.character(slide_example_case$year),
+    as.character(slide_example_case$filing_month),
+    as.character(slide_example_case$filing_weekday),
+    as.character(slide_example_case$state_district),
+    as.character(slide_example_case$court_name),
+    tools::toTitleCase(
+      as.character(slide_example_case$judge_position)
+    ),
+    coalesce(
+      as.character(slide_example_case$act_name_clean),
+      "Not recorded"
+    )
+  )
+)
+
+# Slide 10: Recommendations and limitations
+
+slide_recommendation_data <- bind_rows(
+  slide_train |>
+    select(case_type_group, duration_days),
+  slide_test |>
+    select(case_type_group, duration_days)
+)
+
+# Calculate proceeding-specific median durations
+
+slide_proceeding_benchmarks <-
+  slide_recommendation_data |>
+  filter(
+    case_type_group %in%
+      c("Civil Suits", "Bail Applications")
+  ) |>
+  group_by(case_type_group) |>
+  summarise(
+    median_days = median(duration_days, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+slide_civil_benchmark <-
+  slide_proceeding_benchmarks |>
+  filter(case_type_group == "Civil Suits") |>
+  pull(median_days)
+
+slide_bail_benchmark <-
+  slide_proceeding_benchmarks |>
+  filter(case_type_group == "Bail Applications") |>
+  pull(median_days)
+
+slide_benchmark_ratio <-
+  slide_civil_benchmark / slide_bail_benchmark
+```
+
+
+## The Question
+
+### How long will a court case take?
+
+Some cases take days, while others take months or even years.
+
+:::: {.columns}
+
+::: {.column width="32%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+196 days
+:::
+
+::: {.metric-label}
+All resolved cases
+:::
+
+:::
+
+:::
+
+::: {.column width="36%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+528 days
+:::
+
+::: {.metric-label}
+Civil disputes
+:::
+
+:::
+
+:::
+
+::: {.column width="32%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+9 days
+:::
+
+::: {.metric-label}
+Bail requests
+:::
+
+:::
+
+:::
+
+::::
+
+::: {style="text-align:center; font-size:0.65em; color:#64748b;"}
+Historical median resolution times
+:::
+
+::: {.takeaway}
+**Can we predict how long a case will take using information available when it is filed?**
+:::
+
+:::: {.columns}
+
+::: {.column width="34%"}
+
+### What we predict
+
+Days from filing to decision.
+
+:::
+
+::: {.column width="30%"}
+
+### Who uses it
+
+Court administrators.
+
+:::
+
+::: {.column width="36%"}
+
+### Why it matters
+
+Case monitoring and planning.
+
+:::
+
+::::
+
+::: {.notes}
+
+Imagine filing a case in court without knowing how long
+it will take to reach a decision.
+
+In our historical data, half of the resolved cases
+took 196 days or less.
+
+However, this varies considerably by case type.
+Civil disputes had a median duration of 528 days,
+while bail requests had a median of just 9 days.
+
+This led to my research question: can we use information
+available when a case is first filed to predict how
+long it might take to resolve?
+
+The intended users are court administrators who could
+use these estimates to support case monitoring
+and planning.
+
+We are predicting the time taken to reach a recorded
+decision, not what the decision will be.
+
+:::
+
+
+## The Data in One Slide {.data-slide}
+
+:::: {.columns}
+
+::: {.column width="33%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+`r scales::comma(n_cases)`
+:::
+
+::: {.metric-label}
+Resolved court cases
+:::
+
+:::
+
+:::
+
+::: {.column width="33%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+`r n_variables`
+:::
+
+::: {.metric-label}
+Data fields
+:::
+
+:::
+
+:::
+
+::: {.column width="33%"}
+
+::: {.metric-card}
+
+::: {.metric-number}
+`r filing_years`
+:::
+
+::: {.metric-label}
+Filing years
+:::
+
+:::
+
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="49%"}
+
+
+### How we prepared the data
+
+- **Record quality:** No duplicate case IDs or negative durations.
+
+- **Inconsistent labels:** Hoshiarpurr vs. Hoshiarpur (same district).
+
+- **Gender codes:** `-9998` and `-9999` converted to missing values.
+
+
+:::
+
+::: {.column width="49%"}
+
+```{r}
+#| label: fig-slide-duration
+#| fig-width: 7
+#| fig-height: 3.5
+#| out-width: "100%"
+#| echo: false
+
+ggplot(court_data, aes(x = duration_days)) +
+  geom_histogram(
+    binwidth = 100,
+    fill = "#167e83",
+    color = "white"
+  ) +
+  coord_cartesian(xlim = c(0, 2000)) +
+  scale_y_continuous(
+    labels = scales::label_comma()
+  ) +
+  labs(
+    title = "Case resolution times",
+    subtitle = "First 2,000 days shown for readability",
+    x = "Duration (days)",
+    y = "Number of cases"
+  ) +
+  theme_minimal(base_size = 15) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      color = "#17354a"
+    ),
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank()
+  )
+```
+
+:::
+
+::::
+
+::: {.takeaway}
+
+**Resolution time (days) = Decision date − Filing date**
+
+Decision date is used to calculate duration, not to predict it.
+
+:::
+
+
+::: {.notes}
+
+The dataset contains nearly 900,000 resolved court
+cases filed between 2010 and 2018.
+
+Each row represents one court case.
+
+Before building the models, I checked the quality
+of the data and found no duplicate case IDs or
+negative resolution times.
+
+I also identified inconsistent district names.
+For example, Hoshiarpurr and Hoshiarpur refer
+to the same district.
+
+Another issue was that some gender information
+was recorded using special numerical codes,
+such as -9998 and -9999.
+
+I converted these codes into missing values
+rather than treating them as actual numbers
+or assuming a person's gender.
+
+The chart shows that many cases were resolved
+quickly, while some took considerably longer.
+
+Finally, I excluded the decision date from the
+predictors because it would not be known when
+a new case is filed.
+
+:::
+
+
+## What the Exploration Found {.exploration-slide}
+
+:::: {.columns}
+
+::: {.column width="32%"}
+
+### 1. Case type matters
+
+```{r}
+#| label: slide-case-type
+#| fig-width: 4.5
+#| fig-height: 3.2
+#| out-width: "100%"
+
+slide_case_type <- tibble(
+  case_type = c("Civil disputes", "Bail requests"),
+  median_days = c(528, 9)
+)
+
+ggplot(
+  slide_case_type,
+  aes(
+    x = reorder(case_type, median_days),
+    y = median_days
+  )
+) +
+  geom_col(fill = "#167e83", width = 0.55) +
+  geom_text(
+    aes(label = paste(median_days, "days")),
+    hjust = -0.1,
+    size = 4.5
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 700)
+  ) +
+  labs(
+    x = NULL,
+    y = "Median days"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank()
+  )
+```
+
+Civil disputes take nearly **59 times as long** as bail requests at the median.
+
+::: {.takeaway}
+**Include case type**
+:::
+
+:::
+
+::: {.column width="33%"}
+
+### 2. Filing year matters
+
+```{r}
+#| label: slide-filing-year
+#| fig-width: 4.5
+#| fig-height: 3.2
+#| out-width: "100%"
+
+ggplot(
+  slide_year_summary,
+  aes(x = year, y = median_days)
+) +
+  geom_line(
+    color = "#167e83",
+    linewidth = 1.2
+  ) +
+  geom_point(
+    color = "#167e83",
+    size = 2.5
+  ) +
+  scale_x_continuous(
+    breaks = c(2010, 2014, 2018)
+  ) +
+  labs(
+    x = "Filing year",
+    y = "Median days"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.minor = element_blank()
+  )
+```
+
+Median duration dropped from **`r round(first_year_median)` days in 2010 to `r round(last_year_median)` days in 2018**.
+
+::: {.takeaway}
+**Include filing year**
+:::
+
+:::
+
+::: {.column width="33%"}
+
+### 3. Location matters
+
+```{r}
+#| label: slide-state-duration
+#| fig-width: 4.5
+#| fig-height: 3.2
+#| out-width: "100%"
+
+slide_state_chart <- bind_rows(
+  slice_head(slide_state_summary, n = 2),
+  slice_tail(slide_state_summary, n = 2)
+)
+
+ggplot(
+  slide_state_chart,
+  aes(
+    x = reorder(state_name, median_days),
+    y = median_days
+  )
+) +
+  geom_col(
+    fill = "#167e83",
+    width = 0.6
+  ) +
+  geom_text(
+    aes(label = round(median_days)),
+    hjust = -0.1,
+    size = 4
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.25))
+  ) +
+  labs(
+    x = NULL,
+    y = "Median days"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid = element_blank()
+  )
+```
+
+Median duration ranges from **`r round(lowest_state$median_days)` to `r round(highest_state$median_days)` days** across states with at least 1,000 cases.
+
+::: {.takeaway}
+**Include location**
+:::
+
+:::
+
+::::
+
+::: {.takeaway}
+**Important:** Cases filed in later years had less time to reach a decision. Shorter recorded durations do not necessarily mean better court performance.
+:::
+
+::: {.notes}
+
+Three findings from the exploration helped me
+decide which information to include in the models.
+
+First, case type makes a substantial difference.
+Civil disputes had a median duration of 528 days,
+compared with just 9 days for bail requests.
+
+However, around 62 percent of cases fall into
+the Other or Unclassified category, which limits
+how precisely we can compare case types.
+
+Second, cases filed in later years appear to
+finish sooner. But these cases had less time
+to reach a decision, and our dataset includes
+only resolved cases.
+
+Therefore, this pattern does not necessarily
+mean that courts became more efficient.
+
+Third, resolution times differ across states.
+The chart compares the two lowest and two
+highest state medians among states with at
+least 1,000 sampled cases.
+
+These differences may reflect differences
+in the types of cases handled, rather than
+the performance of individual courts.
+
+Together, these findings motivated me to include
+case type, filing year and location in the models.
+
+:::
+
+
+## How the Models Were Built {.model-design-slide}
+
+### 1. Divide the data
+
+::: {.split-bar}
+
+::: {.training-bar}
+**80% Training**
+
+Learn from past cases
+:::
+
+::: {.testing-bar}
+**20% Testing**
+
+Evaluate predictions
+:::
+
+:::
+
+::: {.small-note}
+Five-fold cross-validation during training. Same held-out test data for final evaluation.
+:::
+
+:::: {.columns}
+
+
+::: {.column width="60%"}
+
+### 2. Four sets of inputs (recipes)
+
+| Recipe | Information included |
+|:---|:---|
+| **Easy** |Filing year, State, Case type |
+| **Medium** |Easy,replacing State with State–District. Adds filing month, weekday and criminal status. |
+| **Hard** |Medium + Law name, legal section format, bail eligibility, number of legal sections, judge position, court name and detailed case type. |
+| **Experimental** |Hard + Gender of defendant, petitioner and their respective lawyers. |
+
+::: {.small-note}
+Experimental recipe: approximately 100,000 training cases to reduce computing demands.
+:::
+
+:::
+
+::: {.column width="38%"}
+
+### 3. Four prediction methods
+
+- **Linear Regression:** Simple starting model.
+
+- **Ridge Regression:** Reduces overly large effects.
+
+- **Lasso Regression:** Can remove less useful inputs.
+
+- **Decision Tree:** Learns different patterns using rules.
+
+:::
+
+::::
+
+::: {.small-note}
+**Target preparation:** Reduced the influence of extreme durations using a log transformation. Predictions were converted back into days.
+:::
+
+::: {.takeaway}
+
+**16 configurations tested**
+
+:::
+
+::: {.notes}
+
+After exploring the data, I divided the modeling
+dataset into two parts.
+
+Approximately 80 percent was used to train the
+models, while the remaining 20 percent was kept
+separate for final testing.
+
+During training, I used five-fold cross-validation.
+This means the training data was divided into five
+groups, and each group was used once to validate
+the model.
+
+I created four recipes. A recipe defines which
+information the model receives and how that
+information is prepared.
+
+The Easy recipe used three inputs. The Medium
+recipe increased this to six, the Hard recipe
+used thirteen, and the Experimental recipe
+included seventeen inputs.
+
+The Experimental recipe included four cleaned
+gender fields. Because it was more computationally
+demanding, I used approximately 100,000 training
+cases for experimental modeling.
+
+However, the same held-out test dataset was used
+for final evaluation.
+
+I tested four prediction methods.
+
+Linear Regression provided a simple starting point.
+Ridge helped control overly large coefficients.
+Lasso could reduce some coefficients to zero.
+Decision Trees allowed the model to learn different
+patterns through a series of rules.
+
+Because resolution times were highly skewed,
+I used log1p to transform the target while
+retaining cases with zero-day durations.
+
+The predictions were then converted back into
+days using expm1.
+
+Combining four recipes with four prediction
+methods gave me sixteen model configurations
+to compare.
+
+:::
+
+
+
+## Which Model to Trust {.model-comparison-slide}
+
+16 configurations tested on the same unseen cases.
+
+:::: {.columns}
+
+::: {.column width="62%"}
+
+### Top 5 Model Configurations
+
+
+```{r}
+#| label: slide-model-comparison
+#| echo: false
+
+slide_comparison_table |>
+  mutate(
+    mae = round(mae, 2),
+    rmse = round(rmse, 2),
+    r2_traditional = round(r2_traditional, 3)
+  ) |>
+  rename(
+    Rank = rank,
+    Model = model,
+    Recipe = recipe,
+    `MAE (days)` = mae,
+    `RMSE (days)` = rmse,
+    `R²` = r2_traditional
+  ) |>
+  knitr::kable()
+```
+
+::: {.small-note}
+
+**Baseline:** Predicts the training median of `r slide_baseline_median` days for every case.
+
+[View all 16 configurations](modelling.html)
+
+:::
+
+:::
+
+::: {.column width="34%"}
+
+### Selected model
+
+::: {.metric-card}
+::: {.metric-number}
+`r round(slide_best_model$mae)` days
+:::
+::: {.metric-label}
+Average absolute error (MAE)
+:::
+:::
+
+::: {.metric-card}
+::: {.metric-number}
+`r round(slide_best_model$rmse)` days
+:::
+::: {.metric-label}
+Larger-error measure (RMSE)
+:::
+:::
+
+::: {.metric-card}
+::: {.metric-number}
+`r round(slide_best_model$r2_traditional * 100, 1)`%
+:::
+::: {.metric-label}
+Variation explained (R²)
+:::
+:::
+
+:::
+
+::::
+
+::: {.takeaway}
+
+**Best performer: `r slide_best_model$recipe` + `r slide_best_model$model`**
+
+`r round(slide_mae_improvement_pct, 1)`% lower average absolute error than the baseline, but not reliable enough to predict exact case completion dates.
+
+:::
+
+::: {.notes}
+
+After training sixteen model configurations,
+I compared their performance using the same
+unseen testing dataset.
+
+I also included a simple baseline that predicts
+the training median duration for every case.
+
+This helps us understand whether machine learning
+provides an improvement over a simple prediction.
+
+The table shows the best-performing recipe for
+each of the four prediction methods.
+
+I used MAE as my primary selection metric because
+it expresses prediction errors directly in days.
+
+The Experimental Decision Tree achieved the
+lowest MAE among the sixteen configurations.
+
+However, its predictions were still off by
+approximately 314 days on average in absolute terms.
+
+The RMSE was approximately 525 days, indicating
+that larger prediction errors remain a concern.
+
+The traditional predictive R-squared was
+approximately 17.6 percent.
+
+This means that the model captures some variation
+in case resolution times, but much of the
+variation remains unexplained.
+
+Although this was our best-performing machine
+learning model, it did not achieve the accuracy
+we initially hoped for.
+
+I would therefore use it to explore patterns
+rather than promise an exact completion date
+for an individual court case.
+
+:::
+
+## What the Model Says {.model-interpretation-slide}
+
+Filing year and legal characteristics dominate the model's predictions.
+
+:::: {.columns}
+
+::: {.column width="51%"}
+
+### Top 5 Predictors
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 2.9
+#| out-width: "100%"
+
+ggplot(
+  slide_top_predictors,
+  aes(
+    x = reorder(predictor_label, importance_pct),
+    y = importance_pct
+  )
+) +
+  geom_col(
+    fill = "#167e83",
+    width = 0.65
+  ) +
+  geom_text(
+    aes(label = paste0(round(importance_pct, 1), "%")),
+    hjust = -0.15,
+    size = 4.5,
+    fontface = "bold",
+    color = "#17354a"
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 32),
+    breaks = seq(0, 30, 10),
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    x = NULL,
+    y = "Share of total variable importance"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    axis.text = element_text(color = "#334155"),
+    axis.title = element_text(color = "#334155"),
+    plot.background = element_rect(
+      fill = "#f5f7f9",
+      color = NA
+    ),
+    panel.background = element_rect(
+      fill = "#f5f7f9",
+      color = NA
+    )
+  )
+```
+
+::: {.importance-summary}
+
+**`r round(slide_top5_importance, 1)`%** of total model importance comes from the top five predictors.
+
+:::
+
+[View full model interpretation](modelling.html)
+
+:::
+
+::: {.column width="45%"}
+
+### How Predictions Change
+
+::: {.driver-card}
+
+**Filing year**
+
+::: {.driver-number}
+`r round(slide_later_year_days)` vs. `r round(slide_earlier_year_days)` days
+:::
+
+Later filing-year cases have estimates `r round(slide_year_difference)` days shorter.
+
+:::
+
+::: {.driver-card}
+
+**Bail applications**
+
+::: {.driver-number}
+`r round(slide_bail_days)` vs. `r round(slide_other_case_days)` days
+:::
+
+Estimated `r round(slide_bail_difference)` days shorter than other cases within the earliest filing-year group.
+
+:::
+
+
+::: {.driver-card}
+
+**Legal proceeding characteristics**
+
+::: {.driver-number}
+`r round(slide_legal_importance, 1)`%
+:::
+
+Combined importance of three legal proceeding characteristics.
+
+:::
+
+:::
+
+::::
+
+::: {.takeaway}
+
+**Use case-specific resolution benchmarks.**
+
+Model estimates reflect predictive patterns, not proven causes of court delays.
+
+:::
+
+::: {.notes}
+
+The Decision Tree helps us understand which case characteristics provide the most useful predictive information.
+
+Filing year is the most important individual predictor, accounting for approximately 26 percent of total model importance.
+
+The top five predictors together account for approximately 70 percent of total importance.
+
+At the first tree split, later filing-year cases have a node estimate of approximately 32 days, compared with 194 days for earlier filing-year cases.
+
+However, this difference may partly reflect the shorter observation period available for recently filed cases.
+
+Within the earliest filing-year branch, bail applications have a node estimate of approximately 12 days, compared with 410 days for other cases.
+
+These are back-transformed estimates from the decision tree nodes, rather than historical averages or final predictions for every case.
+
+Detailed case type, applicable law and case category together account for approximately 38 percent of total variable importance.
+
+From a court administrator's perspective, these findings support investigating different monitoring benchmarks for different types of legal proceedings.
+
+However, predictive importance does not establish causation.
+
+:::
+
+## Where the Model Gets It Wrong {.model-diagnostics-slide}
+
+The model increasingly underestimates long-running court cases.
+
+:::: {.columns}
+
+::: {.column width="49%"}
+
+### Actual vs. Predicted
+
+![](outputs/figures/best_model_actual_vs_predicted.png){width="100%"}
+
+::: {.diagnostic-insight}
+
+**Long-running cases are underestimated.**
+
+Most predictions stay below 1,000 days, even for cases lasting over 2,000 days.
+
+:::
+
+:::
+
+::: {.column width="49%"}
+
+### Residuals vs. Actual
+
+![](outputs/figures/best_model_residuals.png){width="100%"}
+
+::: {.diagnostic-insight}
+
+**Prediction errors grow with case duration.**
+
+Some long-running cases are underestimated by over 2,000 days.
+
+:::
+
+:::
+
+::::
+
+::: {.diagnostic-source}
+
+Experimental Decision Tree | 10,000 held-out observations | [View detailed model diagnostics](modelling.html)
+
+:::
+
+::: {.takeaway}
+
+**Use the model for exploratory planning, not exact completion dates.**
+
+Long-running cases require additional monitoring and independent review.
+
+:::
+
+::: {.notes}
+
+Although the Experimental Decision Tree was our best-performing model, these two charts show why we need to be cautious about its predictions.
+
+Both charts display 10,000 held-out observations.
+
+In the first chart, the horizontal axis represents actual case duration, while the vertical axis represents predicted duration.
+
+The red dashed line represents perfect prediction. Points below this line indicate that the model predicted a shorter resolution time than what actually occurred.
+
+We can see that most predicted durations remain below 1,000 days, even when actual cases take more than 2,000 days to resolve.
+
+The horizontal bands occur because the Decision Tree assigns the same prediction to cases belonging to the same terminal node.
+
+The second chart shows the difference between actual and predicted resolution durations.
+
+A positive residual means the model underestimated the actual duration, while a negative residual means it overestimated the duration.
+
+For longer-running cases, residuals become increasingly positive. Some prediction errors exceed 2,000 days.
+
+This confirms that the model has difficulty capturing exceptionally long resolution durations.
+
+From a court administrator's perspective, relying on these predictions alone could result in overly optimistic planning.
+
+The model should therefore be treated as an exploratory tool rather than a reliable system for predicting individual case completion dates.
+
+:::
+
+
+## The Model at Work {.model-example-slide}
+
+A held-out Civil Suit demonstrates how the model could be used at the time of filing.
+
+:::: {.columns}
+
+::: {.column width="47%"}
+
+### Example Court Case
+
+```{r}
+#| echo: false
+
+knitr::kable(
+  slide_example_details,
+  align = c("l", "l")
+)
+```
+
+::: {.example-note}
+
+All 17 predictors were supplied to the model, including missing values handled by the fitted recipe.
+
+:::
+
+:::
+
+::: {.column width="49%"}
+
+### Model Prediction
+
+::: {.prediction-card}
+
+::: {.prediction-number}
+`r round(slide_example_predicted)` days
+:::
+
+Estimated resolution duration
+
+:::
+
+:::: {.columns}
+
+::: {.column width="48%"}
+
+::: {.result-card}
+
+::: {.result-number}
+`r round(slide_example_actual)` days
+:::
+
+Actual duration
+
+:::
+
+:::
+
+::: {.column width="48%"}
+
+::: {.result-card}
+
+::: {.result-number}
+`r round(slide_example_error)` days
+:::
+
+Absolute error
+
+:::
+
+:::
+
+::::
+
+### What Should the Court Do?
+
+- Compare the estimate with similar Civil Suits.
+- Use it as a preliminary planning reference.
+- Review case-specific circumstances before making decisions.
+
+:::
+
+::::
+
+::: {.takeaway}
+
+**A planning estimate, not a guaranteed resolution date.**
+
+This case was resolved approximately `r round(slide_example_error)` days sooner than predicted.
+
+:::
+
+::: {.notes}
+
+To demonstrate how the model works in practice, I randomly selected a Civil Suit from the held-out test dataset using a fixed random seed.
+
+The case was filed in March 2011 in Kozhikode, Kerala, at Munsiffs Court-II.
+
+I supplied all 17 predictors required by the Experimental recipe to the saved fitted model.
+
+Some information, including the applicable law, was missing. The fitted recipe handled these missing values using its existing preprocessing steps.
+
+The model predicted approximately 499 days for resolution.
+
+However, the actual case was resolved in 99 days, resulting in an absolute prediction error of approximately 400 days.
+
+The actual duration was not supplied to the model and was retrieved only for comparison after prediction.
+
+This example demonstrates that the model can also substantially overestimate resolution duration.
+
+From a court administrator's perspective, the estimate could serve as a preliminary reference, but it should be reviewed alongside comparable cases and other case-specific information.
+
+This is a retrospective demonstration using a historical held-out case, rather than a prediction for a genuinely new case.
+
+:::
+
+## Recommendations and Limitations {.recommendation-slide}
+
+Strengthen case monitoring before implementing predictive automation.
+
+::: {.recommendation-banner}
+
+**Primary recommendation: Use proceeding-specific resolution benchmarks.**
+
+:::: {.columns}
+
+::: {.column width="32%"}
+
+::: {.benchmark-number}
+`r round(slide_civil_benchmark)` days
+:::
+
+Civil Suits — median duration
+
+:::
+
+::: {.column width="32%"}
+
+::: {.benchmark-number}
+`r round(slide_bail_benchmark)` days
+:::
+
+Bail Applications — median duration
+
+:::
+
+::: {.column width="32%"}
+
+::: {.benchmark-number}
+`r round(slide_benchmark_ratio)` times
+:::
+
+Difference in median duration
+
+:::
+
+::::
+
+:::
+
+:::: {.columns}
+
+::: {.column width="49%"}
+
+### What Courts Should Do
+
+::: {.action-card}
+
+**1. Establish separate benchmarks**
+
+Monitor resolution durations by legal proceeding type.
+
+:::
+
+::: {.action-card}
+
+**2. Review long-running cases**
+
+Identify cases exceeding comparable historical benchmarks for administrative review.
+
+:::
+
+::: {.action-card}
+
+**3. Track performance**
+
+Monitor median and upper-quartile durations within comparable case groups.
+
+:::
+
+:::
+
+::: {.column width="49%"}
+
+### Limitations and Next Steps
+
+::: {.limitation-card}
+
+**1. Resolved cases only**
+
+Pending cases are excluded, and recent filing years have shorter observation periods.
+
+**Next step:** Include pending cases and explore survival analysis.
+
+:::
+
+::: {.limitation-card}
+
+**2. Limited prediction accuracy**
+
+The model explains only `r round(100 * slide_best_model$r2_traditional, 1)`% of variation in resolution duration.
+
+**Next step:** Collect additional case complexity, staffing and workload information. Validate on recent data.
+
+:::
+
+:::
+
+::::
+
+::: {.recommendation-source}
+
+[View detailed findings and recommendations](findings.html)
+
+:::
+
+::: {.takeaway}
+
+**Improve monitoring today. Validate predictive models before operational deployment.**
+
+:::
+
+::: {.notes}
+
+Based on our analysis, my primary recommendation is to introduce proceeding-specific resolution benchmarks.
+
+Civil Suits have a median resolution duration of approximately 528 days, compared with just 9 days for Bail Applications.
+
+This is approximately a 59-fold difference, demonstrating why a single resolution benchmark is not appropriate for every legal proceeding.
+
+Court administrators could begin by introducing separate monitoring reports for different proceeding types.
+
+They could review cases exceeding comparable historical benchmarks and monitor both median and upper-quartile resolution durations.
+
+These benchmarks should serve as administrative review references rather than mandatory legal deadlines.
+
+There are two major limitations to consider.
+
+First, our dataset includes only resolved cases. Unresolved cases are excluded, and more recent filing years have shorter observation periods.
+
+Future research should include pending cases and explore survival analysis, which can account for cases that have not yet been resolved.
+
+Second, the selected model explains only 17.6 percent of the variation in resolution duration, with an average absolute prediction error of approximately 314 days.
+
+Additional information about case complexity, procedural events, court staffing and pending workloads could provide a stronger foundation for future predictive models.
+
+Future models should also be validated on more recent cases before operational deployment.
+
+Overall, the immediate contribution of this research is better historical reporting and case monitoring, rather than automated decisions about individual court cases.
+
+:::
+
+## Reproducibility and AI Use {.reproducibility-slide}
+
+Transparent research, reproducible analysis and responsible AI use.
+
+:::: {.columns}
+
+::: {.column width="49%"}
+
+### Reproducible Research
+
+::: {.research-card}
+
+**Research workflow**
+
+R, tidymodels and Quarto were used for data preparation, exploratory analysis, predictive modeling and reporting.
+
+:::
+
+::: {.research-card}
+
+**Model reproducibility**
+
+Fixed random seeds, saved model checkpoints and held-out test predictions support reproducibility without retraining models during presentation rendering.
+
+:::
+
+:::
+
+::: {.column width="49%"}
+
+### Responsible AI Use
+
+::: {.research-card}
+
+**How AI assisted**
+
+ChatGPT assisted with code development, debugging, visualization design, interpretation, documentation and presentation refinement.
+
+:::
+
+::: {.research-card}
+
+**Researcher responsibility**
+
+I executed the analysis, reviewed model outputs, verified reported results and take responsibility for the methodology and conclusions.
+
+:::
+
+:::
+
+::::
+
+:::: {.columns}
+
+::: {.column width="49%"}
+
+::: {.resource-card}
+
+**[Research Website](https://indian-court-case-analytics.netlify.app/)**
+
+Explore the complete analysis, methodology and findings.
+
+:::
+
+:::
+
+::: {.column width="49%"}
+
+::: {.resource-card}
+
+**[GitHub Repository](https://github.com/akspai2904/court-case-portfolio)**
+
+Review the project source code and research workflow.
+
+:::
+
+:::
+
+::::
+
+::: {.closing-message}
+
+**Thank You**
+
+Questions & Discussion
+
+:::
+
+::: {.notes}
+
+To support reproducibility, the project was developed using R, tidymodels and Quarto.
+
+The research website documents the data preparation, exploratory analysis, modeling methodology, results and recommendations.
+
+The GitHub repository contains the project source code and analytical workflow.
+
+Fixed random seeds and saved model checkpoints were used to support reproducibility.
+
+The presentation reuses existing analytical results and fitted models without retraining them.
+
+ChatGPT was used throughout the project to assist with code development, debugging, visualization design, interpretation, documentation and presentation preparation.
+
+I executed the analytical workflow, reviewed the outputs and verified the reported numerical results.
+
+I take responsibility for the research methodology, interpretation and conclusions.
+
+Thank you. I am happy to answer any questions.
+
+:::

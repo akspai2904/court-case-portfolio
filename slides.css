@@ -1,0 +1,1383 @@
+
+/* ========================================
+   COURT CASE ANALYTICS - PRESENTATION
+   ======================================== */
+
+:root {
+  --r-background-color: #f8fafc;
+  --r-main-color: #334155;
+  --r-heading-color: #17354a;
+  --r-main-font: "Segoe UI", Arial, sans-serif;
+  --r-heading-font: "Segoe UI", Arial, sans-serif;
+  --r-main-font-size: 30px;
+  --r-link-color: #167e83;
+  --r-heading-text-transform: none;
+}
+
+/* Slide headings */
+
+.reveal h2 {
+  font-size: 1.55em;
+  font-weight: 700;
+  border-bottom: 3px solid #167e83;
+  padding-bottom: 15px;
+  margin-bottom: 25px;
+}
+
+.reveal h3 {
+  color: #167e83;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+/* Title slide */
+
+#title-slide {
+  text-align: left;
+}
+
+#title-slide .title {
+  color: #17354a;
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+#title-slide .subtitle {
+  color: #167e83;
+  font-size: 1.1em;
+  margin-top: 25px;
+}
+
+#title-slide .author {
+  color: #17354a;
+  font-weight: 600;
+  margin-top: 45px;
+}
+
+#title-slide .date {
+  color: #64748b;
+  font-size: 0.8em;
+}
+
+/* General text */
+
+.reveal p {
+  line-height: 1.45;
+}
+
+.reveal li {
+  margin-bottom: 14px;
+}
+
+.reveal strong {
+  color: #17354a;
+}
+
+/* Metric cards */
+
+.metric-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-top: 5px solid #167e83;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.metric-number {
+  color: #167e83;
+  font-size: 1.9em;
+  font-weight: 700;
+}
+
+.metric-label {
+  color: #475569;
+  font-size: 0.75em;
+}
+
+/* Key takeaway */
+
+.takeaway {
+  background: #e8f2f3;
+  border-left: 5px solid #167e83;
+  padding: 18px 22px;
+  margin-top: 20px;
+  border-radius: 5px;
+}
+
+/* Tables */
+
+.reveal table {
+  width: 100%;
+  font-size: 0.72em;
+  border-collapse: collapse;
+}
+
+.reveal table th {
+  background: #17354a;
+  color: white;
+  padding: 12px;
+}
+
+.reveal table td {
+  padding: 10px;
+  border-bottom: 1px solid #dce5eb;
+}
+
+.reveal table tbody tr:nth-child(even) {
+  background: #edf4f5;
+}
+
+/* Charts */
+
+.reveal img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.reveal figcaption {
+  font-size: 0.55em;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Footer */
+
+.reveal .footer {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.reveal .slide-number {
+  color: #167e83;
+  background: transparent;
+}
+/* Title slide refinements */
+
+#title-slide .title {
+  font-size: 2.2em;
+  line-height: 1.2;
+  max-width: 1100px;
+  margin-bottom: 30px;
+}
+
+#title-slide .quarto-title-authors {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 40px;
+}
+
+#title-slide .quarto-title-author {
+  text-align: left;
+  padding-left: 0;
+}
+
+#title-slide .quarto-title-author-name {
+  color: #17354a;
+  font-weight: 600;
+  text-align: left;
+}
+
+#title-slide .date {
+  text-align: left;
+}
+
+/* Dark navy title slide */
+
+#title-slide .title {
+  color: #ffffff;
+}
+
+#title-slide .subtitle {
+  color: #65d1ca;
+}
+
+#title-slide .quarto-title-author-name,
+#title-slide .author {
+  color: #ffffff;
+}
+
+#title-slide .date {
+  color: #cbd5e1;
+}
+
+/* Decorative accent above the title */
+
+#title-slide .title::before {
+  content: "";
+  display: block;
+  width: 100px;
+  height: 6px;
+  background-color: #65d1ca;
+  margin-bottom: 30px;
+}
+
+/* Content spacing refinements */
+
+.takeaway {
+  margin-bottom: 25px;
+}
+
+.metric-card {
+  min-height: 145px;
+}
+
+/* Compact layout for Slide 2 */
+
+.data-slide .metric-card {
+  min-height: 65px;
+  padding: 5px 12px;
+}
+
+.data-slide .metric-number {
+  font-size: 1.5em;
+}
+
+.data-slide .metric-card p {
+  margin: 5px 0;
+}
+
+.data-slide h3 {
+  font-size: 1.05em;
+  margin-top: 15px;
+  margin-bottom: 10px;
+}
+
+.data-slide li {
+  font-size: 0.85em;
+  line-height: 1.3;
+  margin-bottom: 10px;
+}
+
+.data-slide .takeaway {
+  font-size: 0.8em;
+  padding: 10px 15px;
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.data-slide .takeaway p {
+  margin: 4px 0;
+}
+
+.data-slide figcaption {
+  display: none;
+}
+
+.data-slide figure {
+  margin: 0;
+}
+
+/* Exploration slide */
+
+.exploration-slide h3 {
+  font-size: 1em;
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.exploration-slide .column {
+  font-size: 0.8em;
+}
+
+.exploration-slide .column p {
+  line-height: 1.3;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.exploration-slide figure {
+  margin: 0;
+}
+
+.exploration-slide figcaption {
+  display: none;
+}
+
+.exploration-slide img {
+  max-height: 250px;
+  object-fit: contain;
+}
+
+.exploration-slide .column .takeaway {
+  text-align: center;
+  padding: 6px 10px;
+  font-size: 0.9em;
+  margin: 8px 0;
+}
+
+.exploration-slide .takeaway p {
+  margin: 4px 0;
+}
+
+.exploration-slide > .takeaway {
+  font-size: 0.75em;
+  padding: 10px 15px;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+/* Align modeling decision boxes */
+
+.exploration-slide .column > p {
+  min-height: 95px;
+}
+
+.exploration-slide .column .takeaway {
+  margin-top: 8px;
+}
+
+
+/* ========================================
+   SLIDE 4 - MODEL DEVELOPMENT
+   ======================================== */
+
+.model-design-slide h3 {
+  font-size: 1em;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+/* Training and testing split */
+
+.model-design-slide .split-bar {
+  display: flex;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.model-design-slide .training-bar {
+  flex: 8;
+  background: #167e83;
+  color: white;
+  text-align: center;
+  padding: 8px;
+}
+
+.model-design-slide .testing-bar {
+  flex: 2;
+  background: #17354a;
+  color: white;
+  text-align: center;
+  padding: 8px;
+}
+
+.model-design-slide .split-bar strong {
+  color: white;
+}
+
+.model-design-slide .split-bar p {
+  font-size: 0.8em;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+/* Recipe comparison table */
+
+.model-design-slide table {
+  font-size: 0.65em;
+  margin-top: 5px;
+}
+
+.model-design-slide table th,
+.model-design-slide table td {
+  padding: 8px;
+}
+
+/* Model descriptions */
+
+.model-design-slide li {
+  font-size: 0.8em;
+  line-height: 1.25;
+  margin-bottom: 10px;
+}
+
+/* Supporting explanations */
+
+.model-design-slide .small-note {
+  font-size: 0.65em;
+  color: #475569;
+  line-height: 1.3;
+  margin: 8px 0;
+}
+
+.model-design-slide .small-note p {
+  margin: 5px 0;
+}
+
+/* Final takeaway */
+
+.model-design-slide .takeaway {
+  text-align: center;
+  font-size: 0.95em;
+  padding: 10px 15px;
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+.model-design-slide .takeaway p {
+  margin: 4px 0;
+}
+
+
+/* Revised recipe comparison */
+
+.model-design-slide table {
+  font-size: 0.62em;
+  line-height: 1.25;
+  margin-top: 5px;
+}
+
+.model-design-slide table th,
+.model-design-slide table td {
+  padding: 6px;
+  vertical-align: top;
+}
+
+.model-design-slide table tbody tr:last-child {
+  background-color: #e5f1f2;
+}
+
+.model-design-slide table tbody tr:last-child td:first-child {
+  color: #167e83;
+  font-weight: 700;
+}
+
+/* Recipe table column widths */
+
+.model-design-slide table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.model-design-slide table th:nth-child(1),
+.model-design-slide table td:nth-child(1) {
+  width: 23% !important;
+  text-align: left;
+}
+
+.model-design-slide table th:nth-child(2),
+.model-design-slide table td:nth-child(2) {
+  width: 77% !important;
+  text-align: left;
+}
+
+.model-design-slide table th,
+.model-design-slide table td {
+  padding: 8px 10px;
+  vertical-align: top;
+  line-height: 1.3;
+}
+
+/* Model development column alignment */
+
+.model-design-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+}
+
+.model-design-slide .column:first-child {
+  flex: 0 0 60%;
+}
+
+.model-design-slide .column:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.model-design-slide .column ul {
+  margin-top: 8px;
+  margin-left: 20px;
+}
+
+.model-design-slide .small-note {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+.model-design-slide .takeaway {
+  padding: 8px 12px;
+  margin-top: 8px;
+}
+
+/* Final recipe table alignment */
+
+.model-design-slide table col:first-child {
+  width: 23% !important;
+}
+
+.model-design-slide table col:nth-child(2) {
+  width: 77% !important;
+}
+
+.model-design-slide table th,
+.model-design-slide table td {
+  padding: 5px 8px;
+  line-height: 1.2;
+}
+
+/* Compact model development layout */
+
+.model-design-slide h3 {
+  margin-top: 5px;
+  margin-bottom: 6px;
+}
+
+.model-design-slide .training-bar,
+.model-design-slide .testing-bar {
+  padding: 4px 8px;
+}
+
+.model-design-slide .small-note {
+  margin: 5px 0;
+  line-height: 1.2;
+}
+
+.model-design-slide .small-note p {
+  margin: 3px 0;
+}
+
+.model-design-slide li {
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.model-design-slide .takeaway {
+  padding: 6px 12px;
+  margin-top: 6px;
+  font-size: 0.8em;
+}
+
+.model-design-slide .takeaway p {
+  margin: 3px 0;
+}
+
+
+/* ========================================
+   SLIDE 5 - MODEL COMPARISON
+   ======================================== */
+
+.model-comparison-slide h3 {
+  font-size: 1em;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+.model-comparison-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.model-comparison-slide table {
+  width: 100%;
+  font-size: 0.65em;
+  table-layout: auto;
+}
+
+.model-comparison-slide table th,
+.model-comparison-slide table td {
+  padding: 8px 6px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.model-comparison-slide table tbody tr:nth-child(2) {
+  background-color: #d8ebeb;
+  font-weight: 700;
+}
+
+.model-comparison-slide .small-note {
+  font-size: 0.65em;
+  line-height: 1.25;
+  color: #475569;
+  margin-top: 12px;
+}
+
+.model-comparison-slide .small-note p {
+  margin: 5px 0;
+}
+
+.model-comparison-slide .metric-card {
+  min-height: 65px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.model-comparison-slide .metric-number {
+  font-size: 1.5em;
+}
+
+.model-comparison-slide .metric-label {
+  font-size: 0.65em;
+}
+
+.model-comparison-slide .metric-card p {
+  margin: 4px 0;
+}
+
+.model-comparison-slide .takeaway {
+  font-size: 0.8em;
+  padding: 10px 15px;
+  margin-top: 10px;
+}
+
+.model-comparison-slide .takeaway p {
+  margin: 4px 0;
+}
+
+/* Slide 5 - Final alignment */
+
+.model-comparison-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.model-comparison-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.model-comparison-slide h3 {
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+/* Compact comparison table */
+
+.model-comparison-slide table {
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.model-comparison-slide table th,
+.model-comparison-slide table td {
+  padding: 6px;
+  line-height: 1.2;
+}
+
+/* Compact KPI cards */
+
+.model-comparison-slide .metric-card {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.model-comparison-slide .metric-number {
+  font-size: 1.35em;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+
+.model-comparison-slide .metric-label {
+  font-size: 0.65em;
+  margin: 4px 0;
+}
+
+.model-comparison-slide .metric-card p {
+  margin: 3px 0;
+}
+
+/* Supporting notes */
+
+.model-comparison-slide .small-note {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* Final takeaway */
+
+.model-comparison-slide .takeaway {
+  font-size: 0.75em;
+  line-height: 1.25;
+  padding: 8px 12px;
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.model-comparison-slide .takeaway p {
+  margin: 4px 0;
+}
+
+/* Slide 7: Model Interpretation */
+
+.model-interpretation-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.model-interpretation-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.model-interpretation-slide h3 {
+  margin-top: 5px;
+  margin-bottom: 8px;
+  color: #167e83;
+}
+
+.model-interpretation-slide .driver-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #167e83;
+  border-radius: 7px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 0.65em;
+  line-height: 1.3;
+}
+
+.model-interpretation-slide .driver-card p {
+  margin: 4px 0;
+}
+
+.model-interpretation-slide .driver-number {
+  font-size: 1.65em;
+  font-weight: 700;
+  color: #167e83;
+  margin: 4px 0;
+}
+
+.model-interpretation-slide .importance-summary {
+  background: #e5f0f1;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.75em;
+  margin-bottom: 6px;
+}
+
+.model-interpretation-slide a {
+  font-size: 0.65em;
+}
+
+.model-interpretation-slide .takeaway {
+  font-size: 0.75em;
+  line-height: 1.25;
+  padding: 8px 12px;
+  margin-top: 10px;
+}
+
+.model-interpretation-slide .takeaway p {
+  margin: 4px 0;
+}
+
+
+/* Slide 7: Compact layout adjustments */
+
+.model-interpretation-slide > p {
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 0.85em;
+}
+
+.model-interpretation-slide h3 {
+  margin-top: 3px;
+  margin-bottom: 5px;
+}
+
+.model-interpretation-slide .driver-card {
+  padding: 6px 10px;
+  margin-bottom: 6px;
+  font-size: 0.62em;
+  line-height: 1.2;
+}
+
+.model-interpretation-slide .driver-card p {
+  margin: 3px 0;
+}
+
+.model-interpretation-slide .driver-number {
+  font-size: 1.5em;
+  margin: 3px 0;
+  line-height: 1.2;
+}
+
+.model-interpretation-slide .importance-summary {
+  padding: 6px 10px;
+  font-size: 0.65em;
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+.model-interpretation-slide .importance-summary p {
+  margin: 3px 0;
+}
+
+.model-interpretation-slide .takeaway {
+  font-size: 0.68em;
+  line-height: 1.2;
+  padding: 7px 10px;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.model-interpretation-slide .takeaway p {
+  margin: 3px 0;
+}
+
+/* Slide 7: Final spacing */
+
+.model-interpretation-slide .driver-card {
+  padding: 6px 10px;
+  margin-bottom: 5px;
+}
+
+.model-interpretation-slide .driver-number {
+  margin: 2px 0;
+}
+
+.model-interpretation-slide .takeaway {
+  margin-top: 6px;
+  padding: 7px 10px;
+}
+
+.model-interpretation-slide .column > p {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+/* Slide 8: Model Diagnostics */
+
+.model-diagnostics-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.model-diagnostics-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.model-diagnostics-slide > p {
+  font-size: 0.85em;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.model-diagnostics-slide h3 {
+  color: #167e83;
+  margin-top: 3px;
+  margin-bottom: 5px;
+}
+
+.model-diagnostics-slide img {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  margin: 0;
+  border: 1px solid #dce5eb;
+  border-radius: 5px;
+}
+
+.model-diagnostics-slide figure {
+  margin: 0;
+}
+
+.model-diagnostics-slide .diagnostic-insight {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #167e83;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.65em;
+  line-height: 1.25;
+  margin-top: 5px;
+}
+
+.model-diagnostics-slide .diagnostic-insight p {
+  margin: 3px 0;
+}
+
+.model-diagnostics-slide .diagnostic-source {
+  font-size: 0.55em;
+  color: #64748b;
+  margin: 5px 0;
+}
+
+.model-diagnostics-slide .diagnostic-source p {
+  margin: 3px 0;
+}
+
+.model-diagnostics-slide .takeaway {
+  font-size: 0.68em;
+  line-height: 1.25;
+  padding: 7px 10px;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.model-diagnostics-slide .takeaway p {
+  margin: 3px 0;
+}
+/* Slide 8: Final alignment adjustments */
+
+.model-diagnostics-slide > p {
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.model-diagnostics-slide h3 {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.model-diagnostics-slide img {
+  display: block;
+  width: auto !important;
+  max-width: 100%;
+  max-height: 285px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto;
+  border: none;
+  border-radius: 4px;
+}
+
+.model-diagnostics-slide figure,
+.model-diagnostics-slide .quarto-figure,
+.model-diagnostics-slide .quarto-figure > figure {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.model-diagnostics-slide .column > p {
+  margin: 4px 0;
+}
+
+.model-diagnostics-slide .diagnostic-insight {
+  padding: 6px 10px;
+  font-size: 0.62em;
+  line-height: 1.2;
+  margin-top: 4px;
+  min-height: 80px;
+  box-sizing: border-box;
+}
+
+
+/* Slide 9: The Model at Work */
+
+.model-example-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.model-example-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.model-example-slide > p {
+  font-size: 0.85em;
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+.model-example-slide h3 {
+  color: #167e83;
+  margin-top: 5px;
+  margin-bottom: 6px;
+}
+
+.model-example-slide table {
+  width: 100%;
+  font-size: 0.65em;
+  margin: 5px 0;
+}
+
+.model-example-slide table th {
+  background: #17354a;
+  color: white;
+  padding: 7px 9px;
+}
+
+.model-example-slide table td {
+  padding: 7px 9px;
+  line-height: 1.2;
+}
+
+.model-example-slide table tbody tr:nth-child(even) {
+  background: #e8eff1;
+}
+
+.model-example-slide .prediction-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-top: 4px solid #167e83;
+  border-radius: 7px;
+  text-align: center;
+  padding: 10px;
+  font-size: 0.65em;
+  margin-bottom: 8px;
+}
+
+.model-example-slide .prediction-number {
+  font-size: 2.5em;
+  font-weight: 700;
+  color: #167e83;
+  line-height: 1.2;
+}
+
+.model-example-slide .result-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-radius: 7px;
+  text-align: center;
+  padding: 8px;
+  font-size: 0.62em;
+  margin-bottom: 8px;
+}
+
+.model-example-slide .result-number {
+  font-size: 1.7em;
+  font-weight: 700;
+  color: #17354a;
+}
+
+.model-example-slide .prediction-card p,
+.model-example-slide .result-card p {
+  margin: 3px 0;
+}
+
+.model-example-slide ul {
+  font-size: 0.68em;
+  line-height: 1.3;
+  margin-top: 5px;
+}
+
+.model-example-slide li {
+  margin-bottom: 5px;
+}
+
+.model-example-slide .example-note {
+  font-size: 0.58em;
+  line-height: 1.25;
+  color: #64748b;
+  margin-top: 6px;
+}
+
+.model-example-slide .takeaway {
+  font-size: 0.68em;
+  line-height: 1.25;
+  padding: 7px 10px;
+  margin-top: 8px;
+}
+
+.model-example-slide .takeaway p {
+  margin: 3px 0;
+}
+.model-diagnostics-slide .diagnostic-insight p {
+  margin: 3px 0;
+}
+
+.model-diagnostics-slide .diagnostic-source {
+  font-size: 0.52em;
+  margin: 4px 0;
+}
+
+.model-diagnostics-slide .takeaway {
+  font-size: 0.65em;
+  line-height: 1.2;
+  padding: 6px 10px;
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+
+/* Slide 10: Recommendations and Limitations */
+
+.recommendation-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.recommendation-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.recommendation-slide > p {
+  font-size: 0.85em;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+.recommendation-slide h3 {
+  color: #167e83;
+  margin-top: 8px;
+  margin-bottom: 6px;
+}
+
+/* Primary recommendation */
+
+.recommendation-slide .recommendation-banner {
+  background: #e5eff0;
+  border-left: 4px solid #167e83;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.72em;
+  margin-bottom: 8px;
+}
+
+.recommendation-slide .recommendation-banner p {
+  margin: 4px 0;
+}
+
+.recommendation-slide .recommendation-banner .column {
+  text-align: center;
+  font-size: 0.85em;
+}
+
+.recommendation-slide .benchmark-number {
+  color: #167e83;
+  font-size: 1.9em;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 5px;
+}
+
+/* Recommended actions */
+
+.recommendation-slide .action-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #167e83;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.63em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+/* Limitations */
+
+.recommendation-slide .limitation-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #64748b;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.63em;
+  line-height: 1.25;
+  margin-bottom: 6px;
+}
+
+.recommendation-slide .action-card p,
+.recommendation-slide .limitation-card p {
+  margin: 3px 0;
+}
+
+/* Website reference */
+
+.recommendation-slide .recommendation-source {
+  font-size: 0.55em;
+  margin: 4px 0;
+}
+
+.recommendation-slide .recommendation-source p {
+  margin: 3px 0;
+}
+
+/* Final takeaway */
+
+.recommendation-slide .takeaway {
+  font-size: 0.68em;
+  line-height: 1.25;
+  padding: 7px 10px;
+  margin-top: 5px;
+  margin-bottom: 0;
+}
+
+.recommendation-slide .takeaway p {
+  margin: 3px 0;
+}
+
+
+/* Slide 11: Reproducibility and AI Use */
+
+.reproducibility-slide .columns {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.reproducibility-slide .column {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.reproducibility-slide > p {
+  font-size: 0.85em;
+  margin-top: 6px;
+  margin-bottom: 12px;
+}
+
+.reproducibility-slide h3 {
+  color: #167e83;
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+/* Research and AI disclosure cards */
+
+.reproducibility-slide .research-card {
+  background: #ffffff;
+  border: 1px solid #dce5eb;
+  border-left: 4px solid #167e83;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.68em;
+  line-height: 1.3;
+  margin-bottom: 10px;
+  min-height: 105px;
+  box-sizing: border-box;
+}
+
+.reproducibility-slide .research-card p {
+  margin: 4px 0;
+}
+
+/* Website and GitHub links */
+
+.reproducibility-slide .resource-card {
+  background: #e5eff0;
+  border: 1px solid #dce5eb;
+  border-radius: 6px;
+  padding: 10px 12px;
+  text-align: center;
+  font-size: 0.68em;
+  line-height: 1.25;
+  margin-top: 8px;
+}
+
+.reproducibility-slide .resource-card h3 {
+  margin: 4px 0 8px;
+  font-size: 1.35em;
+}
+
+.reproducibility-slide .resource-card p {
+  margin: 4px 0;
+}
+
+.reproducibility-slide .resource-card a {
+  color: #167e83;
+  font-weight: 700;
+}
+
+/* Closing message */
+
+.reproducibility-slide .closing-message {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.reproducibility-slide .closing-message h2 {
+  color: #17354a;
+  font-size: 1.5em;
+  font-weight: 700;
+  border: none;
+  padding: 0;
+  margin: 5px 0;
+}
+
+.reproducibility-slide .closing-message p {
+  color: #167e83;
+  font-size: 0.85em;
+  margin: 5px 0;
+}
+.reproducibility-slide .resource-card strong {
+  display: block;
+  font-size: 1.35em;
+  color: #167e83;
+  margin-bottom: 8px;
+}
+
+.reproducibility-slide .closing-message strong {
+  display: block;
+  font-size: 1.8em;
+  color: #17354a;
+  font-weight: 700;
+}
+
+/* Slide 11: Final alignment adjustments */
+
+.reproducibility-slide > p {
+  font-size: 0.80em;
+  margin-top: 5px;
+  margin-bottom: 8px;
+}
+
+.reproducibility-slide h3 {
+  margin-top: 5px;
+  margin-bottom: 6px;
+}
+
+/* Equal-height research cards */
+
+.reproducibility-slide .research-card {
+  height: 135px;
+  min-height: 0;
+  padding: 8px 10px;
+  font-size: 0.63em;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.reproducibility-slide .research-card p {
+  margin: 4px 0;
+}
+
+/* Compact resource cards */
+
+.reproducibility-slide .resource-card {
+  padding: 8px 10px;
+  margin-top: 4px;
+  font-size: 0.63em;
+  line-height: 1.25;
+}
+
+.reproducibility-slide .resource-card strong {
+  font-size: 1.30em;
+  margin-bottom: 5px;
+}
+
+.reproducibility-slide .resource-card p {
+  margin: 4px 0;
+}
+
+/* Compact closing message */
+
+.reproducibility-slide .closing-message {
+  margin-top: 12px;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.reproducibility-slide .closing-message strong {
+  font-size: 1.35em;
+  line-height: 1.15;
+  color: #17354a;
+}
+
+.reproducibility-slide .closing-message p {
+  font-size: 0.75em;
+  line-height: 1.2;
+  margin: 4px 0;
+}

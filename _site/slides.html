@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/tabby.min.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.18">
+
+  <meta name="author" content="Akshata Pai">
+  <title>Court Resolution Analytics – Predicting Case Resolution Time in Indian District Courts</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="slides.css">
+  <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-color="#17354a" class="quarto-title-block center">
+  <h1 class="title">Predicting Case Resolution Time in Indian District Courts</h1>
+  <p class="subtitle">OMIS 681 | Machine Learning for Business</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Akshata Pai
+</div>
+</div>
+</div>
+
+</section>
+<section id="the-question" class="slide level2">
+<h2>The Question</h2>
+<h3 id="how-long-will-a-court-case-take">How long will a court case take?</h3>
+<p>Some cases take days, while others take months or even years.</p>
+<div class="columns">
+<div class="column" style="width:32%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>196 days</p>
+</div>
+<div class="metric-label">
+<p>All resolved cases</p>
+</div>
+</div>
+</div><div class="column" style="width:36%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>528 days</p>
+</div>
+<div class="metric-label">
+<p>Civil disputes</p>
+</div>
+</div>
+</div><div class="column" style="width:32%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>9 days</p>
+</div>
+<div class="metric-label">
+<p>Bail requests</p>
+</div>
+</div>
+</div></div>
+<div style="text-align:center; font-size:0.65em; color:#64748b;">
+<p>Historical median resolution times</p>
+</div>
+<div class="takeaway">
+<p><strong>Can we predict how long a case will take using information available when it is filed?</strong></p>
+</div>
+<div class="columns">
+<div class="column" style="width:34%;">
+<h3 id="what-we-predict">What we predict</h3>
+<p>Days from filing to decision.</p>
+</div><div class="column" style="width:30%;">
+<h3 id="who-uses-it">Who uses it</h3>
+<p>Court administrators.</p>
+</div><div class="column" style="width:36%;">
+<h3 id="why-it-matters">Why it matters</h3>
+<p>Case monitoring and planning.</p>
+</div></div>
+<aside class="notes">
+<p>Imagine filing a case in court without knowing how long it will take to reach a decision.</p>
+<p>In our historical data, half of the resolved cases took 196 days or less.</p>
+<p>However, this varies considerably by case type. Civil disputes had a median duration of 528 days, while bail requests had a median of just 9 days.</p>
+<p>This led to my research question: can we use information available when a case is first filed to predict how long it might take to resolve?</p>
+<p>The intended users are court administrators who could use these estimates to support case monitoring and planning.</p>
+<p>We are predicting the time taken to reach a recorded decision, not what the decision will be.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-data-in-one-slide" class="slide level2 data-slide">
+<h2>The Data in One Slide</h2>
+<div class="columns">
+<div class="column" style="width:33%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>899,987</p>
+</div>
+<div class="metric-label">
+<p>Resolved court cases</p>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>39</p>
+</div>
+<div class="metric-label">
+<p>Data fields</p>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<div class="metric-card">
+<div class="metric-number">
+<p>2010–2018</p>
+</div>
+<div class="metric-label">
+<p>Filing years</p>
+</div>
+</div>
+</div></div>
+<div class="columns">
+<div class="column" style="width:49%;">
+<h3 id="how-we-prepared-the-data">How we prepared the data</h3>
+<ul>
+<li><p><strong>Record quality:</strong> No duplicate case IDs or negative durations.</p></li>
+<li><p><strong>Inconsistent labels:</strong> Hoshiarpurr vs.&nbsp;Hoshiarpur (same district).</p></li>
+<li><p><strong>Gender codes:</strong> <code>-9998</code> and <code>-9999</code> converted to missing values.</p></li>
+</ul>
+</div><div class="column" style="width:49%;">
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-slide-duration" class="quarto-float quarto-figure quarto-figure-center" width="100%">
+<figure class="quarto-float quarto-float-fig">
+<div aria-describedby="fig-slide-duration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img data-src="slides_files/figure-revealjs/fig-slide-duration-1.png" id="fig-slide-duration" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-slide-duration-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="takeaway">
+<p><strong>Resolution time (days) = Decision date − Filing date</strong></p>
+<p>Decision date is used to calculate duration, not to predict it.</p>
+</div>
+<aside class="notes">
+<p>The dataset contains nearly 900,000 resolved court cases filed between 2010 and 2018.</p>
+<p>Each row represents one court case.</p>
+<p>Before building the models, I checked the quality of the data and found no duplicate case IDs or negative resolution times.</p>
+<p>I also identified inconsistent district names. For example, Hoshiarpurr and Hoshiarpur refer to the same district.</p>
+<p>Another issue was that some gender information was recorded using special numerical codes, such as -9998 and -9999.</p>
+<p>I converted these codes into missing values rather than treating them as actual numbers or assuming a person’s gender.</p>
+<p>The chart shows that many cases were resolved quickly, while some took considerably longer.</p>
+<p>Finally, I excluded the decision date from the predictors because it would not be known when a new case is filed.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-the-exploration-found" class="slide level2 exploration-slide">
+<h2>What the Exploration Found</h2>
+<div class="columns">
+<div class="column" style="width:32%;">
+<h3 id="case-type-matters">1. Case type matters</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slides_files/figure-revealjs/slide-case-type-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Civil disputes take nearly <strong>59 times as long</strong> as bail requests at the median.</p>
+<div class="takeaway">
+<p><strong>Include case type</strong></p>
+</div>
+</div><div class="column" style="width:33%;">
+<h3 id="filing-year-matters">2. Filing year matters</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slides_files/figure-revealjs/slide-filing-year-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Median duration dropped from <strong>921 days in 2010 to 15 days in 2018</strong>.</p>
+<div class="takeaway">
+<p><strong>Include filing year</strong></p>
+</div>
+</div><div class="column" style="width:33%;">
+<h3 id="location-matters">3. Location matters</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slides_files/figure-revealjs/slide-state-duration-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Median duration ranges from <strong>28 to 507 days</strong> across states with at least 1,000 cases.</p>
+<div class="takeaway">
+<p><strong>Include location</strong></p>
+</div>
+</div></div>
+<div class="takeaway">
+<p><strong>Important:</strong> Cases filed in later years had less time to reach a decision. Shorter recorded durations do not necessarily mean better court performance.</p>
+</div>
+<aside class="notes">
+<p>Three findings from the exploration helped me decide which information to include in the models.</p>
+<p>First, case type makes a substantial difference. Civil disputes had a median duration of 528 days, compared with just 9 days for bail requests.</p>
+<p>However, around 62 percent of cases fall into the Other or Unclassified category, which limits how precisely we can compare case types.</p>
+<p>Second, cases filed in later years appear to finish sooner. But these cases had less time to reach a decision, and our dataset includes only resolved cases.</p>
+<p>Therefore, this pattern does not necessarily mean that courts became more efficient.</p>
+<p>Third, resolution times differ across states. The chart compares the two lowest and two highest state medians among states with at least 1,000 sampled cases.</p>
+<p>These differences may reflect differences in the types of cases handled, rather than the performance of individual courts.</p>
+<p>Together, these findings motivated me to include case type, filing year and location in the models.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-the-models-were-built" class="slide level2 model-design-slide">
+<h2>How the Models Were Built</h2>
+<h3 id="divide-the-data">1. Divide the data</h3>
+<div class="split-bar">
+<div class="training-bar">
+<p><strong>80% Training</strong></p>
+<p>Learn from past cases</p>
+</div>
+<div class="testing-bar">
+<p><strong>20% Testing</strong></p>
+<p>Evaluate predictions</p>
+</div>
+</div>
+<div class="small-note">
+<p>Five-fold cross-validation during training. Same held-out test data for final evaluation.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:60%;">
+<h3 id="four-sets-of-inputs-recipes">2. Four sets of inputs (recipes)</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Recipe</th>
+<th style="text-align: left;">Information included</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Easy</strong></td>
+<td style="text-align: left;">Filing year, State, Case type</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Medium</strong></td>
+<td style="text-align: left;">Easy,replacing State with State–District. Adds filing month, weekday and criminal status.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Hard</strong></td>
+<td style="text-align: left;">Medium + Law name, legal section format, bail eligibility, number of legal sections, judge position, court name and detailed case type.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Experimental</strong></td>
+<td style="text-align: left;">Hard + Gender of defendant, petitioner and their respective lawyers.</td>
+</tr>
+</tbody>
+</table>
+<div class="small-note">
+<p>Experimental recipe: approximately 100,000 training cases to reduce computing demands.</p>
+</div>
+</div><div class="column" style="width:38%;">
+<h3 id="four-prediction-methods">3. Four prediction methods</h3>
+<ul>
+<li><p><strong>Linear Regression:</strong> Simple starting model.</p></li>
+<li><p><strong>Ridge Regression:</strong> Reduces overly large effects.</p></li>
+<li><p><strong>Lasso Regression:</strong> Can remove less useful inputs.</p></li>
+<li><p><strong>Decision Tree:</strong> Learns different patterns using rules.</p></li>
+</ul>
+</div></div>
+<div class="small-note">
+<p><strong>Target preparation:</strong> Reduced the influence of extreme durations using a log transformation. Predictions were converted back into days.</p>
+</div>
+<div class="takeaway">
+<p><strong>16 configurations tested</strong></p>
+</div>
+<aside class="notes">
+<p>After exploring the data, I divided the modeling dataset into two parts.</p>
+<p>Approximately 80 percent was used to train the models, while the remaining 20 percent was kept separate for final testing.</p>
+<p>During training, I used five-fold cross-validation. This means the training data was divided into five groups, and each group was used once to validate the model.</p>
+<p>I created four recipes. A recipe defines which information the model receives and how that information is prepared.</p>
+<p>The Easy recipe used three inputs. The Medium recipe increased this to six, the Hard recipe used thirteen, and the Experimental recipe included seventeen inputs.</p>
+<p>The Experimental recipe included four cleaned gender fields. Because it was more computationally demanding, I used approximately 100,000 training cases for experimental modeling.</p>
+<p>However, the same held-out test dataset was used for final evaluation.</p>
+<p>I tested four prediction methods.</p>
+<p>Linear Regression provided a simple starting point. Ridge helped control overly large coefficients. Lasso could reduce some coefficients to zero. Decision Trees allowed the model to learn different patterns through a series of rules.</p>
+<p>Because resolution times were highly skewed, I used log1p to transform the target while retaining cases with zero-day durations.</p>
+<p>The predictions were then converted back into days using expm1.</p>
+<p>Combining four recipes with four prediction methods gave me sixteen model configurations to compare.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="which-model-to-trust" class="slide level2 model-comparison-slide">
+<h2>Which Model to Trust</h2>
+<p>16 configurations tested on the same unseen cases.</p>
+<div class="columns">
+<div class="column" style="width:62%;">
+<h3 id="top-5-model-configurations">Top 5 Model Configurations</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rank</th>
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Recipe</th>
+<th style="text-align: right;">MAE (days)</th>
+<th style="text-align: right;">RMSE (days)</th>
+<th style="text-align: right;">R²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">Median Baseline</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: right;">394.86</td>
+<td style="text-align: right;">627.73</td>
+<td style="text-align: right;">-0.177</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">Experimental</td>
+<td style="text-align: right;">313.67</td>
+<td style="text-align: right;">525.29</td>
+<td style="text-align: right;">0.176</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">Hard</td>
+<td style="text-align: right;">320.71</td>
+<td style="text-align: right;">532.14</td>
+<td style="text-align: right;">0.154</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">Easy</td>
+<td style="text-align: right;">329.09</td>
+<td style="text-align: right;">544.72</td>
+<td style="text-align: right;">0.113</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Lasso Regression</td>
+<td style="text-align: left;">Experimental</td>
+<td style="text-align: right;">329.35</td>
+<td style="text-align: right;">550.47</td>
+<td style="text-align: right;">0.095</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Ridge Regression</td>
+<td style="text-align: left;">Experimental</td>
+<td style="text-align: right;">330.24</td>
+<td style="text-align: right;">558.30</td>
+<td style="text-align: right;">0.069</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="small-note">
+<p><strong>Baseline:</strong> Predicts the training median of 196 days for every case.</p>
+<p><a href="modelling.html">View all 16 configurations</a></p>
+</div>
+</div><div class="column" style="width:34%;">
+<h3 id="selected-model">Selected model</h3>
+<div class="metric-card">
+<div class="metric-number">
+<p>314 days</p>
+</div>
+<div class="metric-label">
+<p>Average absolute error (MAE)</p>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-number">
+<p>525 days</p>
+</div>
+<div class="metric-label">
+<p>Larger-error measure (RMSE)</p>
+</div>
+</div>
+<div class="metric-card">
+<div class="metric-number">
+<p>17.6%</p>
+</div>
+<div class="metric-label">
+<p>Variation explained (R²)</p>
+</div>
+</div>
+</div></div>
+<div class="takeaway">
+<p><strong>Best performer: Experimental + Decision Tree</strong></p>
+<p>20.6% lower average absolute error than the baseline, but not reliable enough to predict exact case completion dates.</p>
+</div>
+<aside class="notes">
+<p>After training sixteen model configurations, I compared their performance using the same unseen testing dataset.</p>
+<p>I also included a simple baseline that predicts the training median duration for every case.</p>
+<p>This helps us understand whether machine learning provides an improvement over a simple prediction.</p>
+<p>The table shows the best-performing recipe for each of the four prediction methods.</p>
+<p>I used MAE as my primary selection metric because it expresses prediction errors directly in days.</p>
+<p>The Experimental Decision Tree achieved the lowest MAE among the sixteen configurations.</p>
+<p>However, its predictions were still off by approximately 314 days on average in absolute terms.</p>
+<p>The RMSE was approximately 525 days, indicating that larger prediction errors remain a concern.</p>
+<p>The traditional predictive R-squared was approximately 17.6 percent.</p>
+<p>This means that the model captures some variation in case resolution times, but much of the variation remains unexplained.</p>
+<p>Although this was our best-performing machine learning model, it did not achieve the accuracy we initially hoped for.</p>
+<p>I would therefore use it to explore patterns rather than promise an exact completion date for an individual court case.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="what-the-model-says" class="slide level2 model-interpretation-slide">
+<h2>What the Model Says</h2>
+<p>Filing year and legal characteristics dominate the model’s predictions.</p>
+<div class="columns">
+<div class="column" style="width:51%;">
+<h3 id="top-5-predictors">Top 5 Predictors</h3>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-1-1.png" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="importance-summary">
+<p><strong>70.1%</strong> of total model importance comes from the top five predictors.</p>
+</div>
+<p><a href="modelling.html">View full model interpretation</a></p>
+</div><div class="column" style="width:45%;">
+<h3 id="how-predictions-change">How Predictions Change</h3>
+<div class="driver-card">
+<p><strong>Filing year</strong></p>
+<div class="driver-number">
+<p>32 vs.&nbsp;194 days</p>
+</div>
+<p>Later filing-year cases have estimates 162 days shorter.</p>
+</div>
+<div class="driver-card">
+<p><strong>Bail applications</strong></p>
+<div class="driver-number">
+<p>12 vs.&nbsp;410 days</p>
+</div>
+<p>Estimated 398 days shorter than other cases within the earliest filing-year group.</p>
+</div>
+<div class="driver-card">
+<p><strong>Legal proceeding characteristics</strong></p>
+<div class="driver-number">
+<p>38.4%</p>
+</div>
+<p>Combined importance of three legal proceeding characteristics.</p>
+</div>
+</div></div>
+<div class="takeaway">
+<p><strong>Use case-specific resolution benchmarks.</strong></p>
+<p>Model estimates reflect predictive patterns, not proven causes of court delays.</p>
+</div>
+<aside class="notes">
+<p>The Decision Tree helps us understand which case characteristics provide the most useful predictive information.</p>
+<p>Filing year is the most important individual predictor, accounting for approximately 26 percent of total model importance.</p>
+<p>The top five predictors together account for approximately 70 percent of total importance.</p>
+<p>At the first tree split, later filing-year cases have a node estimate of approximately 32 days, compared with 194 days for earlier filing-year cases.</p>
+<p>However, this difference may partly reflect the shorter observation period available for recently filed cases.</p>
+<p>Within the earliest filing-year branch, bail applications have a node estimate of approximately 12 days, compared with 410 days for other cases.</p>
+<p>These are back-transformed estimates from the decision tree nodes, rather than historical averages or final predictions for every case.</p>
+<p>Detailed case type, applicable law and case category together account for approximately 38 percent of total variable importance.</p>
+<p>From a court administrator’s perspective, these findings support investigating different monitoring benchmarks for different types of legal proceedings.</p>
+<p>However, predictive importance does not establish causation.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="where-the-model-gets-it-wrong" class="slide level2 model-diagnostics-slide">
+<h2>Where the Model Gets It Wrong</h2>
+<p>The model increasingly underestimates long-running court cases.</p>
+<div class="columns">
+<div class="column" style="width:49%;">
+<h3 id="actual-vs.-predicted">Actual vs.&nbsp;Predicted</h3>
+<p><img data-src="outputs/figures/best_model_actual_vs_predicted.png" style="width:100.0%"></p>
+<div class="diagnostic-insight">
+<p><strong>Long-running cases are underestimated.</strong></p>
+<p>Most predictions stay below 1,000 days, even for cases lasting over 2,000 days.</p>
+</div>
+</div><div class="column" style="width:49%;">
+<h3 id="residuals-vs.-actual">Residuals vs.&nbsp;Actual</h3>
+<p><img data-src="outputs/figures/best_model_residuals.png" style="width:100.0%"></p>
+<div class="diagnostic-insight">
+<p><strong>Prediction errors grow with case duration.</strong></p>
+<p>Some long-running cases are underestimated by over 2,000 days.</p>
+</div>
+</div></div>
+<div class="diagnostic-source">
+<p>Experimental Decision Tree | 10,000 held-out observations | <a href="modelling.html">View detailed model diagnostics</a></p>
+</div>
+<div class="takeaway">
+<p><strong>Use the model for exploratory planning, not exact completion dates.</strong></p>
+<p>Long-running cases require additional monitoring and independent review.</p>
+</div>
+<aside class="notes">
+<p>Although the Experimental Decision Tree was our best-performing model, these two charts show why we need to be cautious about its predictions.</p>
+<p>Both charts display 10,000 held-out observations.</p>
+<p>In the first chart, the horizontal axis represents actual case duration, while the vertical axis represents predicted duration.</p>
+<p>The red dashed line represents perfect prediction. Points below this line indicate that the model predicted a shorter resolution time than what actually occurred.</p>
+<p>We can see that most predicted durations remain below 1,000 days, even when actual cases take more than 2,000 days to resolve.</p>
+<p>The horizontal bands occur because the Decision Tree assigns the same prediction to cases belonging to the same terminal node.</p>
+<p>The second chart shows the difference between actual and predicted resolution durations.</p>
+<p>A positive residual means the model underestimated the actual duration, while a negative residual means it overestimated the duration.</p>
+<p>For longer-running cases, residuals become increasingly positive. Some prediction errors exceed 2,000 days.</p>
+<p>This confirms that the model has difficulty capturing exceptionally long resolution durations.</p>
+<p>From a court administrator’s perspective, relying on these predictions alone could result in overly optimistic planning.</p>
+<p>The model should therefore be treated as an exploratory tool rather than a reliable system for predicting individual case completion dates.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="the-model-at-work" class="slide level2 model-example-slide">
+<h2>The Model at Work</h2>
+<p>A held-out Civil Suit demonstrates how the model could be used at the time of filing.</p>
+<div class="columns">
+<div class="column" style="width:47%;">
+<h3 id="example-court-case">Example Court Case</h3>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Characteristic</th>
+<th style="text-align: left;">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Case category</td>
+<td style="text-align: left;">Civil Suits</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Filing year</td>
+<td style="text-align: left;">2011</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Filing month</td>
+<td style="text-align: left;">Mar</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Filing weekday</td>
+<td style="text-align: left;">Thursday</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">State and district</td>
+<td style="text-align: left;">Kerala | Kozhikode</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Court</td>
+<td style="text-align: left;">Munsiffs Court-II</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Judge designation</td>
+<td style="text-align: left;">Munsiff</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Applicable law</td>
+<td style="text-align: left;">Not recorded</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="example-note">
+<p>All 17 predictors were supplied to the model, including missing values handled by the fitted recipe.</p>
+</div>
+</div><div class="column" style="width:49%;">
+<h3 id="model-prediction">Model Prediction</h3>
+<div class="prediction-card">
+<div class="prediction-number">
+<p>499 days</p>
+</div>
+<p>Estimated resolution duration</p>
+</div>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="result-card">
+<div class="result-number">
+<p>99 days</p>
+</div>
+<p>Actual duration</p>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="result-card">
+<div class="result-number">
+<p>400 days</p>
+</div>
+<p>Absolute error</p>
+</div>
+</div></div>
+<h3 id="what-should-the-court-do">What Should the Court Do?</h3>
+<ul>
+<li>Compare the estimate with similar Civil Suits.</li>
+<li>Use it as a preliminary planning reference.</li>
+<li>Review case-specific circumstances before making decisions.</li>
+</ul>
+</div></div>
+<div class="takeaway">
+<p><strong>A planning estimate, not a guaranteed resolution date.</strong></p>
+<p>This case was resolved approximately 400 days sooner than predicted.</p>
+</div>
+<aside class="notes">
+<p>To demonstrate how the model works in practice, I randomly selected a Civil Suit from the held-out test dataset using a fixed random seed.</p>
+<p>The case was filed in March 2011 in Kozhikode, Kerala, at Munsiffs Court-II.</p>
+<p>I supplied all 17 predictors required by the Experimental recipe to the saved fitted model.</p>
+<p>Some information, including the applicable law, was missing. The fitted recipe handled these missing values using its existing preprocessing steps.</p>
+<p>The model predicted approximately 499 days for resolution.</p>
+<p>However, the actual case was resolved in 99 days, resulting in an absolute prediction error of approximately 400 days.</p>
+<p>The actual duration was not supplied to the model and was retrieved only for comparison after prediction.</p>
+<p>This example demonstrates that the model can also substantially overestimate resolution duration.</p>
+<p>From a court administrator’s perspective, the estimate could serve as a preliminary reference, but it should be reviewed alongside comparable cases and other case-specific information.</p>
+<p>This is a retrospective demonstration using a historical held-out case, rather than a prediction for a genuinely new case.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="recommendations-and-limitations" class="slide level2 recommendation-slide">
+<h2>Recommendations and Limitations</h2>
+<p>Strengthen case monitoring before implementing predictive automation.</p>
+<div class="recommendation-banner">
+<p><strong>Primary recommendation: Use proceeding-specific resolution benchmarks.</strong></p>
+<div class="columns">
+<div class="column" style="width:32%;">
+<div class="benchmark-number">
+<p>528 days</p>
+</div>
+<p>Civil Suits — median duration</p>
+</div><div class="column" style="width:32%;">
+<div class="benchmark-number">
+<p>9 days</p>
+</div>
+<p>Bail Applications — median duration</p>
+</div><div class="column" style="width:32%;">
+<div class="benchmark-number">
+<p>59 times</p>
+</div>
+<p>Difference in median duration</p>
+</div></div>
+</div>
+<div class="columns">
+<div class="column" style="width:49%;">
+<h3 id="what-courts-should-do">What Courts Should Do</h3>
+<div class="action-card">
+<p><strong>1. Establish separate benchmarks</strong></p>
+<p>Monitor resolution durations by legal proceeding type.</p>
+</div>
+<div class="action-card">
+<p><strong>2. Review long-running cases</strong></p>
+<p>Identify cases exceeding comparable historical benchmarks for administrative review.</p>
+</div>
+<div class="action-card">
+<p><strong>3. Track performance</strong></p>
+<p>Monitor median and upper-quartile durations within comparable case groups.</p>
+</div>
+</div><div class="column" style="width:49%;">
+<h3 id="limitations-and-next-steps">Limitations and Next Steps</h3>
+<div class="limitation-card">
+<p><strong>1. Resolved cases only</strong></p>
+<p>Pending cases are excluded, and recent filing years have shorter observation periods.</p>
+<p><strong>Next step:</strong> Include pending cases and explore survival analysis.</p>
+</div>
+<div class="limitation-card">
+<p><strong>2. Limited prediction accuracy</strong></p>
+<p>The model explains only 17.6% of variation in resolution duration.</p>
+<p><strong>Next step:</strong> Collect additional case complexity, staffing and workload information. Validate on recent data.</p>
+</div>
+</div></div>
+<div class="recommendation-source">
+<p><a href="findings.html">View detailed findings and recommendations</a></p>
+</div>
+<div class="takeaway">
+<p><strong>Improve monitoring today. Validate predictive models before operational deployment.</strong></p>
+</div>
+<aside class="notes">
+<p>Based on our analysis, my primary recommendation is to introduce proceeding-specific resolution benchmarks.</p>
+<p>Civil Suits have a median resolution duration of approximately 528 days, compared with just 9 days for Bail Applications.</p>
+<p>This is approximately a 59-fold difference, demonstrating why a single resolution benchmark is not appropriate for every legal proceeding.</p>
+<p>Court administrators could begin by introducing separate monitoring reports for different proceeding types.</p>
+<p>They could review cases exceeding comparable historical benchmarks and monitor both median and upper-quartile resolution durations.</p>
+<p>These benchmarks should serve as administrative review references rather than mandatory legal deadlines.</p>
+<p>There are two major limitations to consider.</p>
+<p>First, our dataset includes only resolved cases. Unresolved cases are excluded, and more recent filing years have shorter observation periods.</p>
+<p>Future research should include pending cases and explore survival analysis, which can account for cases that have not yet been resolved.</p>
+<p>Second, the selected model explains only 17.6 percent of the variation in resolution duration, with an average absolute prediction error of approximately 314 days.</p>
+<p>Additional information about case complexity, procedural events, court staffing and pending workloads could provide a stronger foundation for future predictive models.</p>
+<p>Future models should also be validated on more recent cases before operational deployment.</p>
+<p>Overall, the immediate contribution of this research is better historical reporting and case monitoring, rather than automated decisions about individual court cases.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="reproducibility-and-ai-use" class="slide level2 reproducibility-slide">
+<h2>Reproducibility and AI Use</h2>
+<p>Transparent research, reproducible analysis and responsible AI use.</p>
+<div class="columns">
+<div class="column" style="width:49%;">
+<h3 id="reproducible-research">Reproducible Research</h3>
+<div class="research-card">
+<p><strong>Research workflow</strong></p>
+<p>R, tidymodels and Quarto were used for data preparation, exploratory analysis, predictive modeling and reporting.</p>
+</div>
+<div class="research-card">
+<p><strong>Model reproducibility</strong></p>
+<p>Fixed random seeds, saved model checkpoints and held-out test predictions support reproducibility without retraining models during presentation rendering.</p>
+</div>
+</div><div class="column" style="width:49%;">
+<h3 id="responsible-ai-use">Responsible AI Use</h3>
+<div class="research-card">
+<p><strong>How AI assisted</strong></p>
+<p>ChatGPT assisted with code development, debugging, visualization design, interpretation, documentation and presentation refinement.</p>
+</div>
+<div class="research-card">
+<p><strong>Researcher responsibility</strong></p>
+<p>I executed the analysis, reviewed model outputs, verified reported results and take responsibility for the methodology and conclusions.</p>
+</div>
+</div></div>
+<div class="columns">
+<div class="column" style="width:49%;">
+<div class="resource-card">
+<p><strong><a href="https://indian-court-case-analytics.netlify.app/">Research Website</a></strong></p>
+<p>Explore the complete analysis, methodology and findings.</p>
+</div>
+</div><div class="column" style="width:49%;">
+<div class="resource-card">
+<p><strong><a href="https://github.com/akspai2904/court-case-portfolio">GitHub Repository</a></strong></p>
+<p>Review the project source code and research workflow.</p>
+</div>
+</div></div>
+<div class="closing-message">
+<p><strong>Thank You</strong></p>
+<p>Questions &amp; Discussion</p>
+</div>
+<aside class="notes">
+<p>To support reproducibility, the project was developed using R, tidymodels and Quarto.</p>
+<p>The research website documents the data preparation, exploratory analysis, modeling methodology, results and recommendations.</p>
+<p>The GitHub repository contains the project source code and analytical workflow.</p>
+<p>Fixed random seeds and saved model checkpoints were used to support reproducibility.</p>
+<p>The presentation reuses existing analytical results and fitted models without retraining them.</p>
+<p>ChatGPT was used throughout the project to assist with code development, debugging, visualization design, interpretation, documentation and presentation preparation.</p>
+<p>I executed the analytical workflow, reviewed the outputs and verified the reported numerical results.</p>
+<p>I take responsibility for the research methodology, interpretation and conclusions.</p>
+<p>Thank you. I am happy to answer any questions.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 720,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    
+
+    <script>
+
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+
+      // slide changes (different for each slide format).
+
+      (function () {
+
+        // dispatch for htmlwidgets
+
+        function fireSlideEnter() {
+
+          const event = window.document.createEvent("Event");
+
+          event.initEvent("slideenter", true, true);
+
+          window.document.dispatchEvent(event);
+
+        }
+
+    
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+
+          fireSlideEnter();
+
+    
+
+          // dispatch for shiny
+
+          if (window.jQuery) {
+
+            if (previousSlide) {
+
+              window.jQuery(previousSlide).trigger("hidden");
+
+            }
+
+            if (currentSlide) {
+
+              window.jQuery(currentSlide).trigger("shown");
+
+            }
+
+          }
+
+        }
+
+    
+
+        // hookup for slidy
+
+        if (window.w3c_slidy) {
+
+          window.w3c_slidy.add_observer(function (slide_num) {
+
+            // slide_num starts at position 1
+
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+
+          });
+
+        }
+
+    
+
+      })();
+
+    </script>
+
+    
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

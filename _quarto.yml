@@ -8,6 +8,7 @@ project:
     - modelling.qmd
     - findings.qmd
     - about.qmd
+    - slides.qmd
 
 
 website:
@@ -25,6 +26,8 @@ website:
         text: Modeling
       - href: findings.qmd
         text: Findings
+      - href: slides.html
+        text: Presentation
       - href: about.qmd
         text: About
 
