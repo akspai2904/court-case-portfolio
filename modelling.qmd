@@ -1,4 +1,3 @@
-
 ---
 title: "Predictive Modeling"
 ---
@@ -56,51 +55,74 @@ stopifnot(
 )
 ```
 
+```{r}
+#| label: setup-model-performance-interpretation
+#| include: false
 
-## From Exploration to Prediction
+library(dplyr)
 
-Our exploratory analysis showed that court case resolution times vary considerably across filing years, states, courts, and case types. The distribution of case durations was also strongly right-skewed, with some cases taking substantially longer to resolve than others.
+model_comparison <- readRDS(
+  "data/checkpoints/model_comparison_16_final.rds"
+)
 
-These findings raised an important question:
+# Rank all configurations by MAE
+ranked_models <- model_comparison |>
+  arrange(mae, rmse)
 
-**Can historical case characteristics help us estimate how long a court case will take to resolve?**
+# Best overall configuration
+best_model <- ranked_models |>
+  slice(1)
 
-To investigate this question, we developed and evaluated regression models using R and the tidymodels framework.
+# Best configuration for each algorithm
+best_by_algorithm <- model_comparison |>
+  group_by(model) |>
+  arrange(mae, rmse, .by_group = TRUE) |>
+  slice(1) |>
+  ungroup()
 
+# Decision Tree results by recipe
+tree_results <- model_comparison |>
+  filter(model == "Decision Tree")
 
+# Best configuration for each recipe
+best_by_recipe <- model_comparison |>
+  group_by(recipe) |>
+  arrange(mae, rmse, .by_group = TRUE) |>
+  slice(1) |>
+  ungroup()
 
-## Preparing the Modeling Dataset
+# Best Linear Regression for comparison
+best_linear <- best_by_algorithm |>
+  filter(model == "Linear Regression")
 
-### Analytical Dataset
+# Difference in MAE
+mae_improvement <- best_linear$mae - best_model$mae
 
-The predictive modeling process builds on the cleaned court case dataset introduced in the Data and Exploration sections.
-
-The cleaned dataset contains `r format(n_cases, big.mark = ",")` case records and `r n_variables` variables. Each observation represents an individual court case, with information about its filing, resolution, court characteristics, and legal classification.
-
-Before developing the models, we prepared the data to ensure that the target variable was suitable for regression analysis and that the predictors could be processed consistently across different modeling approaches.
-
-### Defining the Prediction Target
-
-Our objective is to predict **case resolution duration**, measured as the number of days between filing and decision.
-
-The original target variable, `duration_days`, represents this duration.
-
-During exploration, we observed that case durations were strongly right-skewed. While many cases were resolved relatively quickly, some remained open for substantially longer periods before reaching a decision.
-
-This creates a challenge for regression models because extremely long durations can have a disproportionate influence on model fitting.
-
-To address this, we transformed the target variable using:
-
-\[
-\text{log\_duration\_days} = \log(1 + \text{duration\_days})
-\]
-
-The `log1p()` transformation was selected because it reduces the influence of extremely large durations while allowing cases resolved on the same day (`duration_days = 0`) to remain in the analysis.
-
-All models were trained to predict the transformed target. For final evaluation, predictions were converted back into days using `expm1()`, allowing prediction errors to be interpreted in the original unit.
+mae_improvement_pct <- 100 *
+  mae_improvement / best_linear$mae
 
 
 
+# Descriptive recipe labels for website presentation
+recipe_labels <- c(
+  "Easy" = "Core Case Profile",
+  "Medium" = "Geographic & Filing Profile",
+  "Hard" = "Legal & Court Profile",
+  "Experimental" = "Gender-Augmented Profile"
+)
+```
+
+## Executive Summary
+
+I evaluated 16 regression configurations to estimate resolution duration for historically resolved Indian district court cases. The lowest held-out MAE was `r round(best_model$mae, 1)` days, achieved by `r best_model$model` with the `r best_model$recipe` recipe (predictive R² = `r round(best_model$r2_traditional, 3)`).
+
+::: {.callout-warning}
+These are original Milestone 2 results, not a corrected cohort experiment. Later filing cohorts disproportionately contain quickly resolved cases; the experimental recipe also used fewer training observations. The reported ranking is descriptive, not evidence of prospective accuracy or a fair comparison of predictor sets. The model is not ready for individual completion-date forecasting.
+:::
+
+## Modeling Dataset
+
+The cleaned dataset contains `r scales::comma(n_cases)` records and `r n_variables` variables. I used a provisional decision-date cutoff of December 31, 2020; the official extraction cutoff for these files remains unverified. I excluded `r scales::comma(n_cases - n_train - n_test)` observations after that cutoff, retaining them separately for audit. This exclusion does not eliminate resolved-case selection bias.
 
 ```{r}
 #| label: tbl-modeling-data-summary
@@ -141,36 +163,6 @@ knitr::kable(
   align = c("l", "r", "r")
 )
 ```
-
-
-::: {.callout-note}
-### Decision-Date Cutoff and Data Exclusions
-
-Before developing the predictive models, we reviewed the Development Data Lab (DDL) judicial data documentation and related research to establish an appropriate observation period.
-
-The DDL dataset primarily covers cases filed between 2010 and 2018, while published research using the same data indicates that case information was updated through 2020. Based on this evidence, we adopted **December 31, 2020 as a provisional analytical cutoff** for decision dates. This date was not independently verified as the official extraction cutoff for our specific source files.
-
-Applying this rule identified `r format(n_cases - (n_train + n_test), big.mark = ",")` cases with decision dates after December 31, 2020. These records were excluded from modeling and retained separately for auditing.
-
-The exclusion reduced the dataset from `r format(n_cases, big.mark = ",")` to `r format(n_train + n_test, big.mark = ",")` cases.
-
-A comparison of descriptive statistics showed that the mean duration decreased from 441.38 to 441.32 days, the median remained at 196 days, and the standard deviation changed only slightly. However, the maximum duration decreased from 10,944 to 3,895 days.
-
-These results indicate that the excluded records contributed to the most extreme durations but did not materially influence the overall central tendency or variation in case resolution times.
-
-**Limitation:** Because the official observation cutoff for the specific source files remains unverified, the exclusion is treated as a documented modeling assumption rather than confirmation that all 12 records contain incorrect dates.
-:::
-
-These findings supported retaining the broader distribution of
-valid case durations rather than removing long-running cases
-solely because they were statistical outliers.
-
-
-### How the Duration Distribution Influenced Modeling
-
-The exploratory analysis revealed substantial variation in case resolution times. Although nearly half of the cases were resolved within 180 days, a smaller group of long-running cases accounted for a disproportionately large share of total recorded resolution days.
-
-To quantify this imbalance in the modeling dataset, we examined the proportion of cases resolved within 180 days and the contribution of cases lasting more than three years.
 
 ```{r}
 #| label: tbl-modeling-target-distribution
@@ -221,17 +213,25 @@ knitr::kable(
 )
 ```
 
-The mean resolution duration was `r round(target_summary$mean_days, 2)` days, compared with a median of `r round(target_summary$median_days)` days. This difference confirms that the target distribution remains right-skewed after date-based cleaning.
+```{r}
+#| label: same-day-resolution-summary
+#| eval: true
+#| include: false
 
-Cases lasting more than three years represented `r round(target_summary$over_3_years_pct, 1)`% of the modeling dataset but contributed `r round(target_summary$long_case_days_pct, 1)`% of all recorded resolution days.
+duration_data <- readRDS(
+  "data/checkpoints/modeling_data_date_cleaned.rds"
+)
 
-This imbalance supported using a logarithmic transformation of the prediction target. The transformation reduces the influence of extremely long durations during model fitting while retaining those valid observations.
+same_day_count <- sum(duration_data$duration_days == 0, na.rm = TRUE)
 
-### Distribution After Log Transformation
+same_day_pct <- same_day_count / nrow(duration_data)
 
-The original case resolution duration was strongly right-skewed, with a large concentration of shorter cases and a long tail of cases taking several years to resolve.
+rm(duration_data)
+```
 
-To reduce this imbalance, we applied the `log1p()` transformation. The histogram below shows the distribution of the transformed target variable.
+### Target definition and transformation
+
+I modeled resolution duration in days using $\log(1+\text{duration\_days})$ to compress the right tail while retaining `r scales::comma(same_day_count)` same-day cases (`r scales::percent(same_day_pct, accuracy = 0.01)`). Cases lasting more than three years represent `r round(target_summary$over_3_years_pct, 1)`% of cases but `r round(target_summary$long_case_days_pct, 1)`% of recorded duration days. Predictions were converted back using `expm1()`; this inverse transformation can underestimate the conditional arithmetic mean.
 
 ```{r}
 #| label: fig-log-duration-distribution
@@ -279,26 +279,9 @@ ggplot2::ggplot(
   )
 ```
 
-The logarithmic transformation compresses the larger duration values, reducing the dominance of extremely long-running cases and making the distribution more concentrated.
+## Feature Engineering and Predictor Analysis
 
-However, the transformation does not necessarily produce a perfectly symmetric or normally distributed target. Cases resolved on the same day remain at zero, while longer durations are compressed onto the logarithmic scale.
-
-This transformed target was used during model training. Predictions were subsequently converted back to days using `expm1()` for interpretation and evaluation.
-
-
-### Why Feature Engineering Was Necessary
-
-The original court dataset contained information about filing dates, court locations, case classifications, legal provisions, and the individuals involved in proceedings. However, not all variables were directly suitable for predictive modeling.
-
-Some variables contained detailed text, inconsistent categories, or numerical codes that required interpretation. Others contained useful information that could be represented more effectively through new features.
-
-We therefore selected predictors based on their potential relationship with case resolution duration, their data quality, and their relevance to the prediction problem.
-
-Feature engineering was used to make the dataset more suitable for regression modeling while preserving meaningful differences between cases.
-
-### Engineered Variables and Data Description
-
-The following table summarizes the engineered and cleaned variables considered during model development.
+I engineered filing-time characteristics and grouped legal and court attributes. Predictors must be available at the intended prediction time; decision dates, disposition and other post-filing information must not enter a filing-time model.
 
 ```{r}
 #| label: tbl-engineered-predictors
@@ -365,35 +348,7 @@ knitr::kable(
 )
 ```
 
-### How the Variables Were Prepared
-
-**Geographic features:** State and district information was combined into `state_district` to represent more specific geographic differences than state-level information alone.
-
-**Case classification:** The `case_type_group` variable organized case types into broader categories. This allowed models to use more interpretable proceeding classifications rather than relying entirely on detailed original labels.
-
-**Temporal features:** Filing dates were used to derive `filing_month` and `filing_weekday`. These variables allowed us to examine whether filing-period patterns contributed additional predictive information.
-
-**Legal features:** The `act_name_clean` variable standardized legal Act names to reduce inconsistencies. The `section_format` variable classified legal-section entries according to their structure, including numeric entries, entries containing separators, missing values, and other formats.
-
-**Gender features:** Four cleaned gender variables were created from the original coded fields for defendants, petitioners, and their advocates. These fields provided interpretable categories while preserving missing or unclear information rather than treating special codes as meaningful numerical values.
-
-### Why These Changes Matter for Modeling
-
-These transformations allowed us to retain potentially useful information while addressing inconsistencies in the original variables.
-
-They also helped us represent different aspects of a court case, including where it was filed, when it was filed, the type of proceeding, its legal classification, and selected participant characteristics.
-
-However, feature engineering does not guarantee improved predictions. The usefulness of these variables must be established through model evaluation.
-
-Additionally, the availability of each predictor at the intended prediction date must be considered when interpreting results, particularly for court, legal, and participant attributes that may be updated during proceedings.
-
-## Understanding the Predictors
-
-### Correlation Analysis of Numerical Variables
-
-We examined Pearson correlations between the log-transformed case resolution duration and two numerical predictors: filing year and the number of IPC sections.
-
-The analysis helps identify linear relationships between numerical variables and provides an initial assessment of whether the predictors are strongly correlated with each other.
+### Numerical and categorical relationships
 
 ```{r}
 #| label: fig-numerical-correlation
@@ -443,23 +398,6 @@ corrplot(
   title = "Correlation Among Numerical Variables"
 )
 ```
-
-The correlation analysis shows a moderate negative relationship between filing year and log-transformed case resolution duration (r = −0.49). This indicates that cases filed in more recent years tend to have shorter recorded resolution durations. However, this relationship may partly reflect the shorter observation periods available for recent filing years rather than improvements in court efficiency.
-
-The number of IPC sections has a very weak positive correlation with resolution duration (r = 0.02), suggesting that the number of legal sections alone does not have a meaningful linear relationship with how long a case takes to resolve.
-
-The correlation between filing year and the number of IPC sections is also very weak (r = 0.09), indicating no substantial pairwise multicollinearity between these two predictors.
-
-Overall, filing year shows a stronger linear association with resolution duration than the number of IPC sections. However, both predictors were retained for model evaluation because weak individual correlations do not necessarily mean that a variable lacks predictive value when combined with other case characteristics.
-
-
-### Association Analysis of Categorical Variables
-
-Unlike numerical predictors, categorical variables cannot be directly compared using Pearson correlation. We therefore used **Cramér's V** to examine associations between selected categorical predictors.
-
-Cramér's V ranges from 0 to 1, where values closer to 0 indicate weaker association and values closer to 1 indicate stronger association.
-
-This analysis helps identify whether categorical predictors contain overlapping information. However, it does not establish whether they are useful for predicting case resolution duration.
 
 ```{r}
 #| label: tbl-categorical-association
@@ -572,22 +510,7 @@ knitr::kable(
 )
 ```
 
-Cramér's V measures the strength of association between categorical predictors, but it does not indicate the direction of a relationship or establish causation.A strong association may suggest overlapping information between predictors. However, we should not automatically remove a variable based only on Cramér's V, because its contribution to predictive performance must also be evaluated.
-
-The table compares three categorical characteristics of court cases: case type, criminal case status, and bail eligibility. Each row represents a different pair of variables, and Cramér's V measures how strongly those variables are associated.
-
-The strongest association was observed between **criminal case status and bail eligibility (0.485)**, indicating a moderate relationship. Case type had weaker associations with criminal case status (0.246) and bail eligibility (0.126).
-
-These findings suggest that some categorical predictors contain related information, particularly criminal case status and bail eligibility. However, the associations are not sufficient on their own to justify removing any predictors.
-
-We therefore retained these variables for model evaluation, where their usefulness in predicting case resolution duration could be assessed.
-
-
-### Case Resolution Duration by Case Type
-
-Cramér's V helped us examine associations between categorical predictors. However, it did not measure their relationship with case resolution duration.
-
-To investigate this relationship, we compared descriptive statistics across case types. This helps us understand whether different types of court proceedings have different typical resolution times and levels of variation.
+Cramér’s V measures association between predictors, not predictive contribution or causality. Filing-year associations must be interpreted in light of the observation window.
 
 ```{r}
 #| label: tbl-case-type-duration-modeling
@@ -629,30 +552,11 @@ knitr::kable(
   align = c("l", "r", "r", "r", "r")
 )
 ```
-The results show that case resolution duration varies considerably across different types of court proceedings.
 
-**Civil Suits** had the longest median resolution duration at **`r case_type_duration$Median_Days[case_type_duration$case_type_group == "Civil Suits"]` days**, followed by Motor Accident Claims (`r case_type_duration$Median_Days[case_type_duration$case_type_group == "Motor Accident Claims"]` days) and Criminal Complaints (`r case_type_duration$Median_Days[case_type_duration$case_type_group == "Criminal Complaints"]` days). In comparison, Bail Applications had the shortest median duration at **`r case_type_duration$Median_Days[case_type_duration$case_type_group == "Bail Applications"]` days**.
+::: {.callout-note collapse="true"}
+## Detailed categorical summaries
 
-This difference suggests that the type of legal proceeding is associated with how long a case typically takes to resolve.
-
-The mean duration was higher than the median across all case types, indicating right-skewed duration distributions. For example, Civil Suits had a mean duration of `r case_type_duration$Mean_Days[case_type_duration$case_type_group == "Civil Suits"]` days compared with a median of `r case_type_duration$Median_Days[case_type_duration$case_type_group == "Civil Suits"]` days.
-
-The standard deviation also varied considerably. Criminal Complaints had the highest standard deviation at `r case_type_duration$SD_Days[case_type_duration$case_type_group == "Criminal Complaints"]` days, indicating substantial variation in resolution times within that category. Bail Applications had a much lower standard deviation of `r case_type_duration$SD_Days[case_type_duration$case_type_group == "Bail Applications"]` days.
-
-However, the **Other / Unclassified** category contained `r format(case_type_duration$Cases[case_type_duration$case_type_group == "Other / Unclassified"], big.mark = ",")` cases, representing approximately `r round(100 * case_type_duration$Cases[case_type_duration$case_type_group == "Other / Unclassified"] / sum(case_type_duration$Cases), 1)`% of the modeling dataset. This large group may contain several different types of proceedings, potentially hiding meaningful differences within the category.
-
-These findings support including `case_type_group` as a categorical predictor. Differences in typical duration across case types suggest that this variable may help models distinguish between shorter and longer proceedings. However, its actual predictive contribution must be assessed through model validation.
-
-
-### Consolidated Descriptive Statistics of Categorical Predictors
-
-To further examine the relationship between categorical predictors and case resolution duration, we calculated descriptive statistics across the categorical variables considered during model development.
-
-For each predictor, we examined the number of cases, percentage of observations, mean resolution duration, median resolution duration, and standard deviation.
-
-Because some predictors contain many distinct categories, the table displays the five most frequently observed categories for each variable. The percentages are calculated relative to all observations for that predictor, including categories not displayed.
-
-These summaries provide an initial understanding of differences in case duration across categories. However, they do not establish that the observed differences are causal or that a predictor will necessarily improve model performance.
+The five most frequent categories per predictor are displayed; percentages use all observations for that predictor.
 
 ```{r} 
 #| label: tbl-consolidated-categorical-summary
@@ -770,7 +674,6 @@ knitr::kable(
 )
 ```
 
-
 ```{r}
 #| label: tbl-categorical-duration-comparison
 #| echo: false
@@ -801,34 +704,11 @@ knitr::kable(
 )
 ```
 
-### Interpretation of Categorical Predictor Differences
+:::
 
-The consolidated descriptive statistics show that case resolution durations vary across several categorical characteristics, including geographic location, case classification, legal information, filing periods, and recorded participant characteristics.
+## Model Validation Strategy
 
-Among the five most frequent categories displayed for each predictor, **`r categorical_comparison$Predictor[1]`** showed the largest difference in median resolution duration, ranging from `r round(categorical_comparison$Minimum_Median[1], 0)` to `r round(categorical_comparison$Maximum_Median[1], 0)` days.
-
-This represents a difference of approximately **`r round(categorical_comparison$Median_Difference[1], 0)` days** between the displayed categories.
-
-The results suggest that categorical information may help distinguish cases with different typical resolution durations. However, predictors with many categories require careful interpretation because the displayed summaries do not include every category.
-
-The mean and standard deviation also provide useful information about variation within categories. Large differences between the mean and median may indicate right-skewed distributions, while higher standard deviations indicate greater variability in recorded resolution durations.
-
-These descriptive findings support evaluating categorical predictors in the Easy, Medium, Hard, and Experimental recipes. However, descriptive differences alone cannot establish predictive importance. The final contribution of each predictor must be assessed through cross-validation and testing.
-
-Additionally, the comparisons are descriptive and do not control for other case characteristics. Differences between categories should therefore not be interpreted as causal effects.
-
-
-## Training and Testing Strategy
-
-### Data Splitting and Model Validation
-
-After preparing the modeling dataset and examining the relationships between predictors, we divided the data into training and testing subsets.
-
-We used an **80% training and 20% testing split** to evaluate how well the regression models could predict case resolution durations for observations that were not used during model development.This provided a practical balance between retaining enough observations for model development and reserving a sufficiently large sample for evaluating performance.
-
-The training dataset was used to develop preprocessing recipes, fit regression models, and compare their performance. The testing dataset was reserved for the final evaluation of predictive performance.
-
-### Training and Testing Dataset Allocation
+I used a stratified 80/20 split and five-fold cross-validation within training data. Hyperparameters were selected using validation MAE in days. The original experimental recipe used a 100,000-case training subset for computational reasons; the other recipes used the larger training partition. This confounds feature-set comparisons. A corrected experiment must use identical training observations and folds for every configuration.
 
 ```{r}
 #| label: tbl-train-test-split
@@ -841,16 +721,6 @@ library(tidymodels)
 
 modeling_data <- readRDS(
   "data/checkpoints/modeling_data_date_cleaned.rds"
-)
-
-# Set seed for reproducibility
-set.seed(681)
-
-# Create 80/20 train-test split
-case_split <- initial_split(
-  modeling_data,
-  prop = 0.80,
-  strata = log_duration_days
 )
 
 # Extract training and testing datasets
@@ -885,192 +755,77 @@ knitr::kable(
 )
 ```
 
-The final modeling dataset contained `r format(nrow(case_train) + nrow(case_test), big.mark = ",")` observations. Of these, `r format(nrow(case_train), big.mark = ",")` cases were allocated to training, representing `r round((100 * nrow(case_train) / (nrow(case_train) + nrow(case_test))), 2)`% of the modeling dataset.The remaining `r format(nrow(case_test), big.mark = ",")` cases were allocated to testing, representing `r round((100 * nrow(case_test) / (nrow(case_train) + nrow(case_test))), 2)`%.
-
-
-### Experimental Training Sample: 100,000 Cases
-
-In addition to the original training and testing split, we created a smaller experimental training sample containing approximately 100,000 court cases.
-
-The full training dataset contained `r format(nrow(case_train), big.mark = ",")` observations. However, the experimental preprocessing recipe included a larger set of predictors, such as detailed court classifications, legal information, and four cleaned gender variables.
-
-These additional categorical predictors increased the complexity of preprocessing and model fitting. To make the experimental modeling process more computationally manageable, we selected a smaller sample from the original training dataset.
-
-We used **stratified random sampling based on `log_duration_days`** to help preserve the distribution of case resolution durations.
-
-
-```{r}
-#| label: code-original-experimental-sampling
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Original 100K Sampling Code"
-
-library(tidymodels)
-
-set.seed(681)
-
-# Stratified random sampling by log case duration
-experimental_split <- initial_split(
-  case_train,
-  prop = 100000 / nrow(case_train),
-  strata = log_duration_days
-)
-
-# Extract the 100K training sample
-case_train_experimental <- training(experimental_split)
-
-# Check sample size
-nrow(case_train_experimental)
-
-# Compare original and sampled distributions
-bind_rows(
-  case_train |>
-    summarise(
-      Dataset = "Full Training",
-      Records = n(),
-      Mean_Days = mean(duration_days),
-      Median_Days = median(duration_days)
-    ),
-
-  case_train_experimental |>
-    summarise(
-      Dataset = "Experimental 100K",
-      Records = n(),
-      Mean_Days = mean(duration_days),
-      Median_Days = median(duration_days)
-    )
-)
-```
-
-
-### Where the Experimental Sample Was Used
-
-The 100,000-case sample was used to develop and evaluate the **Experimental preprocessing recipe**, which extended the Hard recipe by including the four cleaned gender predictors.
-
-In the modeling script, this sample was used to fit the Experimental Linear Regression workflow. It also supported subsequent experimental model development, including the Experimental Decision Tree and its cross-validation.
-
-The Easy, Medium, and Hard recipes were developed separately using the original modeling workflow.
-
-### Why This Sampling Decision Matters
-
-The smaller sample reduced the computational demands associated with fitting models that included many categorical predictors and dummy variables.
-
-Comparing the mean, median, and standard deviation of the full and experimental training samples helps us assess whether their overall duration distributions are similar. However, similar descriptive statistics alone do not guarantee that every case category is equally represented.
-
-**Importantly, the original testing dataset was not reduced.** The experimental models were evaluated using the same held-out testing observations as the other models.
-
-This allowed us to assess experimental model performance on the broader testing dataset while reducing the computational requirements during training.
-
-Nevertheless, differences in training sample sizes must be considered when comparing model performance, because the experimental models had access to fewer training observations.
-
-
-
-## Cross-Validation Strategy
-
-### Why We Used Five-Fold Cross-Validation
-
-After dividing the dataset into training and testing subsets, we used **five-fold cross-validation** to evaluate model performance during development.
-
-Cross-validation divides the training observations into five approximately equal groups, called folds. Each model is trained on four folds and validated on the remaining fold. This process is repeated five times so that every fold serves as validation data once.
-
-We selected five folds because our training dataset was large, containing nearly 720,000 cases. Five-fold cross-validation provided multiple performance estimates while keeping computational requirements more manageable than a larger number of folds.
-
-The independent testing dataset was excluded from cross-validation and reserved for final model evaluation.
-
-### Creating the Cross-Validation Folds
-
-The following code shows how the original five-fold cross-validation structure was created.
-
-```{r} 
-#| label: code-original-cross-validation
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Original Cross-Validation Code"
-
-library(tidymodels)
-
-set.seed(681)
-
-# Create five-fold cross-validation on training data
-case_folds <- vfold_cv(
-  case_train,
-  v = 5,
-  strata = log_duration_days
-)
-
-# Verify the number of folds
-nrow(case_folds)
-
-# Display fold identifiers
-case_folds$id
-```
-
-### Cross-Validation for the Experimental Sample
-
-The Experimental recipe included additional categorical predictors, increasing preprocessing and model complexity.
-
-To reduce computational demands, we also created five-fold cross-validation folds using the 100,000-case experimental training sample.
-
-```{r}
-#| label: code-experimental-cross-validation
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Experimental Cross-Validation Code"
-
-library(tidymodels)
-
-set.seed(681)
-
-experimental_folds <- vfold_cv(
-  case_train_experimental,
-  v = 5,
-  strata = log_duration_days
-)
-
-# Verify the experimental folds
-nrow(experimental_folds)
-
-experimental_folds$id
-```
-
-### Validation Approach
-
-| Validation Stage | Dataset | Purpose |
-|---|---|---|
-| Full training cross-validation | 719,978 cases | Model development and performance comparison |
-| Experimental cross-validation | Approximately 100,000 cases | Evaluate computationally intensive experimental models |
-| Final testing | 179,997 cases | Assess predictions on held-out cases |
-
-The five-fold approach allowed us to compare model performance across multiple validation subsets rather than relying on a single training result.
-
-Stratification by `log_duration_days` helped maintain a similar distribution of transformed case durations across folds.
-
-However, cross-validation results from the full and experimental training samples should be interpreted with their different sample sizes in mind.
-
-The final testing dataset remained separate from both cross-validation procedures to reduce the risk of overly optimistic performance estimates.
-
-
 ## Model Development
 
-### Preprocessing Recipes
-
-To evaluate whether additional case characteristics improve prediction accuracy, we developed four preprocessing recipes: Easy, Medium, Hard, and Experimental.
-
-Each recipe uses a different combination of predictors and preprocessing steps. This approach allows us to compare relatively simple models with more complex alternatives while maintaining a consistent training and evaluation framework.
-
-#### Easy Recipe — Baseline Predictors
-
-The Easy Recipe includes filing year, state, and grouped case type. These variables were selected to establish a simple baseline using temporal, geographic, and case classification information.
+Four recipes compared increasing predictor complexity. The original checkpoint names are retained for traceability; the descriptive names below identify their contents.
 
 ```{r}
-#| label: recipe-easy
+#| label: tbl-recipe-comparison
 #| echo: true
 #| code-fold: true
-#| code-summary: "View Easy Recipe Code"
+#| code-summary: "View Recipe Comparison Table Code"
+#| tbl-cap: "Comparison of the four preprocessing recipes"
 
+recipe_comparison <- tibble::tribble(
+  ~Recipe, ~Predictors, ~Main_Features, ~Preprocessing, ~Purpose,
+
+  "Easy — Core case characteristics",
+  3,
+  "Filing year, state, case type",
+  "Mode imputation, normalization, dummy encoding",
+  "Evaluate core case characteristics",
+
+  "Medium — Extended case characteristics",
+  6,
+  "Geography, case type, filing month and weekday, criminal status",
+  "Missing-category handling, mode imputation, rare-category grouping, normalization, dummy encoding",
+  "Assess additional filing characteristics",
+
+  "Hard — Legal and court characteristics",
+  13,
+  "Medium predictors plus legal provisions and court characteristics",
+  "Median and mode imputation, missing-category handling, rare-category grouping, normalization, dummy encoding",
+  "Evaluate detailed legal and court information",
+
+  "Experimental — Gender-augmented characteristics",
+  17,
+  "Hard predictors plus four cleaned gender variables",
+  "Median and mode imputation, missing-category handling, rare-category grouping, novel-category handling, normalization, dummy encoding",
+  "Evaluate the broadest eligible predictor set"
+)
+
+knitr::kable(
+  recipe_comparison,
+  col.names = c(
+    "Recipe",
+    "Predictors (n)",
+    "Main Predictor Groups",
+    "Preprocessing Methods",
+    "Objective"
+  ),
+  align = c("l", "c", "l", "l", "l")
+)
+```
+
+Gender variables were included in the original experiment, but their operational necessity and fairness have not been established. I would exclude them from a revised predictive specification unless justified and validated.
+
+| Algorithm | Tuning parameters |
+|---|---|
+| Linear regression | None |
+| Ridge regression | Penalty (L2) |
+| Lasso regression | Penalty (L1) |
+| Decision tree | Cost complexity, depth, minimum node size |
+
+**Implementation code.** The expandable examples reproduce the original modeling-page code for inspection. They are static R listings, not executable rendering chunks; the performance tables below use saved results from the original modeling pipeline. Run the original R modeling script to reproduce training and checkpoint generation.
+
+### Preprocessing recipe definitions
+
+The four original recipe definitions below show the predictor sets and preprocessing steps used in the modeling experiments.
+
+<details>
+<summary>Core case characteristics (Easy)</summary>
+
+```r
 recipe_easy <- recipes::recipe(
   log_duration_days ~ year + state_name + case_type_group,
   data = case_train
@@ -1088,35 +843,12 @@ recipe_easy <- recipes::recipe(
 recipe_easy
 ```
 
-The Easy Recipe was developed to establish a baseline model using a small set of predictors before introducing more detailed case characteristics.
+</details>
 
-We selected three predictors:
+<details>
+<summary>Extended case characteristics (Medium)</summary>
 
-- **Filing Year (`year`):** Captures differences in case resolution duration across filing years. Our earlier correlation analysis indicated that filing year was associated with log-transformed duration, although this relationship may partly reflect the observation period.
-- **State (`state_name`):** Accounts for geographic differences in case processing and resolution duration.
-- **Case Type (`case_type_group`):** Captures differences in the nature of legal proceedings. Our descriptive analysis showed that typical resolution times varied across case categories.
-
-**Why Were Other Predictors Excluded?**
-
-We intentionally excluded district-level information, filing month and weekday, criminal status, detailed legal provisions, court characteristics, and gender variables from this recipe. These variables were not necessarily considered unimportant. Instead, we wanted to begin with a simpler model and then evaluate whether adding more detailed information improved prediction accuracy in the Medium, Hard, and Experimental recipes.
-
-The recipe also applies mode imputation for missing categorical values, normalization for numerical predictors, and dummy encoding for categorical variables.
-
-**Modeling Rationale**
-
-This baseline provides a reference point for comparing the performance of more complex recipes. If additional predictors improve cross-validation and test performance, we can assess whether the increased model complexity provides meaningful predictive benefits.
-
-
-
-#### Medium Recipe — Intermediate Predictors
-
-```{r}
-#| label: code-recipe-medium
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Original Medium Recipe Code"
-
+```r
 recipe_medium <- recipes::recipe(
   log_duration_days ~
     year +
@@ -1148,47 +880,12 @@ recipe_medium <- recipes::recipe(
 recipe_medium
 ```
 
-**Objective and Predictor Selection**
+</details>
 
-The Medium Recipe was developed to determine whether adding more detailed case characteristics could improve prediction accuracy compared with the Easy Recipe.
+<details>
+<summary>Legal and court characteristics (Hard)</summary>
 
-We selected six predictors:
-
-- **Filing Year (`year`):** Retained to account for differences in case durations across filing years.
-- **State–District (`state_district`):** Replaces the broader state-level information with more detailed geographic information to capture potential differences between districts within the same state.
-- **Case Type (`case_type_group`):** Retained because different legal proceedings have different typical resolution durations.
-- **Filing Month (`filing_month`):** Introduced to examine whether the month in which a case was filed provides additional predictive information.
-- **Filing Weekday (`filing_weekday`):** Added to assess whether the filing day contributes information beyond the other predictors.
-- **Criminal Status (`criminal`):** Introduced to distinguish criminal and non-criminal proceedings.
-
-**Why Were Other Predictors Excluded?**
-
-We excluded detailed legal provisions, court characteristics, bail eligibility, and gender variables at this stage.
-
-The purpose was to evaluate whether geographic, temporal, and basic case classification information improved prediction accuracy before introducing more complex legal and judicial characteristics in the Hard Recipe.
-
-**Preprocessing Approach**
-
-The Medium Recipe introduces two additional preprocessing considerations. Missing criminal-status values are assigned an explicit unknown category, while missing values in the remaining categorical predictors are handled using mode imputation.
-
-District categories representing less than `r 0.001 * 100`% of training observations are grouped into an "other" category to reduce the number of infrequent geographic categories.
-
-Numerical predictors are standardized, and categorical predictors are converted into dummy variables.
-
-**Modeling Rationale**
-
-By comparing the Medium Recipe with the Easy Recipe, we can evaluate whether more detailed geographic information and additional case characteristics provide sufficient predictive improvement to justify the increased model complexity.
-
-
-#### Hard Recipe — Advanced Predictors
-
-```{r}
-#| label: code-recipe-hard
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Original Hard Recipe Code"
-
+```r
 recipe_hard <- recipes::recipe(
   log_duration_days ~
     year +
@@ -1244,52 +941,12 @@ recipe_hard <- recipes::recipe(
 recipe_hard
 ```
 
-**Objective and Predictor Selection**
+</details>
 
-The Hard Recipe was developed to evaluate whether more detailed legal and court-related information could improve prediction accuracy beyond the geographic, temporal, and basic case characteristics included in the Medium Recipe.
+<details>
+<summary>Gender-augmented characteristics (Experimental)</summary>
 
-This recipe contains **13 predictors**, retaining the six predictors from the Medium Recipe and adding seven more.
-
-| Additional predictor | Reason for inclusion |
-|---|---|
-| `act_name_clean` | Captures differences in the legislation associated with cases |
-| `section_format` | Represents differences in how legal sections are recorded |
-| `bailable_ipc` | Adds information about bail eligibility |
-| `number_sections_ipc` | Represents the number of IPC sections associated with a case |
-| `judge_position` | Captures differences across judicial positions |
-| `court_name` | Accounts for differences between courts |
-| `type_name_s` | Provides a more detailed case classification |
-
-**Why Were Other Predictors Excluded?**
-
-We excluded the four cleaned gender variables from this recipe because we wanted to evaluate the contribution of detailed legal and judicial information separately from participant characteristics.
-
-The gender variables were reserved for the Experimental Recipe, allowing us to examine whether their inclusion provides additional predictive value beyond the Hard Recipe.
-
-**Preprocessing Approach**
-
-The Hard Recipe introduces median imputation for the numerical predictor `number_sections_ipc`, while categorical predictors are handled using mode imputation or explicit unknown categories.
-
-To reduce the number of infrequent categories, district categories below 0.1% and selected legal or court-related categories below 0.5% of the training observations are grouped into an "other" category.
-
-Numerical predictors are then standardized, and categorical predictors are converted into dummy variables.
-
-**Modeling Rationale**
-
-The Hard Recipe allows us to evaluate whether more detailed legal and court information improves predictive performance. Although these additional predictors may capture meaningful differences between cases, they also increase model complexity and the number of encoded features.
-
-We will compare its cross-validation and held-out test performance against the simpler recipes to determine whether this additional complexity is beneficial.
-
-
-#### Experimental Recipe — Additional Gender Predictors
-
-```{r}
-#| label: code-recipe-experimental
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Original Experimental Recipe Code"
-
+```r
 case_train_experimental <- readRDS(
   "data/checkpoints/case_train_experimental_100k.rds"
 )
@@ -1361,158 +1018,27 @@ recipe_experimental <- recipes::recipe(
 recipe_experimental
 ```
 
+</details>
 
-**Objective and Predictor Selection**
+### Model specifications
 
-The Experimental Recipe was designed as our most comprehensive predictor specification. Rather than restricting the model to basic case characteristics, we included the available variables considered suitable for predicting case resolution duration.
+I compared ordinary least squares, L1 and L2 regularized regression, and a decision tree.
 
-The recipe contains **17 predictors**, covering filing year, geographic location, case classification, legal provisions, court characteristics, and recorded gender information.
+<details>
+<summary>Linear regression</summary>
 
-The purpose was to evaluate whether combining these different sources of information could improve prediction accuracy compared with the Easy, Medium, and Hard Recipes.
-
-However, not all variables from the original analytical dataset were included. We excluded identifiers, outcome-related information, and variables that duplicated information already represented by selected predictors.
-
-**Variables Excluded from the Experimental Recipe**
-
-| Excluded variables | Reason for exclusion |
-|---|---|
-| `ddl_case_id`, `cino`, `ddl_filing_judge_id`, `state_code`, `dist_code`, `court_no` | Identifiers or geographic codes already represented by more interpretable predictors |
-| `date_of_decision`, `date_first_list`, `date_last_list`, `date_next_list`, `ddl_decision_judge_id` | Could contain information unavailable at filing and introduce data leakage |
-| `duration_days` | Original target variable, not an independent predictor |
-| `date_of_filing` | Represented through filing year, month, and weekday |
-| `state_name`, `district_name` | Geographic information represented through `state_district` |
-| `type_name`, `act`, `act_name`, `section`, `section_name` | Original or alternative representations of selected legal and case-type features |
-| `purpose_name`, `purpose_name_s`, `disp_name`, `disp_name_s` | Purpose and disposition information may reflect events occurring after filing |
-| `female_defendant`, `female_petitioner`, `female_adv_def`, `female_adv_pet` | Original coded gender fields replaced by cleaned gender categories |
-
-The exclusion of these variables was intended to reduce redundant information, avoid inappropriate use of identifiers, and limit potential data leakage.
-
-**Predictor Redundancy and Multicollinearity**
-
-Some variables in the original dataset represented similar information. For example, state and district information was combined into `state_district`, while the original gender codes were replaced with cleaned gender categories. We avoided including both the original and transformed versions of these variables to reduce unnecessary redundancy.
-
-Our earlier correlation and categorical association analyses also helped us understand relationships between predictors. However, these analyses do not completely rule out multicollinearity. Ridge and Lasso Regression were included in model development partly because regularization can help manage correlated predictors.
-
-These results provide evidence of predictor association, but they do not establish that the final Experimental Recipe is free from multicollinearity.
-
-**Modeling Rationale**
-
-The Experimental Recipe represents our attempt to use the broadest set of eligible predictors while excluding identifiers, potentially unavailable outcome information, and redundant source fields.
-
-We used a smaller stratified training sample to make the computationally demanding models more manageable. As a result, comparisons with the other recipes must account for differences in training sample size.
-
-The effectiveness of the Experimental Recipe will be evaluated using cross-validation and held-out test performance.
-
-
-
-### Comparison of Preprocessing Recipes
-
-We developed four preprocessing recipes to examine whether increasing the number and variety of predictors improves the accuracy of case resolution duration predictions.
-
-The Easy Recipe establishes a baseline using basic filing characteristics. The Medium Recipe introduces additional geographic, temporal, and criminal-case information. The Hard Recipe expands the model to include more detailed legal and court characteristics. Finally, the Experimental Recipe incorporates all 17 selected predictors, including the four cleaned gender variables.
-
-```{r}
-#| label: tbl-recipe-comparison
-#| echo: true
-#| code-fold: true
-#| code-summary: "View Recipe Comparison Table Code"
-#| tbl-cap: "Comparison of the four preprocessing recipes"
-
-recipe_comparison <- tibble::tribble(
-  ~Recipe, ~Predictors, ~Main_Features, ~Preprocessing, ~Purpose,
-
-  "Easy",
-  3,
-  "Filing year, state, case type",
-  "Mode imputation, normalization, dummy encoding",
-  "Establish a baseline",
-
-  "Medium",
-  6,
-  "Geography, case type, filing month and weekday, criminal status",
-  "Missing-category handling, mode imputation, rare-category grouping, normalization, dummy encoding",
-  "Assess additional filing characteristics",
-
-  "Hard",
-  13,
-  "Medium predictors plus legal provisions and court characteristics",
-  "Median and mode imputation, missing-category handling, rare-category grouping, normalization, dummy encoding",
-  "Evaluate detailed legal and court information",
-
-  "Experimental",
-  17,
-  "Hard predictors plus four cleaned gender variables",
-  "Median and mode imputation, missing-category handling, rare-category grouping, novel-category handling, normalization, dummy encoding",
-  "Evaluate the broadest eligible predictor set"
-)
-
-knitr::kable(
-  recipe_comparison,
-  col.names = c(
-    "Recipe",
-    "Predictors (n)",
-    "Main Predictor Groups",
-    "Preprocessing Methods",
-    "Objective"
-  ),
-  align = c("l", "c", "l", "l", "l")
-)
-```
-
-The four recipes were designed to compare different levels of predictor complexity rather than assume that including more variables would automatically improve prediction accuracy.
-
-The Easy Recipe provides a reference point, while the Medium and Hard Recipes test whether additional case characteristics contribute useful predictive information. The Experimental Recipe evaluates whether the inclusion of cleaned gender variables provides further predictive value.
-
-All four recipes use preprocessing methods appropriate to their selected predictors, including treatment of missing values, normalization of numerical predictors, and dummy encoding of categorical variables.
-
-The Experimental Recipe was developed using a smaller training sample to manage computational requirements. Consequently, differences in model performance must be interpreted with consideration of both predictor selection and training sample size.
-
-
-
-### Regression Model Selection and Rationale
-
-After developing the four preprocessing recipes, we selected four regression algorithms to evaluate how different modeling approaches predict court-case resolution duration.
-
-Our target variable is `log_duration_days`, which represents the log-transformed number of days between case filing and resolution. The transformation was introduced to reduce the influence of the highly right-skewed duration distribution.
-
-We selected Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression. These algorithms provide a comparison between traditional linear modeling, regularized regression, and a nonlinear tree-based approach.
-
-#### Linear Regression
-
-Linear Regression was selected as our baseline model because it estimates the relationship between the target variable and a combination of numerical and categorical predictors.
-
-It assumes that the expected value of the log-transformed target can be represented as a linear combination of the processed predictors.
-
-```{r}
-#| label: code-linear-regression
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Linear Regression Model Code"
-
+```r
 # Linear Regression model specification
 lm_model <- parsnip::linear_reg() |>
   parsnip::set_engine("lm")
 ```
 
-This model helps us determine how well a relatively simple statistical approach can explain differences in case resolution duration.
+</details>
 
-However, Linear Regression may be sensitive to correlated predictors and may not capture complex nonlinear relationships unless those relationships are explicitly represented.
+<details>
+<summary>Ridge regression</summary>
 
-#### Ridge Regression
-
-Ridge Regression extends Linear Regression by introducing L2 regularization, which penalizes large regression coefficients.
-
-We selected Ridge Regression because several case characteristics may contain overlapping information, particularly geographic, legal, and court-related variables.
-
-
-```{r}
-#| label: code-ridge-regression
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Ridge Regression Model Code"
-
+```r
 # Ridge Regression model specification
 ridge_model <- parsnip::linear_reg(
   penalty = tune::tune(),
@@ -1521,25 +1047,12 @@ ridge_model <- parsnip::linear_reg(
   parsnip::set_engine("glmnet")
 ```
 
+</details>
 
-Regularization can help reduce coefficient instability and improve generalization when predictors are correlated.
+<details>
+<summary>Lasso regression</summary>
 
-Unlike Lasso Regression, Ridge typically shrinks coefficients toward zero without removing predictors entirely.
-
-#### Lasso Regression
-
-Lasso Regression uses L1 regularization, which can shrink some regression coefficients exactly to zero.
-
-We included Lasso to examine whether reducing the influence of less useful encoded predictors could improve prediction accuracy.
-
-
-```{r}
-#| label: code-lasso-regression
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Lasso Regression Model Code"
-
+```r
 # Lasso Regression model specification
 lasso_model <- parsnip::linear_reg(
   penalty = tune::tune(),
@@ -1548,23 +1061,12 @@ lasso_model <- parsnip::linear_reg(
   parsnip::set_engine("glmnet")
 ```
 
-This approach is particularly relevant to our Hard and Experimental Recipes because their categorical predictors can generate many dummy variables.
+</details>
 
-Lasso also provides a way to examine which encoded predictors remain influential after regularization, although selected variables should not automatically be interpreted as causal factors.
+<details>
+<summary>Decision tree</summary>
 
-#### Decision Tree Regression
-
-Decision Tree Regression was selected to capture nonlinear relationships and interactions between case characteristics.
-
-Unlike the linear regression approaches, a Decision Tree divides observations into groups based on predictor values and produces predictions using the outcomes observed within those groups.
-
-```{r}
-#| label: code-decision-tree
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Decision Tree Regression Model Code"
-
+```r
 # Decision Tree model specification
 tree_model <- parsnip::decision_tree(
   cost_complexity = tune::tune(),
@@ -1575,131 +1077,16 @@ tree_model <- parsnip::decision_tree(
   parsnip::set_mode("regression")
 ```
 
-This allows the model to identify different patterns across filing years, case types, geographic locations, and legal characteristics without assuming that their relationships with resolution duration are linear.
+</details>
 
-However, Decision Trees can overfit training data if their complexity is not controlled. Therefore, tree complexity and related parameters must be evaluated during model tuning and validation.
+### Workflow construction and fitting
 
-#### Model Development Strategy
+The core recipe and linear regression illustrate how preprocessing and model specifications were combined and fitted on training observations. The same workflow pattern was used across configurations.
 
-Each of the four regression algorithms was combined with the four preprocessing recipes, producing **16 model configurations**.
+<details>
+<summary>Construct a workflow</summary>
 
-We used cross-validation during model development and reserved the held-out testing dataset for final performance evaluation.
-
-The models were compared using prediction error and explanatory performance metrics, including Root Mean Squared Error (RMSE), Mean Absolute Error (MAE), and R-squared.
-
-Because the models were developed using a log-transformed target, predictions must be converted back to days before interpreting RMSE and MAE as errors in case resolution duration.
-
-The results of these comparisons will help us identify which combination of preprocessing recipe and regression algorithm provides the most useful predictions for the research objective.
-
-
-### Recipe Preparation and Validation
-
-After defining the four preprocessing recipes and selecting the regression algorithms, we examined how the recipes transformed the training data before model fitting.
-
-We used two important functions from the `recipes` package: `prep()` and `bake()`.
-
-#### Preparing Recipes Using `prep()`
-
-The `prep()` function estimates the preprocessing parameters required by a recipe using the training data.
-
-For our project, these parameters included missing-value imputation values, category frequencies used for grouping infrequent levels, and the means and standard deviations required for numerical normalization.
-
-Preparing the recipe on training data is important because preprocessing parameters should not be learned from the held-out testing dataset.
-
-The following code illustrates how the Experimental Recipe was prepared using its training sample.
-
-```{r}
-#| label: code-prep-experimental
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Recipe Preparation Code"
-
-# Load the experimental training sample
-case_train_experimental <- readRDS(
-  "data/checkpoints/case_train_experimental_100k.rds"
-)
-
-# Load the corrected Experimental Recipe
-recipe_experimental_fixed <- readRDS(
-  "data/checkpoints/recipe_experimental_fixed.rds"
-)
-
-# Estimate preprocessing parameters from training data
-experimental_prepped <- recipes::prep(
-  recipe_experimental_fixed,
-  training = case_train_experimental,
-  retain = FALSE
-)
-```
-
-#### Applying Transformations Using `bake()`
-
-After preparing a recipe, the `bake()` function applies its learned transformations to a dataset.
-
-In our project, this allowed us to examine whether missing values were handled, categorical variables were converted into dummy variables, and numerical predictors were standardized.
-
-The following code demonstrates how the prepared Experimental Recipe transforms the training sample.
-
-```{r}
-#| label: code-bake-experimental
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Recipe Transformation Code"
-
-# Apply the prepared transformations
-experimental_baked <- recipes::bake(
-  experimental_prepped,
-  new_data = case_train_experimental
-)
-
-# Examine the processed dataset
-dim(experimental_baked)
-
-# Check remaining missing values
-sum(is.na(experimental_baked))
-
-# Count columns containing missing values
-sum(colSums(is.na(experimental_baked)) > 0)
-
-# Inspect the processed variable names
-names(experimental_baked)
-```
-
-#### Why Recipe Validation Matters
-
-Recipe validation helped us confirm that the preprocessing steps produced numerical inputs suitable for the regression algorithms.
-
-This was particularly important for the Hard and Experimental Recipes because they contained several categorical predictors with many possible values.
-
-Rare-category grouping reduced the number of infrequent categories, while dummy encoding converted categorical information into numerical predictors.
-
-The Experimental Recipe also included handling for previously unseen categorical levels, which is important when applying a trained model to new observations.
-
-These checks helped us identify preprocessing issues before proceeding to model training and cross-validation.
-
-
-
-### Workflow Construction and Model Fitting
-
-After preparing and validating the preprocessing recipes, we used the `workflows` package to combine each recipe with a regression algorithm.
-
-A workflow provides a consistent modeling structure by connecting the preprocessing steps with the model specification. This is useful because the same modeling process can be applied to different combinations of recipes and algorithms.
-
-#### Creating a Workflow Using `workflow()`
-
-The `workflow()` function initializes a modeling workflow. We then use `add_recipe()` to attach the preprocessing recipe and `add_model()` to specify the regression algorithm.
-
-The following example combines the Easy Recipe with Linear Regression.
-
-```{r}
-#| label: code-workflow-construction
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Workflow Construction Code"
-
+```r
 # Combine the Easy Recipe with Linear Regression
 workflow_easy_lm <- workflows::workflow() |>
   workflows::add_recipe(recipe_easy) |>
@@ -1709,21 +1096,12 @@ workflow_easy_lm <- workflows::workflow() |>
 workflow_easy_lm
 ```
 
-#### Fitting a Workflow Using `fit()`
+</details>
 
-Once the workflow is constructed, the `fit()` function trains the model using the training dataset.
+<details>
+<summary>Fit the workflow</summary>
 
-During fitting, the workflow automatically prepares the attached recipe and applies the required preprocessing transformations. Therefore, we do not need to manually call `prep()` and `bake()` before fitting a workflow.
-
-The following example fits the Easy Recipe and Linear Regression combination using the training partition.
-
-```{r}
-#| label: code-workflow-fitting
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Workflow Fitting Code"
-
+```r
 # Extract the training partition
 case_train <- rsample::training(case_split)
 
@@ -1737,41 +1115,16 @@ workflow_easy_lm_fitted <- parsnip::fit(
 workflow_easy_lm_fitted
 ```
 
-#### Applying the Same Approach Across Models
+</details>
 
-We followed the same general workflow structure when developing the different recipe and algorithm combinations.
+### Cross-validation and hyperparameter selection
 
-Each workflow connected one preprocessing recipe with one regression algorithm. This provided a consistent framework for comparing model performance.
+The original pipeline used five-fold validation and selected tuned parameters using day-scale MAE. The Lasso example shows the tuning and selection procedure; the tree example shows finalization and fitting.
 
-However, Ridge Regression, Lasso Regression, and Decision Tree Regression included hyperparameters that required tuning. Those models were evaluated through cross-validation before selecting their final parameter values.
+<details>
+<summary>Create validation folds</summary>
 
-The held-out testing dataset was reserved for final model evaluation rather than routine model fitting or hyperparameter selection.
-
-
-
-### Five-Fold Cross-Validation
-
-After constructing the modeling workflows, we used five-fold cross-validation to evaluate model performance during development.
-
-Cross-validation allows us to estimate how well a model generalizes to observations that were not used to fit it. It also provides a more reliable basis for selecting models than evaluating performance on the same data used for training.
-
-#### Creating Cross-Validation Folds
-
-In five-fold cross-validation, the training dataset is divided into five approximately equal subsets.
-
-During each iteration, four subsets are used to train the model, while the remaining subset is used for validation. This process is repeated five times so that each subset serves as the validation fold once.
-
-The held-out testing dataset remains separate throughout this process.
-
-The following code illustrates the creation of five-fold cross-validation splits.
-
-```{r}
-#| label: code-five-fold-cv
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Five-Fold Cross-Validation Code"
-
+```r
 # Extract training data
 case_train <- rsample::training(case_split)
 
@@ -1789,70 +1142,12 @@ case_folds <- rsample::vfold_cv(
 case_folds
 ```
 
-#### Evaluating Models Across Folds
+</details>
 
-For each cross-validation iteration, the preprocessing recipe is estimated using only the analysis portion of the fold.
+<details>
+<summary>Tune Lasso penalties</summary>
 
-The prepared transformations are then applied to the corresponding validation portion before generating predictions.
-
-This is important because it prevents information from the validation observations from influencing missing-value imputation, normalization, or categorical preprocessing.
-
-The resulting validation predictions are used to calculate performance metrics. These results can then be summarized across the five folds to compare model configurations.
-
-#### Why We Used Cross-Validation
-
-We selected five-fold cross-validation to balance model evaluation reliability with computational cost.
-
-Our modeling dataset contains a large number of court cases, and some preprocessing recipes generate many dummy variables. Repeatedly fitting these models can therefore require substantial computational resources.
-
-Five-fold cross-validation provides multiple validation estimates without requiring a separate model development dataset.
-
-The cross-validation results were used to support model selection and hyperparameter tuning, while the held-out testing partition was reserved for final evaluation.
-
-
-### Hyperparameter Tuning and Model Selection
-
-After developing the regression workflows and establishing the cross-validation procedure, we performed hyperparameter tuning to identify suitable model settings.
-
-Hyperparameters are values that control how an algorithm learns from the training data. Unlike regression coefficients, which are estimated during model fitting, hyperparameters are selected through a model evaluation process.
-
-Linear Regression served as our baseline and did not require hyperparameter tuning. Ridge Regression, Lasso Regression, and Decision Tree Regression required additional parameter selection.
-
-#### Hyperparameters Evaluated
-
-| Algorithm | Hyperparameters | Purpose |
-|---|---|---|
-| Linear Regression | None | Establishes a baseline using ordinary least squares |
-| Ridge Regression | `penalty` | Controls L2 regularization and coefficient shrinkage |
-| Lasso Regression | `penalty` | Controls L1 regularization and can reduce coefficients to zero |
-| Decision Tree Regression | `cost_complexity`, `tree_depth`, `min_n` | Controls tree complexity, maximum depth, and minimum observations needed for a split |
-
-We used the `tune_grid()` function to evaluate candidate hyperparameter combinations through cross-validation.
-
-For Ridge and Lasso Regression, we evaluated different regularization penalties. For Decision Tree Regression, we evaluated combinations of tree complexity, depth, and minimum node size.
-
-Because the models predicted `log_duration_days`, we converted cross-validation predictions back to the original duration scale using `expm1()` before calculating day-scale performance metrics.
-
-We prioritized Mean Absolute Error (MAE) when selecting hyperparameters because it measures the average absolute difference between predicted and actual case resolution duration in days.
-
-Root Mean Squared Error (RMSE) and R-squared were also calculated to provide additional information about prediction accuracy and model performance.
-
-
-#### Ridge and Lasso Hyperparameter Tuning
-
-For Ridge and Lasso Regression, the primary hyperparameter was `penalty`. A larger penalty increases regularization, while a smaller penalty allows the model to fit the training data more closely.
-
-We used a saved penalty grid and five-fold cross-validation to evaluate candidate values. The same general tuning procedure was applied across the preprocessing recipes.
-
-The following code shows the Lasso Regression tuning process using the Medium Recipe.
-
-```{r}
-#| label: code-lasso-tuning
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Lasso Hyperparameter Tuning Code"
-
+```r
 library(tidymodels)
 library(glmnet)
 
@@ -1896,21 +1191,12 @@ saveRDS(
 collect_metrics(lasso_medium_tuned)
 ```
 
-#### Selecting Hyperparameters Using Day-Scale MAE
+</details>
 
-Although the models were trained on `log_duration_days`, our research objective was to predict resolution time in days.
+<details>
+<summary>Select parameters using day-scale MAE</summary>
 
-Therefore, we converted the cross-validation predictions back to days and calculated MAE, RMSE, and R-squared for each candidate penalty.
-
-We averaged these metrics across the five validation folds and selected the penalty with the lowest average day-scale MAE.
-
-```{r}
-#| label: code-lasso-parameter-selection
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Day-Scale Parameter Selection Code"
-
+```r
 # Collect validation predictions
 lasso_medium_predictions <- collect_predictions(
   lasso_medium_tuned
@@ -1956,33 +1242,12 @@ final_lasso_medium <- finalize_workflow(
 )
 ```
 
-The same selection principle was applied to Ridge Regression. This ensured that regularization parameters were selected according to prediction accuracy in the original unit of interest: days.
+</details>
 
+<details>
+<summary>Tune decision tree parameters</summary>
 
-
-#### Decision Tree Hyperparameter Tuning
-
-Decision Tree Regression uses a different approach from Linear, Ridge, and Lasso Regression. Instead of estimating regression coefficients, it divides observations into groups based on predictor values.
-
-We tuned three hyperparameters to control the complexity of these divisions:
-
-- `tree_depth`: Controls the maximum depth of the tree.
-- `min_n`: Controls the minimum number of observations required to attempt a split.
-- `cost_complexity`: Controls pruning by penalizing unnecessary tree complexity.
-
-For computational efficiency, the Decision Tree models were developed using a stratified sample of approximately 100,000 cases from the training partition.
-
-We used five-fold cross-validation on this sample and evaluated the candidate parameter combinations using the same performance metrics as the other regression models.
-
-The following code shows the tuning setup for the Hard Recipe.
-
-```{r} 
-#| label: code-tree-tuning
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Decision Tree Hyperparameter Tuning Code"
-
+```r
 library(tidymodels)
 library(rpart)
 
@@ -2023,23 +1288,12 @@ tree_hard_tuned <- tune_grid(
 )
 ```
 
-#### Decision Tree Parameter Selection
+</details>
 
-After evaluating the candidate configurations, we compared their cross-validation predictions on the original duration scale.
+<details>
+<summary>Finalize and fit a selected tree</summary>
 
-Our primary selection criterion was the lowest average MAE in days.
-
-When configurations had similar performance, RMSE was considered next, followed by a preference for a larger `min_n` value. A larger minimum node size generally encourages less detailed trees.
-
-The following code illustrates the parameter selection procedure using the saved Medium Recipe results.
-
-```{r}
-#| label: code-tree-selection
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Decision Tree Parameter Selection Code"
-
+```r
 library(tidymodels)
 
 # Load saved cross-validation metrics
@@ -2080,34 +1334,16 @@ saveRDS(
 )
 ```
 
-Hyperparameter tuning allowed us to compare different levels of Decision Tree complexity rather than relying on the algorithm's default settings.
+</details>
 
-The objective was to find a configuration that balanced prediction accuracy with the risk of overfitting.
+### Held-out prediction generation
 
-The selected parameter combinations were then used to fit the final Decision Tree workflows, which were subsequently evaluated on the held-out testing dataset.
+The following original example generates predictions for all four algorithms using the gender-augmented recipe, then converts the log-scale predictions back to days. The same procedure was applied across recipes.
 
-Because Decision Tree models were trained on a smaller sample than some of the other algorithms, differences in their performance should be interpreted with this computational constraint in mind.
+<details>
+<summary>Generate held-out predictions</summary>
 
-
-### Generating Predictions Using `predict()`
-
-After fitting the final workflows, we used the `predict()` function to generate predictions for the held-out testing dataset.
-
-Each model was evaluated using the same testing observations. This allowed us to compare prediction accuracy across the four regression algorithms and four preprocessing recipes.
-
-The models predicted `log_duration_days`. Therefore, we used `expm1()` to convert the predicted values back to days before calculating performance metrics.
-
-### Implementing `predict()` Across the Four Algorithms
-
-The following code demonstrates how predictions were generated for the Experimental Recipe using Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression.
-
-```{r}
-#| label: code-predict-four-models
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Prediction Code for Four Regression Models"
-
+```r
 library(tidymodels)
 
 # Load held-out testing dataset
@@ -2181,74 +1417,49 @@ rm(fitted_tree_experimental)
 gc()
 ```
 
-The same general prediction procedure was applied to the Easy, Medium, Hard, and Experimental Recipes, producing predictions for all 16 model configurations.
+</details>
 
-For computational efficiency, the original evaluation process saved prediction checkpoints and released fitted models from memory after evaluation. This was especially important for the larger regression workflows.
+## Model Performance
 
-#### Evaluating Prediction Accuracy
+### Median-guess baseline
 
-After generating predictions, we calculated RMSE, MAE, and R-squared using the actual and predicted resolution durations in days.
-
-The following code demonstrates the evaluation process using the Experimental Decision Tree.
+I use the training-set median as a constant prediction for every held-out case. Predictive R² compares squared error against the held-out mean; a negative value is possible for a median baseline.
 
 ```{r}
-#| label: code-prediction-evaluation
-#| echo: true
-#| eval: false
-#| code-fold: true
-#| code-summary: "View Prediction Evaluation Code"
-
-# Calculate test metrics
-tree_experimental_test_metrics <-
-  tree_experimental_predictions |>
-  metrics(
-    truth = actual_days,
-    estimate = pred
-  ) |>
-  mutate(
-    model = "Decision Tree",
-    recipe = "Experimental"
-  )
-
-# Display results
-print(tree_experimental_test_metrics)
-
-# Save predictions
-saveRDS(
-  tree_experimental_predictions,
-  "data/checkpoints/test_predictions_tree_experimental.rds"
-)
-
-# Save evaluation metrics
-saveRDS(
-  tree_experimental_test_metrics,
-  "data/checkpoints/test_metrics_tree_experimental.rds"
-)
+#| label: tbl-median-baseline
+#| tbl-cap: "Median baseline versus original selected tree on the same held-out cases"
+#| echo: false
+stopifnot(isTRUE(all.equal(as.numeric(testing(case_split)$duration_days),
+                          as.numeric(best_predictions$actual_days), tolerance = 1e-8)))
+actual <- best_predictions$actual_days
+baseline_days <- median(training(case_split)$duration_days)
+score_days <- function(predicted) {
+  tibble(MAE = mean(abs(actual - predicted)),
+         RMSE = sqrt(mean((actual - predicted)^2)),
+         R2 = 1 - sum((actual - predicted)^2)/sum((actual - mean(actual))^2),
+         Mean_Bias = mean(actual - predicted))
+}
+baseline_comparison <- bind_rows(
+  `Training median` = score_days(rep(baseline_days, length(actual))),
+  `Experimental Decision Tree` = score_days(best_predictions$pred), .id = "Model")
+knitr::kable(baseline_comparison, digits = 3)
 ```
 
-#### Validation of Test Predictions
+The tree changes MAE relative to the median baseline by `r round(baseline_comparison$MAE[1] - baseline_comparison$MAE[2], 1)` days (positive means improvement). Positive mean bias indicates underprediction.
 
-We checked that each model generated predictions for the expected number of testing observations and examined whether any predictions were missing or non-finite.
 
-These checks were important because incomplete predictions could affect the reliability of the model comparison.
+::: {.callout-note title="Understanding the Negative Baseline R²"}
+The median baseline produces a negative R² (−0.177) because predicting the median of a right-skewed target generates greater squared error than predicting the mean.
 
-The saved prediction and evaluation checkpoints allow us to reproduce the comparison tables and visualizations without retraining the models during Quarto rendering.
+Both training and testing datasets exhibit a skewness of 1.80, with a mean–median difference of approximately 245 days. Further investigation revealed that cases lasting more than three years represent only 13.0% of the held-out dataset but contribute 79.8% of the median baseline's total squared error.
 
-## Model Comparison
+Although the median baseline achieves lower MAE than the mean baseline, the mean performs better under squared-error metrics. The median remains an appropriate benchmark because MAE is the primary evaluation metric.
 
-### Consolidated Model Performance Comparison
+The selected Decision Tree improves both MAE and RMSE relative to the two baselines, demonstrating predictive value beyond a constant-duration estimate. However, systematic underprediction remains a limitation.
+:::
 
-After generating predictions for all 16 model configurations, we compared their performance on the held-out testing dataset.
 
-The comparison included four regression algorithms—Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree Regression—each evaluated using the Easy, Medium, Hard, and Experimental preprocessing recipes.
-
-We evaluated model performance using three metrics:
-
-- **MAE (days):** Measures the average absolute difference between actual and predicted resolution times. Lower values indicate better accuracy.
-- **RMSE (days):** Measures prediction error while placing greater weight on large errors. Lower values indicate better accuracy.
-- **R-squared:** Measures the relationship between predictions and actual outcomes. Its interpretation depends on the calculation used.
-
-The following table presents the saved held-out test results for all 16 configurations, ranked by MAE.
+### Comparison of 16 configurations
 
 ```{r}
 #| label: tbl-model-comparison-16
@@ -2271,165 +1482,23 @@ stopifnot(nrow(model_comparison) == 16)
 
 # Display the saved comparison
 model_comparison |>
+  mutate(
+    recipe = dplyr::recode(
+      as.character(recipe),
+      !!!recipe_labels
+    )
+  ) |>
   knitr::kable(
     caption = "Comparison of All 16 Model Configurations",
     digits = 3
   )
 ```
 
-The table allows us to compare how the different algorithms performed under each preprocessing recipe.
+The lowest observed MAE was `r round(best_model$mae, 2)` days, with RMSE `r round(best_model$rmse, 2)` days. The comparison uses predictive R² rather than squared correlation to assess squared-error performance. Because the winner was identified using held-out results, an independent future validation set is needed for an unbiased final assessment.
 
-We use MAE as the primary measure of prediction accuracy because it expresses the average prediction error in days. RMSE provides additional information about large prediction errors, while R-squared helps assess how well the models capture variation in case resolution duration.
+## Diagnostics and Robustness
 
-
-#### Model Performance Interpretation
-
-```{r}
-#| label: setup-model-performance-interpretation
-#| include: false
-
-library(dplyr)
-
-model_comparison <- readRDS(
-  "data/checkpoints/model_comparison_16_final.rds"
-)
-
-# Rank all configurations by MAE
-ranked_models <- model_comparison |>
-  arrange(mae, rmse)
-
-# Best overall configuration
-best_model <- ranked_models |>
-  slice(1)
-
-# Best configuration for each algorithm
-best_by_algorithm <- model_comparison |>
-  group_by(model) |>
-  arrange(mae, rmse, .by_group = TRUE) |>
-  slice(1) |>
-  ungroup()
-
-# Decision Tree results by recipe
-tree_results <- model_comparison |>
-  filter(model == "Decision Tree")
-
-# Best configuration for each recipe
-best_by_recipe <- model_comparison |>
-  group_by(recipe) |>
-  arrange(mae, rmse, .by_group = TRUE) |>
-  slice(1) |>
-  ungroup()
-
-# Best Linear Regression for comparison
-best_linear <- best_by_algorithm |>
-  filter(model == "Linear Regression")
-
-# Difference in MAE
-mae_improvement <- best_linear$mae - best_model$mae
-
-mae_improvement_pct <- 100 *
-  mae_improvement / best_linear$mae
-```
-
-The comparison of `r nrow(model_comparison)` model configurations shows that **`r best_model$model` with the `r best_model$recipe` Recipe** achieved the best overall prediction performance on the held-out testing dataset.
-
-This model produced an RMSE of `r round(best_model$rmse, 2)` days, an MAE of `r round(best_model$mae, 2)` days, and a traditional predictive R-squared of `r round(best_model$r2_traditional, 3)`.
-
-This indicates that the model explained approximately `r round(best_model$r2_traditional * 100, 1)`% of the variation in case resolution duration on the original days scale.
-
-#### Comparison Across Regression Algorithms
-
-The following table identifies the best-performing recipe for each regression algorithm, based on the lowest MAE.
-
-```{r}
-#| label: tbl-best-by-algorithm
-#| tbl-cap: "Best-Performing Configuration for Each Regression Algorithm"
-#| echo: false
-
-best_by_algorithm |>
-  arrange(mae) |>
-  select(
-    Model = model,
-    Recipe = recipe,
-    `MAE (days)` = mae,
-    `RMSE (days)` = rmse,
-    `Predictive R-squared` = r2_traditional
-  ) |>
-  knitr::kable(digits = 3)
-```
-
-The best Decision Tree configuration achieved an MAE of `r round(best_by_algorithm$mae[best_by_algorithm$model == "Decision Tree"], 2)` days, compared with `r round(best_by_algorithm$mae[best_by_algorithm$model == "Lasso Regression"], 2)` days for Lasso Regression, `r round(best_by_algorithm$mae[best_by_algorithm$model == "Ridge Regression"], 2)` days for Ridge Regression, and `r round(best_by_algorithm$mae[best_by_algorithm$model == "Linear Regression"], 2)` days for Linear Regression.
-
-Compared with the best Linear Regression configuration, the selected model reduced MAE by `r round(mae_improvement, 2)` days, representing an improvement of approximately `r round(mae_improvement_pct, 1)`%.
-
-These results suggest that the selected model was better able to capture predictive relationships in the available case characteristics. However, the remaining prediction errors indicate that accurately estimating case resolution duration remains challenging.
-
-#### Effect of Feature Complexity
-
-The results show that changing the preprocessing recipe affected model performance differently across algorithms.
-
-For Decision Tree Regression, the following table compares performance across all recipes.
-
-```{r}
-#| label: tbl-tree-recipe-performance
-#| tbl-cap: "Decision Tree Performance Across Preprocessing Recipes"
-#| echo: false
-
-tree_results |>
-  arrange(mae) |>
-  select(
-    Recipe = recipe,
-    `MAE (days)` = mae,
-    `RMSE (days)` = rmse,
-    `Predictive R-squared` = r2_traditional
-  ) |>
-  knitr::kable(digits = 3)
-```
-
-The `r tree_results$recipe[which.min(tree_results$mae)]` Recipe produced the lowest Decision Tree MAE of `r round(min(tree_results$mae), 2)` days, while the `r tree_results$recipe[which.max(tree_results$mae)]` Recipe produced the highest MAE of `r round(max(tree_results$mae), 2)` days.
-
-The comparison suggests that adding predictors can improve performance when they provide useful information. However, increasing feature complexity does not guarantee better predictions.
-
-Differences across recipes may also reflect interactions between feature selection, preprocessing, and the regression algorithm.
-
-#### Interpretation of R-squared
-
-The model comparison reports two R-squared measures:
-
-- `rsq`: Squared correlation between actual and predicted durations.
-- `r2_traditional`: Traditional predictive R-squared calculated from prediction errors relative to the variation in actual durations.
-
-For the selected model, the squared-correlation R-squared was `r round(best_model$rsq, 3)`, while the traditional predictive R-squared was `r round(best_model$r2_traditional, 3)`.
-
-We use the traditional predictive R-squared when interpreting the proportion of variation explained on the testing dataset.
-
-The selected model explained approximately `r round(best_model$r2_traditional * 100, 1)`% of the variation in resolution duration.
-
-This remained below our initial modeling objective of approximately 80% explained variation.
-
-The difference suggests that the available predictors do not fully capture the factors influencing case resolution duration. Unmeasured characteristics such as case complexity, court workload, adjournments, and administrative processes may contribute to the remaining uncertainty.
-
-## Final Evaluation
-
-Based on the held-out testing results, we selected **`r best_model$model` with the `r best_model$recipe` Recipe** for detailed evaluation.
-
-This configuration achieved the lowest MAE of `r round(best_model$mae, 2)` days, an RMSE of `r round(best_model$rmse, 2)` days, and a traditional predictive R-squared of `r round(best_model$r2_traditional, 3)`.
-
-The next section examines the selected model through diagnostic visualizations, followed by robustness and sensitivity analyses.
-
-
-#### Diagnostic Evaluation of the Selected Model
-
-The Experimental Decision Tree achieved the best overall performance among the 16 model configurations. However, overall performance metrics do not show where the model makes its largest prediction errors.
-
-To examine prediction behavior, we created two diagnostic visualizations using the held-out testing dataset:
-
-1. Actual versus predicted resolution duration.
-2. Residuals versus actual resolution duration.
-
-Following the original modeling script, we selected a reproducible random sample of 10,000 testing observations for visualization. The plots use a smaller sample to improve readability, while the reported model evaluation metrics continue to use the full testing dataset.
-
-#### Actual Versus Predicted Resolution Duration
+### Actual versus predicted duration
 
 ```{r}
 #| label: fig-actual-vs-predicted
@@ -2492,24 +1561,6 @@ plot_actual_predicted <- ggplot(
 print(plot_actual_predicted)
 ```
 
-The Actual Versus Predicted plot shows that the Experimental Decision Tree performs better for cases with shorter resolution durations. Many observations are concentrated near the lower-left corner, where both actual and predicted durations are relatively small.
-
-However, as actual case duration increases, more observations fall below the red dashed line representing perfect predictions. This indicates that the model increasingly underestimates the resolution time of long-running cases.
-
-The horizontal bands of predicted values also show that the Decision Tree assigns similar predictions to multiple cases. This occurs because observations assigned to the same terminal node receive the same predicted value.
-
-Overall, the plot suggests that although the model captures some differences in case duration, it has difficulty predicting unusually long resolution times.
-
-#### Residuals Versus Actual Resolution Duration
-
-Residuals were calculated as:
-
-$$
-\text{Residual} = \text{Actual Duration} - \text{Predicted Duration}
-$$
-
-A positive residual indicates that the model underestimated case duration. A negative residual indicates that the model overestimated it.
-
 ```{r} 
 #| label: fig-residuals-vs-duration
 #| fig-cap: "Prediction Residuals Versus Actual Case Duration"
@@ -2547,44 +1598,13 @@ plot_residuals <- ggplot(
 print(plot_residuals)
 ```
 
-The Residuals Versus Actual Duration plot shows a clear relationship between prediction errors and actual case duration.
+Mean actual duration is `r round(mean(best_predictions$actual_days), 1)` days versus mean predicted duration of `r round(mean(best_predictions$pred), 1)` days. The residual plots reveal underprediction of long-running cases; log-scale fitting and naive back-transformation may contribute.
 
-For shorter-duration cases, residuals are distributed both above and below the zero-error line, indicating that the model sometimes overestimates and sometimes underestimates resolution time.
-
-As actual duration increases, residuals become predominantly positive and their magnitude increases. This indicates that the model systematically underestimates longer-running cases.
-
-The widening spread of residuals also suggests that prediction errors are not constant across different case durations. The parallel diagonal patterns are consistent with the Decision Tree producing a limited set of predicted values for groups of observations.
-
-These findings indicate that the model is less reliable for predicting cases with unusually long resolution times. This limitation is important because identifying cases at risk of substantial delays is one of the practical objectives of the analysis.
-
-
-**Key Finding**
-
-Both diagnostic plots show that prediction accuracy decreases as case resolution duration increases. Although the Experimental Decision Tree achieved the best overall performance among the 16 configurations, it tends to underestimate long-running cases.
-
-This suggests that overall MAE and RMSE alone are insufficient to evaluate the model's usefulness for identifying potential court delays. Additional sensitivity analyses are needed to understand how prediction accuracy changes across different case-duration groups.
-
-### Robustness and Sensitivity Analysis
-
-The selected Experimental Decision Tree achieved the best overall performance among the 16 model configurations. However, the diagnostic plots showed that prediction errors vary depending on actual case resolution duration.
-
-To evaluate the reliability of the selected model, we conducted additional sensitivity and robustness analyses. These analyses examine how prediction accuracy changes across different types of cases and whether the model exhibits systematic prediction errors.
-
-#### Zero-Day Sensitivity Analysis
-
-Some court cases were resolved on the same day they were filed, resulting in a resolution duration of zero days. These cases may have different characteristics from cases requiring longer processing periods.
-
-To examine whether same-day resolutions influence overall model performance, we evaluated the selected Decision Tree using three groups:
-
-- All cases in the held-out testing dataset.
-- Non-zero-day cases with resolution durations greater than zero.
-- Zero-day cases with resolution durations equal to zero.
-
-We calculated MAE, RMSE, traditional predictive R-squared, mean actual duration, and mean predicted duration for each group.
+### Same-day and extreme-duration sensitivity
 
 ```{r}
 #| label: code-zero-day-sensitivity
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View Zero-Day Sensitivity Analysis Code"
 
@@ -2660,8 +1680,6 @@ zero_day_sensitivity <- bind_rows(
 )
 ```
 
-The following table compares model performance across the three evaluation groups.
-
 ```{r}
 #| label: tbl-zero-day-sensitivity
 #| tbl-cap: "Model Performance by Same-Day Resolution Status"
@@ -2683,40 +1701,9 @@ zero_day_sensitivity |>
   )
 ```
 
-The held-out testing dataset contains `r format(nrow(zero_day_predictions), big.mark = ",")` cases. Of these, `r format(sum(zero_day_predictions$actual_days == 0), big.mark = ",")` cases (`r round(mean(zero_day_predictions$actual_days == 0) * 100, 2)`%) were resolved on the same day.
-
-For the complete testing dataset, the selected model achieved an MAE of `r round(zero_day_sensitivity$mae[zero_day_sensitivity$group == "All cases"], 2)` days.
-
-When zero-day cases were excluded, the MAE was `r round(zero_day_sensitivity$mae[zero_day_sensitivity$group == "Non-zero-day cases"], 2)` days.
-
-For zero-day cases alone, the MAE was `r round(zero_day_sensitivity$mae[zero_day_sensitivity$group == "Zero-day cases"], 2)` days.
-
-The model predicted an average resolution duration of `r round(zero_day_sensitivity$mean_predicted[zero_day_sensitivity$group == "Zero-day cases"], 2)` days for cases that were actually resolved on the same day.
-
-This comparison helps determine whether same-day resolutions influence the overall evaluation metrics and whether the model performs differently for immediate resolutions and longer-running cases.
-
-Traditional predictive R-squared is not meaningful for the zero-day subgroup because all actual durations are identical. Therefore, MAE, RMSE, and mean predicted duration are more appropriate for evaluating this group.
-
-##### Implications
-
-The analysis evaluates the same fitted Decision Tree model on different subsets of the held-out testing dataset. No additional model training was performed.
-
-Differences in prediction errors across the groups help us assess whether overall model performance adequately represents both immediate and non-immediate case resolutions.
-
-This is important because a model that performs reasonably well overall may still produce substantial errors for particular groups of cases.
-
-
-#### Extreme-Duration Sensitivity Analysis
-
-The diagnostic plots showed that the selected Decision Tree tends to underestimate the resolution duration of long-running cases. To investigate this pattern, we evaluated prediction accuracy across different duration thresholds.
-
-Following the original modeling script, we compared the complete testing dataset with cases lasting 2,000 days or less, cases exceeding 2,000 days, and cases lasting 730 days or less.
-
-The analysis uses the same fitted model and held-out predictions. No additional model training was performed.
-
 ```{r}
 #| label: code-extreme-duration-sensitivity
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View Extreme-Duration Sensitivity Analysis Code"
 
@@ -2781,8 +1768,6 @@ extreme_duration_sensitivity <- bind_rows(
 )
 ```
 
-##### Extreme-Duration Sensitivity Results
-
 ```{r}
 #| label: tbl-extreme-duration-sensitivity
 #| tbl-cap: "Prediction Performance Across Case-Duration Thresholds"
@@ -2802,135 +1787,13 @@ extreme_duration_sensitivity |>
   knitr::kable(digits = 2)
 ```
 
-Of the `r format(nrow(extreme_predictions), big.mark = ",")` testing observations, `r format(sum(extreme_predictions$actual_days > 2000), big.mark = ",")` cases (`r round(mean(extreme_predictions$actual_days > 2000) * 100, 2)`%) had resolution durations exceeding 2,000 days.
+These subgroup results describe performance conditional on observed duration, not groups identifiable in advance at filing.
 
-For the complete testing dataset, the model achieved an MAE of `r round(extreme_duration_sensitivity$mae[extreme_duration_sensitivity$group == "All cases"], 2)` days.
-
-For cases resolved within 2,000 days, the MAE was `r round(extreme_duration_sensitivity$mae[extreme_duration_sensitivity$group == "Cases <= 2000 days"], 2)` days, compared with `r round(extreme_duration_sensitivity$mae[extreme_duration_sensitivity$group == "Cases > 2000 days"], 2)` days for cases exceeding 2,000 days.
-
-The average prediction error for cases exceeding 2,000 days was `r round(extreme_duration_sensitivity$mean_error[extreme_duration_sensitivity$group == "Cases > 2000 days"], 2)` days.
-
-A positive mean error indicates underprediction, while a negative value indicates overprediction.
-
-For cases lasting 730 days or less, the MAE was `r round(extreme_duration_sensitivity$mae[extreme_duration_sensitivity$group == "Cases <= 730 days"], 2)` days.
-
-These results help determine whether the overall model performance conceals larger prediction errors for unusually long-running cases.
-
-##### Implications for Model Reliability
-
-The extreme-duration analysis provides a more detailed assessment of model reliability than overall MAE and RMSE alone.
-
-If prediction errors are substantially larger for long-running cases, the model may be more suitable for estimating typical case durations than for predicting cases with exceptionally long resolution times.
-
-This limitation is important for court administrators because cases experiencing substantial delays may require additional monitoring and resource planning.
-
-
-
-#### State-Level Robustness Analysis
-
-Court case resolution times may vary across states because of differences in caseloads, administrative processes, and available judicial resources.
-
-To examine whether the selected model performs consistently across geographical regions, we evaluated its prediction accuracy separately for each state represented in the held-out testing dataset.
-
-Following the original modeling script, we calculated the number of observations, mean actual duration, mean predicted duration, MAE, RMSE, and mean prediction error for each state.
-
-We also examined states with at least 1,000 testing observations separately. This provides a more meaningful comparison by reducing the influence of states with relatively small sample sizes.
-
-##### Preparing State-Level Predictions
-
-The saved prediction checkpoint contains actual and predicted durations. We therefore connect these predictions to the original testing observations to retrieve the state information.
-
-Before combining the datasets, we verify that their observations are aligned.
-
-```{r} id="sd7jqp"
-#| label: code-state-prediction-preparation
-#| echo: true
-#| code-fold: true
-#| code-summary: "View State-Level Prediction Preparation Code"
-
-library(dplyr)
-library(tidymodels)
-library(knitr)
-
-# Load original train/test split
-case_split <- readRDS(
-  "data/checkpoints/case_split.rds"
-)
-
-case_test <- testing(case_split)
-
-# Load selected model predictions
-best_predictions <- readRDS(
-  "data/checkpoints/test_predictions_tree_experimental.rds"
-)
-
-# Verify that predictions match test observations
-stopifnot(
-  nrow(case_test) == nrow(best_predictions),
-
-  isTRUE(all.equal(
-    as.numeric(case_test$duration_days),
-    as.numeric(best_predictions$actual_days),
-    tolerance = 1e-8
-  ))
-)
-
-# Attach state information to predictions
-categorical_predictions <- case_test |>
-  select(state_name, year) |>
-  bind_cols(
-    best_predictions |>
-      transmute(
-        actual_days = actual_days,
-        predicted_days = pred
-      )
-  )
-```
-
-##### Calculating State-Level Performance
-
-```{r} id="sg9mqa"
-#| label: code-state-robustness
-#| echo: true
-#| code-fold: true
-#| code-summary: "View State-Level Robustness Analysis Code"
-
-# Calculate state-level evaluation metrics
-state_robustness <- categorical_predictions |>
-  group_by(state_name) |>
-  summarise(
-    n = n(),
-    mean_actual = mean(actual_days),
-    mean_predicted = mean(predicted_days),
-    mae = mean(abs(actual_days - predicted_days)),
-    rmse = sqrt(mean((actual_days - predicted_days)^2)),
-    mean_error = mean(actual_days - predicted_days),
-    .groups = "drop"
-  ) |>
-  arrange(desc(n))
-
-# Select states with sufficient test observations
-state_robustness_large <- state_robustness |>
-  filter(n >= 1000) |>
-  arrange(desc(mae))
-```
-
-
-#### State-Level Robustness Analysis
-
-Court case resolution durations may differ across states due to variations in caseloads, administrative processes, and available judicial resources.
-
-To examine whether the selected Experimental Decision Tree performs consistently across geographical regions, we evaluated prediction accuracy separately for each state in the held-out testing dataset.
-
-Following the original modeling script, we calculated the number of cases, mean actual duration, mean predicted duration, MAE, RMSE, and mean prediction error for each state.
-
-We also examined states with at least 1,000 testing observations to reduce the influence of small sample sizes.
-
-##### Preparing State-Level Predictions
+### State-level robustness
 
 ```{r}
 #| label: code-state-prediction-preparation
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View State-Level Prediction Preparation Code"
 #| eval: true
@@ -2985,11 +1848,9 @@ cat(
 )
 ```
 
-##### Calculating State-Level Performance
-
 ```{r}
 #| label: code-state-robustness
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View State-Level Robustness Calculation Code"
 #| eval: true
@@ -3034,10 +1895,6 @@ cat(
 )
 ```
 
-##### State-Level Robustness Results
-
-The following table presents the prediction performance for states with at least 1,000 testing observations, ordered from highest to lowest MAE.
-
 ```{r}
 #| label: tbl-state-robustness
 #| tbl-cap: "State-Level Prediction Performance for States with at Least 1,000 Test Cases"
@@ -3057,45 +1914,13 @@ state_robustness_large |>
   knitr::kable(digits = 2)
 ```
 
-##### Interpretation
+State differences may reflect case mix and observation coverage rather than administrative efficiency.
 
-The held-out testing dataset contains observations from `r nrow(state_robustness)` states or state categories. Of these, `r nrow(state_robustness_large)` have at least 1,000 testing observations.
-
-Among these states, **`r state_robustness_large$state_name[which.max(state_robustness_large$mae)]`** recorded the highest MAE of `r round(max(state_robustness_large$mae), 2)` days.
-
-In comparison, **`r state_robustness_large$state_name[which.min(state_robustness_large$mae)]`** recorded the lowest MAE of `r round(min(state_robustness_large$mae), 2)` days.
-
-The difference between the highest and lowest state-level MAE was `r round(max(state_robustness_large$mae) - min(state_robustness_large$mae), 2)` days.
-
-These differences indicate that prediction accuracy varies geographically. However, differences in MAE may also reflect variations in case duration distributions across states.
-
-Mean prediction error provides additional information about systematic bias. A positive value indicates that actual durations were longer than predicted durations on average, while a negative value indicates overprediction.
-
-##### Implications for Model Reliability
-
-State-level differences suggest that the selected model may not provide equally accurate predictions across all geographical regions.
-
-For practical implementation, court administrators should consider local prediction accuracy rather than relying exclusively on the overall testing MAE.
-
-These results also suggest that additional state-specific characteristics may be useful for future model development. However, this analysis does not establish that geographical differences themselves cause the observed prediction errors.
-
-
-
-#### Filing-Year Bias Analysis
-
-Case resolution durations may vary depending on the year in which cases were filed. Differences in court workload, administrative processes, and the available observation period may influence these patterns.
-
-To examine whether the selected Experimental Decision Tree exhibits systematic prediction errors across filing years, we evaluated its performance separately for each year represented in the held-out testing dataset.
-
-Following the original modeling script, we calculated the number of observations, mean actual duration, mean predicted duration, MAE, RMSE, and mean prediction error for each filing year.
-
-We also calculated the mean prediction error as a percentage of the mean actual duration to examine the relative magnitude of prediction bias.
-
-##### Calculating Filing-Year Performance
+### Filing-year selection bias
 
 ```{r}
 #| label: code-filing-year-bias
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View Filing-Year Bias Calculation Code"
 #| eval: true
@@ -3155,8 +1980,6 @@ cat(
 )
 ```
 
-##### Filing-Year Bias Results
-
 ```{r}
 #| label: tbl-filing-year-bias
 #| tbl-cap: "Prediction Performance and Bias by Filing Year"
@@ -3177,53 +2000,11 @@ filing_year_bias_summary |>
   knitr::kable(digits = 2)
 ```
 
-##### Interpretation
-
-The held-out testing dataset contains cases filed across `r n_distinct(filing_year_bias_summary$year)` different years.
-
-The filing year with the highest MAE was **`r filing_year_bias_summary$year[which.max(filing_year_bias_summary$mae)]`**, with an MAE of `r round(max(filing_year_bias_summary$mae), 2)` days.
-
-The filing year with the lowest MAE was **`r filing_year_bias_summary$year[which.min(filing_year_bias_summary$mae)]`**, with an MAE of `r round(min(filing_year_bias_summary$mae), 2)` days.
-
-The largest positive mean prediction error occurred in **`r filing_year_bias_summary$year[which.max(filing_year_bias_summary$mean_error)]`**, when actual resolution durations exceeded predicted durations by an average of `r round(max(filing_year_bias_summary$mean_error), 2)` days.
-
-The most negative mean prediction error occurred in **`r filing_year_bias_summary$year[which.min(filing_year_bias_summary$mean_error)]`**, with a mean error of `r round(min(filing_year_bias_summary$mean_error), 2)` days.
-
-A positive mean error indicates that the model underestimated resolution duration on average, while a negative mean error indicates overestimation.
-
-The relative error percentage expresses the average prediction error as a percentage of mean actual duration.
-
-These results help identify whether the model's prediction errors vary systematically across filing years.
-
-##### Implications for Model Reliability
-
-Differences in prediction accuracy across filing years suggest that the model's reliability may depend on the period in which cases were filed.
-
-However, these differences do not necessarily establish that filing year itself causes prediction bias. They may also reflect differences in case characteristics, duration distributions, or the available observation period.
-
-Because filing year is included among the predictors in the Experimental Recipe, an additional sensitivity analysis was conducted to determine whether removing this variable changes prediction performance.
-
-The following section compares the original Experimental Decision Tree with an alternative version trained without the filing-year predictor.
-
-
-
-#### Filing-Year Removal Sensitivity Analysis
-
-The filing-year bias analysis identified differences in prediction accuracy across filing years. However, these differences alone do not establish whether filing year improves the model's predictive performance.
-
-To investigate this question, we conducted an additional sensitivity analysis by removing `year` from the Experimental Recipe and fitting a new Decision Tree using the modified recipe.
-
-All other aspects of the model comparison were kept consistent with the original modeling workflow. Both models were evaluated on the same held-out testing observations.
-
-This analysis compares the original Experimental Decision Tree against the Experimental Decision Tree trained without filing year.
-
-##### Comparing Models With and Without Filing Year
-
-The alternative model was trained separately in the original modeling script. Its predictions and evaluation results were saved as checkpoints to avoid repeating computationally expensive operations during report rendering.
+Later cohorts have less opportunity to accumulate long durations before the observation window closes. The resolved-only sample therefore cannot establish that courts became faster. Restricting to earlier filing cohorts and repeating the analysis is necessary; even that cannot recover unresolved cases.
 
 ```{r}
 #| label: code-year-removal-sensitivity
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View Filing-Year Removal Sensitivity Code"
 #| eval: true
@@ -3282,8 +2063,6 @@ year_removal_difference <- tibble(
 )
 ```
 
-##### Filing-Year Removal Results
-
 ```{r}
 #| label: tbl-year-removal-sensitivity
 #| tbl-cap: "Experimental Decision Tree Performance With and Without Filing Year"
@@ -3301,38 +2080,9 @@ year_removal_sensitivity |>
   knitr::kable(digits = 3)
 ```
 
-##### Interpretation
+Removing filing year changes predictive R² from `r round(original_year_model$R2, 3)` to `r round(no_year_model$R2, 3)`. This sensitivity result does not correct selection bias; it shows how strongly the original model depends on filing year.
 
-The original Experimental Decision Tree achieved an RMSE of `r round(original_year_model$RMSE, 2)` days and an MAE of `r round(original_year_model$MAE, 2)` days.
-
-After removing filing year, the alternative Decision Tree achieved an RMSE of `r round(no_year_model$RMSE, 2)` days and an MAE of `r round(no_year_model$MAE, 2)` days.
-
-The change in RMSE was `r round(year_removal_difference$rmse_difference, 2)` days, while the change in MAE was `r round(year_removal_difference$mae_difference, 2)` days.
-
-`r if (year_removal_difference$mae_difference > 0) "Removing filing year increased MAE, indicating that the original model produced more accurate predictions on average." else if (year_removal_difference$mae_difference < 0) "Removing filing year reduced MAE, indicating that the alternative model produced more accurate predictions on average." else "Both models achieved the same MAE, indicating no observed difference in average absolute prediction error."`
-
-The original model's predictive R-squared was `r round(original_year_model$R2, 3)`, compared with `r round(no_year_model$R2, 3)` for the alternative model.
-
-These results indicate whether including filing year improves predictive accuracy when evaluated on the same testing observations.
-
-##### Implications for Model Selection
-
-This sensitivity analysis helps assess the contribution of filing year to the Experimental Decision Tree.
-
-If removing filing year increases prediction errors, retaining the variable may be beneficial for overall predictive accuracy. Conversely, if removing filing year reduces errors, the simpler alternative may be preferable.
-
-However, differences in overall performance do not establish whether either model is equally accurate across individual filing years. The earlier filing-year bias analysis remains important for identifying systematic errors.
-
-The final model selection should consider overall accuracy, prediction bias, and reliability across different groups of cases rather than relying on a single evaluation metric.
-
-
-### Visualizing the Selected Decision Tree
-
-The Experimental Decision Tree was selected as the best-performing model based on its prediction accuracy on the held-out testing dataset.
-
-To understand how the model generates predictions, we examined its decision-tree structure. The complete fitted tree contains multiple splits, making it difficult to interpret visually.
-
-Therefore, we created a simplified visualization highlighting the major predictive splits. This visualization was generated from the fitted Experimental Decision Tree in the original modeling script.
+## Model Interpretability
 
 ```{r}
 #| label: fig-experimental-decision-tree
@@ -3356,37 +2106,11 @@ if (!file.exists(tree_chart_path)) {
 knitr::include_graphics(tree_chart_path)
 ```
 
-#### Interpreting the Decision Tree
-
-The visualization illustrates how the selected Decision Tree divides court cases into smaller groups based on their predictor values.
-
-Each split represents a decision rule, while the terminal nodes represent groups of cases assigned a predicted resolution duration on the model's transformed target scale.
-
-The tree structure helps explain how combinations of case characteristics influence the model's predictions.
-
-Importantly, this is a simplified representation of the fitted model. It highlights major splits for interpretation but does not replace the complete tree used to generate the reported predictions.
-
-The following feature-importance analysis provides additional information about which predictors contribute most strongly to the complete fitted model.
-
-### Decision Tree Feature Importance Analysis
-
-The Experimental Decision Tree achieved the strongest overall predictive performance among the 16 model configurations evaluated in this study.
-
-To better understand how the selected model makes predictions, we examined the relative importance of the variables used in the fitted Decision Tree.
-
-Variable importance measures how much each predictor contributes to reducing prediction error through the tree's splitting process. Higher importance indicates that a variable played a larger role in constructing the fitted model.
-
-However, variable importance does not establish a causal relationship between a predictor and case resolution duration.
-
-#### Individual Predictor Importance
-
-We first extracted variable importance scores from the fitted Experimental Decision Tree and converted them into percentages of total importance.
-
-The following visualization displays the 15 most influential individual predictors.
+The tree splits observations into groups with different log-duration predictions. A terminal-node value on the log scale must be converted using `expm1()` to interpret it in days.
 
 ```{r}
 #| label: code-tree-variable-importance
-#| echo: true
+#| echo: false
 #| code-fold: true
 #| code-summary: "View Individual Variable Importance Code"
 #| eval: true
@@ -3443,26 +2167,6 @@ importance_plot <- importance_table |>
 
 print(importance_plot)
 ```
-
-##### Interpretation of Individual Predictor Importance
-
-The most influential individual predictor was **`r importance_table$predictor[1]`**, accounting for `r round(importance_table$importance_pct[1], 2)`% of total variable importance.
-
-The second most influential predictor was **`r importance_table$predictor[2]`**, contributing `r round(importance_table$importance_pct[2], 2)`%, followed by **`r importance_table$predictor[3]`** at `r round(importance_table$importance_pct[3], 2)`%.
-
-Together, these three predictors accounted for `r round(sum(importance_table$importance_pct[1:3]), 2)`% of total variable importance.
-
-These results indicate that the fitted Decision Tree relies more heavily on certain predictors when estimating case resolution duration.
-
-However, individual importance scores may be distributed across multiple dummy variables representing the same original categorical predictor. Therefore, we also examined grouped variable importance.
-
-#### Grouped Variable Importance
-
-Categorical predictors may be transformed into multiple dummy variables during recipe preprocessing. Examining these columns individually can make it difficult to understand the overall contribution of the original categorical variable.
-
-To address this, we grouped the importance scores of dummy variables under their corresponding original predictors.
-
-This approach provides a clearer interpretation of the relative contribution of each predictor before dummy-variable encoding.
 
 ```{r}
 #| label: code-grouped-variable-importance
@@ -3544,105 +2248,102 @@ grouped_importance_plot <- grouped_importance |>
 print(grouped_importance_plot)
 ```
 
-##### Interpretation of Grouped Variable Importance
+The largest grouped importance belongs to `r grouped_importance$original_predictor[1]` (`r round(grouped_importance$importance_pct[1], 1)`%). Importance is not a causal effect or a change in days.
 
-After combining dummy-variable importance scores, the most influential original predictor was **`r grouped_importance$original_predictor[1]`**, accounting for `r round(grouped_importance$importance_pct[1], 2)`% of total importance.
+### Interpreting model drivers in days
 
-The second most influential original predictor was **`r grouped_importance$original_predictor[2]`**, contributing `r round(grouped_importance$importance_pct[2], 2)`%.
-
-The third most influential original predictor was **`r grouped_importance$original_predictor[3]`**, accounting for `r round(grouped_importance$importance_pct[3], 2)`%.
-
-Together, these three predictors contributed `r round(sum(grouped_importance$importance_pct[1:3]), 2)`% of total variable importance.
-
-The grouped results help identify which original case characteristics contribute most strongly to the selected model's predictions.
-
-##### Filing-Year Importance
-
-Because the previous sensitivity analysis examined whether removing filing year affects prediction performance, we also inspected the importance assigned to `year` in the original Experimental Decision Tree.
+To translate the variable-importance results into practical units, I extracted the same decision-tree node estimates used in the presentation. Each estimate is converted from the fitted log-duration scale using `expm1()`.
 
 ```{r}
-#| label: code-year-variable-importance
+#| label: tbl-tree-driver-days
+#| tbl-cap: "Selected decision-tree splits and back-transformed node estimates"
 #| echo: true
 #| code-fold: true
-#| code-summary: "View Filing-Year Importance Code"
-#| eval: true
+#| code-summary: "View Tree Node Interpretation Code"
 
-year_importance <- grouped_importance |>
-  filter(original_predictor == "year")
+tree_nodes <- tree_engine$frame |>
+  tibble::rownames_to_column("node") |>
+  mutate(
+    node = as.integer(node),
+    predicted_days = expm1(yval)
+  )
 
-year_importance_pct <- if (nrow(year_importance) > 0) {
-  year_importance$importance_pct[1]
-} else {
-  0
+# Use the same node pairs as the presentation
+stopifnot(all(c(2L, 3L, 14L, 15L) %in% tree_nodes$node))
+
+node_days <- function(node_id) {
+  tree_nodes$predicted_days[match(node_id, tree_nodes$node)]
 }
 
-cat(
-  "Filing-year importance:",
-  round(year_importance_pct, 2),
-  "%\n"
+later_year_days <- node_days(2L)
+earlier_year_days <- node_days(3L)
+bail_days <- node_days(14L)
+other_case_days <- node_days(15L)
+
+year_difference <- earlier_year_days - later_year_days
+bail_difference <- other_case_days - bail_days
+
+driver_comparison <- tibble::tibble(
+  Driver = c("Filing year", "Bail applications"),
+  `First branch` = c("Later filing years", "Bail applications"),
+  `Estimate (days)` = c(later_year_days, bail_days),
+  `Comparison branch` = c("Earlier filing years", "Other cases in the same branch"),
+  `Comparison estimate (days)` = c(earlier_year_days, other_case_days),
+  `Difference (days)` = c(year_difference, bail_difference)
 )
+
+knitr::kable(driver_comparison, digits = 1)
 ```
 
-Filing year accounted for `r round(year_importance_pct, 2)`% of total variable importance in the fitted Decision Tree.
+**Filing year.** The later filing-year branch has an estimated duration of `r round(later_year_days)` days, compared with `r round(earlier_year_days)` days for the earlier branch, a difference of `r round(year_difference)` days. This contrast is affected by the shorter observation window for later cohorts and does not establish that courts became faster.
 
-This result should be interpreted alongside the filing-year removal sensitivity analysis. A predictor's importance in the original fitted model and the change in test performance after removing it provide different information about its predictive contribution.
+**Bail applications.** Within the earliest filing-year branch, bail applications have an estimated duration of `r round(bail_days)` days versus `r round(other_case_days)` days for the comparison branch, a difference of `r round(bail_difference)` days. This supports investigating proceeding-specific monitoring benchmarks rather than applying one duration threshold to all cases.
 
-##### Implications for Model Interpretation
+These are back-transformed node estimates, not observed group averages, causal effects, or necessarily final predictions for individual cases. Further splits may change an individual prediction. Given the model's systematic underprediction and resolved-case selection bias, these contrasts are exploratory and should not be used as operational deadlines without validation.
 
-The variable-importance analysis identifies the predictors most heavily used by the selected Experimental Decision Tree.
+### Worked held-out case
 
-These findings may help court administrators understand which recorded case characteristics are associated with differences in predicted resolution duration.
+```{r}
+#| label: tbl-worked-case
+#| tbl-cap: "Illustrative held-out prediction (first saved test observation, not cherry-picked)"
+#| echo: false
+example_case <- testing(case_split)[1, ]
+knitr::kable(tibble(
+  State = as.character(example_case$state_name),
+  `Case type` = as.character(example_case$case_type_group),
+  `Filing year` = example_case$year,
+  `Actual days` = best_predictions$actual_days[1],
+  `Predicted days` = round(best_predictions$pred[1], 1),
+  `Absolute error (days)` = round(abs(best_predictions$actual_days[1] - best_predictions$pred[1]), 1)
+))
+```
 
-However, the importance scores should not be interpreted as evidence that changing a particular case characteristic would directly reduce processing time.
+This example illustrates the magnitude of individual prediction error; it is not a prospective forecast.
 
-The results provide insight into the model's predictive structure and can guide further investigation into the factors associated with court case delays.
+## Findings and Recommendations
+
+The original model comparison suggests that nonlinear relationships can improve historical prediction, but cohort selection, unequal training sizes and systematic error prevent deployment. Court administrators could use historical proceeding-specific medians as descriptive review benchmarks, not promised completion dates. For example, a registry manager could review civil suits exceeding their historical median of `r case_type_duration$Median_Days[case_type_duration$case_type_group == "Civil Suits"]` days at a weekly backlog meeting, subject to validation on current open-case data. The model must demonstrate incremental value over proceeding-specific medians before it is used for prioritization.
+
+Next, I would restrict the analysis to defensible earlier cohorts, repeat descriptive summaries and all model comparisons on common folds, exclude or justify gender predictors, and assess day-scale calibration. Unresolved-case data would be required for a censoring-aware duration model.
+
+## Computational Environment and Reproducibility
+
+To support transparency and reproducibility, the R version,
+operating system, and package versions loaded during the
+rendering of this analysis are documented below.
+
+::: {.callout-note collapse="true"}
+## R Session Information
+
+```{r}
+#| label: session-information
+#| echo: true
+#| eval: true
+
+sessionInfo()
+```
+
+:::
 
 
-## Final Model Findings
-
-### Model Selection and Performance
-
-This study evaluated 16 predictive model configurations using four preprocessing recipes and four algorithms: Linear Regression, Ridge Regression, Lasso Regression, and Decision Tree.
-
-Among these configurations, the **Experimental Decision Tree** achieved the best overall performance on the held-out testing dataset.
-
-The selected model achieved:
-
-- **MAE:** `r round(original_year_model$MAE, 2)` days.
-- **RMSE:** `r round(original_year_model$RMSE, 2)` days.
-- **Predictive R-squared:** `r round(original_year_model$R2, 3)`.
-
-Although the Decision Tree outperformed the other evaluated configurations, its predictive R-squared indicates that a substantial proportion of the variation in case resolution duration remains unexplained.
-
-### Model Diagnostics and Robustness
-
-The diagnostic plots showed that prediction errors were not equally distributed across all case durations. The model tended to underestimate unusually long-running cases, with larger prediction errors observed for cases with extended resolution durations.
-
-The zero-day and extreme-duration sensitivity analyses further examined how prediction accuracy varied across duration groups.
-
-State-level and filing-year robustness analyses also identified differences in prediction performance across geographical regions and filing periods.
-
-These findings indicate that overall model performance does not necessarily represent prediction accuracy for every subgroup of cases.
-
-### Model Interpretability
-
-The Decision Tree visualization and variable-importance analysis helped identify the predictors contributing most strongly to the model's predictions.
-
-The simplified tree showed that filing year and case-type characteristics played important roles in separating cases into groups with different predicted durations.
-
-The filing-year removal sensitivity analysis provided an additional assessment of whether including filing year improved predictive performance.
-
-These analyses help explain the fitted model's behavior, although variable importance and decision-tree splits should not be interpreted as causal relationships.
-
-### Final Modeling Conclusion
-
-The **Experimental Decision Tree was the strongest model among the 16 configurations evaluated**, demonstrating that nonlinear relationships between case characteristics can provide useful predictive information about resolution duration.
-
-However, the model's relatively low predictive R-squared, substantial average prediction error, and tendency to underestimate long-running cases indicate important limitations.
-
-The results suggest that the selected model is more appropriate for exploratory prediction and identifying general duration patterns than for estimating precise completion dates for individual cases.
-
-Further improvements would require additional predictive information, more advanced modeling approaches, and continued validation across different case groups.
-
-Overall, the modeling process established a baseline for predicting court case resolution duration while identifying the main areas where predictive accuracy and reliability need improvement.
-
+[Explore Findings and Recommmendations](findings.qmd){.btn .btn-primary}

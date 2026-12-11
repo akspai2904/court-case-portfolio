@@ -47,6 +47,39 @@ The project therefore emphasizes the value of historical analysis, improved data
 
 The project uses **R and RStudio** for data analysis, **tidyverse and ggplot2** for data preparation and visualization, **tidymodels** for predictive modeling, and **Quarto** for developing a reproducible research website.
 
+## AI Use Disclosure
+
+Generative AI (OpenAI's ChatGPT) was used as a collaborative tool throughout this project to support:
+
+- **Data preparation and feature engineering:** Assistance with R programming, data quality assessment, data transformations and debugging.
+- **Predictive modeling:** Guidance on preprocessing recipes, model implementation, hyperparameter tuning, performance evaluation and sensitivity analysis.
+- **Analytical interpretation:** Assistance with interpreting statistical results, investigating model limitations and communicating findings.
+- **Website development:** Support with Quarto, HTML, CSS, data visualizations and website organization.
+- **Documentation and refinement:** Assistance with technical writing, presentation development and revisions based on instructor feedback.
+
+I executed the analyses in R, reviewed the resulting outputs, investigated discrepancies and refined the analytical approach based on the observed results. AI-generated suggestions were evaluated against the dataset, model outputs and course requirements.
+
+I take responsibility for the final methodological decisions, analytical interpretations, conclusions and content presented in this portfolio.
+
+## Computational Environment and Reproducibility
+
+The following session information documents the R version,
+operating system, and package versions loaded when rendering
+this page.
+
+::: {.callout-note collapse="true"}
+## R Session Information
+
+```{r}
+#| label: session-information
+#| echo: false
+#| eval: true
+
+sessionInfo()
+```
+
+:::
+
 ## About the Author
 
 **Akshata Pai**
